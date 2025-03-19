@@ -1,0 +1,9 @@
+Table admin {
+  _id ObjectId [primary key]
+  avatar_url url
+  firstname string
+  lastname string
+  email string
+  phoneNumber int
+  password key   
+}

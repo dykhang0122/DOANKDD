@@ -1,0 +1,34 @@
+import express from "express";
+import Permission from "../models/permissions.js";
+
+const permissionController = {
+  // Add Permission
+  addPermission: async (req, res) => {
+    try {
+      const { role, permissions } = req.body;
+      const permission = new Permission({
+        role,
+        permissions,
+      });
+      const newPermission = await permission.save();
+      res.status(201).json(newPermission);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  // Delete Permission
+  deletePermission: async (req, res) => {
+    try {
+      const permission = await Permission.findOneAndDelete(req.params.id);
+      if (!permission) {
+        res.status(404).json({ message: "Permission not found" });
+      }
+      res.status(200).json({ message: "Permission deleted" });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+};
+
+export default permissionController;

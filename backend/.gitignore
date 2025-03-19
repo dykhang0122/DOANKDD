@@ -1,0 +1,19 @@
+# Bỏ qua thư mục node_modules
+node_modules/
+
+# Bỏ qua file môi trường
+.env
+
+# Bỏ qua thư mục build/dist
+dist/
+
+# Bỏ qua các file log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Bỏ qua thư mục cache
+.cache/
+.vscode/
+.DS_Store
+Thumbs.db

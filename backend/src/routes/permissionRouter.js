@@ -1,0 +1,12 @@
+import express from "express";
+import permissionController from "../controllers/permissionController.js";
+
+const permissionRouter = express.Router();
+
+// Add Permission
+permissionRouter.post("/add", permissionController.addPermission);
+
+// Delete permission
+permissionRouter.delete("/delete/:id", permissionController.deletePermission);
+
+export default permissionRouter;
