@@ -84,8 +84,8 @@ Nếu bạn muốn đóng góp vào dự án, vui lòng tạo pull request hoặ
 
 ## Liên hệ
 
-- 📧 Email: support@techmate.com
-- 🌐 Website: [TechMate](https://techmate.com)
+- 📧 Email: ktomis2004@gmail.com
+- 🌐 Website: [TechMate]()
 
 ---
 
