@@ -2,17 +2,17 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    firstname: {
+    firstName: {
       type: String,
       required: true,
     },
 
-    lastname: {
+    lastName: {
       type: String,
       required: true,
     },
 
-    fullname: {
+    fullName: {
       type: String,
       required: true,
     },
@@ -29,6 +29,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       minlength: 8,
+      select: false,
     },
 
     email: {

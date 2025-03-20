@@ -9,4 +9,7 @@ permissionRouter.post("/add", permissionController.addPermission);
 // Delete permission
 permissionRouter.delete("/delete/:id", permissionController.deletePermission);
 
+// Get Permissions
+permissionRouter.get("/", permissionController.getPermissions);
+
 export default permissionRouter;

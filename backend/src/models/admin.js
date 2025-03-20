@@ -2,17 +2,17 @@ import mongoose from "mongoose";
 
 const adminSchema = new mongoose.Schema(
   {
-    firstname: {
+    firstName: {
       type: String,
       required: true,
     },
 
-    lastname: {
+    lastName: {
       type: String,
       required: true,
     },
 
-    fullname: {
+    fullName: {
       type: String,
       required: true,
     },
@@ -21,17 +21,20 @@ const adminSchema = new mongoose.Schema(
       type: String,
       required: true,
       minlength: 8,
+      select: false,
     },
 
     email: {
       type: String,
       required: true,
+      unique: true,
       minlength: 6,
       maxlength: 50,
     },
 
     phoneNumber: {
-      type: Number,
+      type: String,
+      unique: true,
       required: true,
       minlength: 10,
       maxlength: 15,
@@ -41,6 +44,8 @@ const adminSchema = new mongoose.Schema(
     avatar_url: {
       type: String,
     },
+
+    role: { type: Number, ref: "permissions", default: 1, immutable: true },
   },
   { timestamps: true }
 );
