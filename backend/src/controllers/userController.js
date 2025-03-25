@@ -1,5 +1,6 @@
 import User from "../models/user.js";
 import userService from "../services/userService.js";
+import { generateAccessToken, generateRefreshToken } from "../utils/jwt.js";
 
 const userController = {
   // Register User
@@ -19,7 +20,22 @@ const userController = {
         req.body.email,
         req.body.password
       );
-      res.status(200).json({ message: "Login successful", user });
+
+      const accessToken = generateAccessToken({
+        id: user._id,
+        email: user.email,
+        role: user.role,
+      });
+
+      const refreshToken = generateRefreshToken({
+        id: user._id,
+        email: user.email,
+        role: user.role,
+      });
+
+      res
+        .status(200)
+        .json({ message: "Login successful", user, accessToken, refreshToken });
     } catch (error) {
       res.status(500).json({ message: error.message });
     }

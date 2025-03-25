@@ -48,6 +48,8 @@ const employees = new mongoose.Schema(
     avatar_url: {
       type: String,
     },
+
+    role: { type: Number, ref: "permissions", immutable: true },
   },
   { timestamps: true }
 );

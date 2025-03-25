@@ -5,8 +5,9 @@ const permissionController = {
   // Add Permission
   addPermission: async (req, res) => {
     try {
-      const { role, permissions } = req.body;
+      const { _id, role, permissions } = req.body;
       const permission = new Permission({
+        _id,
         role,
         permissions,
       });

@@ -9,12 +9,12 @@ const baseService = (Model) => ({
 
   // Lấy một bản ghi theo ID
   getById: async (id) => {
-    return await Model.findById(id);
+    return await Model.findById(id).populate("role");
   },
 
   // Lấy tất cả bản ghi
   getAll: async () => {
-    return await Model.find();
+    return await Model.find().populate("role");
   },
 
   // Cập nhật một bản ghi theo ID
@@ -37,6 +37,9 @@ const baseService = (Model) => ({
     const validPassword = await comparePassword(password, user.password);
     if (!validPassword) {
       throw new Error("Wrong password");
+    }
+    if (!user && !validPassword) {
+      throw new Error("User not found or wrong password");
     }
     return user;
   },

@@ -13,6 +13,7 @@ import adminRoute from "./src/routes/adminRouter.js";
 import userRoute from "./src/routes/userRouter.js";
 import employeeRoute from "./src/routes/employeeRouter.js";
 import permissionRoute from "./src/routes/permissionRouter.js";
+import authJwtRouter from "./src/routes/authJwtRouter.js";
 
 dotenv.config();
 
@@ -38,6 +39,9 @@ mongoose.connection.on("error", (err) => {
 mongoose.connection.on("disconnected", () => {
   console.warn("⚠️ MongoDB disconnected. Trying to reconnect...");
 });
+
+// API Auth Check Token
+app.use("/v1/auth", authJwtRouter);
 
 // API User
 app.use("/v1/user", userRoute);

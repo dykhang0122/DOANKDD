@@ -24,28 +24,42 @@ TechMate là một hệ thống quản lý và đặt lịch sửa chữa thiế
 - **Nodemailer** - Gửi email thông báo
 - **Cloudinary** - Lưu trữ hình ảnh thiết bị
 
-### Frontend (Đang cập nhật...)
+### Frontend
 
-Hiện tại frontend chưa được hoàn thiện, sẽ cập nhật sau.
+- **React.js** + **Vite** - Framework UI hiện đại
+- **Tailwind CSS** - Thiết kế giao diện
+- **Axios** - Kết nối API
 
 ## Cấu trúc thư mục
 
+### 📁 Backend
+
 ```
-TechMate/
-│── backend/          # Mã nguồn backend
-│   ├── src/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── seeder/
-│   │   ├── services/
-│   │   ├── utils/
-│   ├── .env
-│   ├── index.js
-│   ├── package.json
-│── frontend/         # (Đang cập nhật...)
-│── README.md         # Tài liệu dự án
+backend/
+├── src/
+│   ├── controllers/    # Xử lý các logic chính cho từng thực thể (admin, user, employee,...)
+│   ├── middleware/     # Xử lý các middleware như xác thực, lỗi,...
+│   ├── models/         # Định nghĩa schema cho MongoDB
+│   ├── routes/         # Định tuyến các API
+│   ├── seeder/         # Dữ liệu mẫu
+│   ├── services/       # Business logic
+│   ├── utils/          # Các hàm tiện ích: JWT, mã hóa,...
+├── .env
+├── index.js
+├── package.json
+```
+
+### 📁 Frontend
+
+```
+frontend/
+├── node_modules/
+├── public/             # Tệp tĩnh (favicon, ảnh,...)
+├── src/                # Source chính React app
+├── .gitignore
+├── index.html
+├── vite.config.js
+├── package.json
 ```
 
 ## Cách cài đặt và chạy dự án
@@ -53,7 +67,10 @@ TechMate/
 ### Yêu cầu hệ thống
 
 - **Node.js** >= 16
-- **MongoDB**
+- **MongoDB** Community Edition hoặc Atlas
+- **Trình quản lý gói**: npm hoặc yarn
+- **Trình duyệt hiện đại**: Chrome, Firefox,...
+- **Hệ điều hành đề xuất**: Windows, macOS hoặc Linux
 
 ### Cài đặt Backend
 
@@ -63,9 +80,13 @@ npm install
 npm start
 ```
 
-### Cài đặt Frontend (Đang cập nhật...)
+### Cài đặt Frontend
 
-Sẽ được bổ sung sau khi hoàn thành frontend.
+```sh
+cd frontend
+npm install
+npm run dev
+```
 
 ## API Endpoints (Đang cập nhật...)
 
@@ -73,10 +94,10 @@ Hiện tại API đang được cập nhật lại để phù hợp với cấu 
 
 ## Chủ sở hữu dự án
 
-- 👤 **Tên chủ sở hữu**: [Tên của bạn]()
-- 📧 **Email liên hệ**: [Email của bạn]()
-- 🔗 **GitHub**: [GitHub của bạn]()
-- 💼 **LinkedIn**: [LinkedIn của bạn]()
+- 👤 **Tên chủ sở hữu**: [Tên của bạn]
+- 📧 **Email liên hệ**: [Email của bạn]
+- 🔗 **GitHub**: [GitHub của bạn]
+- 💼 **LinkedIn**: [LinkedIn của bạn]
 
 ## Đóng góp
 
@@ -85,7 +106,7 @@ Nếu bạn muốn đóng góp vào dự án, vui lòng tạo pull request hoặ
 ## Liên hệ
 
 - 📧 Email: support@techmate.com
-- 🌐 Website: [TechMate](https://techmate.com)
+- 🌐 Website: [TechMate]()
 
 ---
 

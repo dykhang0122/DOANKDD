@@ -56,6 +56,8 @@ const userSchema = new mongoose.Schema(
     avatar_url: {
       type: String,
     },
+
+    role: { type: Number, ref: "Permission", default: 4, immutable: true },
   },
   { timestamps: true }
 );
