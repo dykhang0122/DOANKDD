@@ -27,7 +27,7 @@ TechMate là một hệ thống quản lý và đặt lịch sửa chữa thiế
 ### Frontend
 
 - **React.js** + **Vite** - Framework UI hiện đại
-- **Tailwind CSS** - Thiết kế giao diện
+- **Tailwind CSS & SCSS** - Thiết kế giao diện
 - **Axios** - Kết nối API
 
 ## Cấu trúc thư mục
@@ -105,7 +105,7 @@ Nếu bạn muốn đóng góp vào dự án, vui lòng tạo pull request hoặ
 
 ## Liên hệ
 
-- 📧 Email: support@techmate.com
+- 📧 Email: ktomis2004@gmail.com
 - 🌐 Website: [TechMate]()
 
 ---
