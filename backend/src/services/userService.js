@@ -1,4 +1,4 @@
-import User from "../models/user.js";
+import User from "../models/humanResources/user.model.js";
 import baseService from "./baseService.js";
 import { hashPassword } from "../utils/passwordHash.js";
 
@@ -13,6 +13,10 @@ const userService = {
   },
 
   updateUser: async (id, newData) => {
+    if (newData.firstName && newData.lastName) {
+      newData.fullName =
+        newData.firstName.trim() + " " + newData.lastName.trim();
+    }
     if (newData.password) {
       newData.password = await hashPassword(newData.password);
     }

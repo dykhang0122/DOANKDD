@@ -1,32 +1,73 @@
+import Permission from "../models/humanResources/permissions.model.js";
+
 const checkPermission = (...requiredPermissions) => {
-  return (req, res, next) => {
-    // Bỏ qua nếu là admin
-    if (req.user?.role === "admin") return next();
+  return async (req, res, next) => {
+    try {
+      // Lấy thông tin role và permissions từ database
+      const userPermission = await Permission.findById(req.user?.role);
 
-    const userPermissions = req.user?.permissions || [];
+      if (!userPermission) {
+        return res.status(403).json({
+          message: "Permission denied - Role not found in database",
+          currentRole: req.user?.role,
+        });
+      }
 
-    // Kiểm tra người dùng có đầy đủ quyền yêu cầu không
-    const hasPermission = requiredPermissions.every((p) =>
-      userPermissions.includes(p)
-    );
+      // Nếu là admin, cho phép truy cập
+      if (userPermission.role === "admin") return next();
 
-    if (!hasPermission) {
-      return res.status(403).json({ message: "Permission denied" });
+      // Kiểm tra người dùng có đầy đủ quyền yêu cầu không
+      const hasPermission = requiredPermissions.every((p) =>
+        userPermission.permissions.includes(p)
+      );
+
+      if (!hasPermission) {
+        return res.status(403).json({
+          message: "Permission denied",
+          required: requiredPermissions,
+          current: userPermission.permissions,
+        });
+      }
+
+      next();
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Error checking permissions", error: error.message });
     }
-
-    next();
   };
 };
 
 const checkRole = (...allowedRoles) => {
-  return (req, res, next) => {
-    const role = req.user?.role;
+  return async (req, res, next) => {
+    try {
+      // Lấy thông tin role từ database
+      const userPermission = await Permission.findById(req.user?.role);
 
-    if (!allowedRoles.includes(role)) {
-      return res.status(403).json({ message: "Access denied (role)" });
+      if (!userPermission) {
+        return res.status(403).json({
+          message: "Access denied - Role not found in database",
+          currentRole: req.user?.role,
+          requiredRoles: allowedRoles,
+        });
+      }
+
+      const userRole = userPermission.role.toLowerCase();
+
+      if (!allowedRoles.some((role) => role.toLowerCase() === userRole)) {
+        return res.status(403).json({
+          message: "Access denied (role)",
+          currentRole: userRole,
+          requiredRoles: allowedRoles,
+        });
+      }
+
+      next();
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Error checking role", error: error.message });
     }
-
-    next();
   };
 };
 

@@ -45,7 +45,7 @@ const adminSchema = new mongoose.Schema(
       type: String,
     },
 
-    role: { type: Number, ref: "permissions", default: 1, immutable: true },
+    role: { type: Number, ref: "Permission", default: 1, immutable: true },
   },
   { timestamps: true }
 );

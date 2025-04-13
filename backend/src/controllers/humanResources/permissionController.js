@@ -1,5 +1,5 @@
 import express from "express";
-import Permission from "../models/permissions.js";
+import Permission from "../../models/humanResources/permissions.model.js";
 
 const permissionController = {
   // Add Permission

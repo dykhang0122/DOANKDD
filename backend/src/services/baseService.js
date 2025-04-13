@@ -29,19 +29,19 @@ const baseService = (Model) => ({
 
   // Check password
   checkPassword: async (email, password) => {
-    const user = await Model.findOne({ email: email }).select("+password");
-    if (!user) {
+    const model = await Model.findOne({ email: email }).select("+password");
+    if (!model) {
       throw new Error("User not found");
     }
     password = password.trim();
-    const validPassword = await comparePassword(password, user.password);
+    const validPassword = await comparePassword(password, model.password);
     if (!validPassword) {
       throw new Error("Wrong password");
     }
-    if (!user && !validPassword) {
+    if (!model && !validPassword) {
       throw new Error("User not found or wrong password");
     }
-    return user;
+    return model;
   },
 });
 

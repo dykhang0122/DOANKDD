@@ -13,7 +13,7 @@ const refreshKey = process.env.REFRESH_TOKEN_SECRET;
  */
 const generateAccessToken = (payload) => {
   return jwt.sign(payload, secretKey, {
-    expiresIn: "30s",
+    expiresIn: "30m",
   });
 };
 

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const employees = new mongoose.Schema(
+const userSchema = new mongoose.Schema(
   {
     firstName: {
       type: String,
@@ -15,6 +15,14 @@ const employees = new mongoose.Schema(
     fullName: {
       type: String,
       required: true,
+    },
+
+    userName: {
+      type: String,
+      required: true,
+      minlength: 6,
+      maxlength: 20,
+      unique: true,
     },
 
     password: {
@@ -49,10 +57,10 @@ const employees = new mongoose.Schema(
       type: String,
     },
 
-    role: { type: Number, ref: "permissions", immutable: true },
+    role: { type: Number, ref: "Permission", default: 4, immutable: true },
   },
   { timestamps: true }
 );
 
-const Employees = mongoose.model("Employees", employees);
-export default Employees;
+const User = mongoose.model("User", userSchema);
+export default User;

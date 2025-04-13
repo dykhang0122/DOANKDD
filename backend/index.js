@@ -43,11 +43,11 @@ mongoose.connection.on("disconnected", () => {
 // API Auth Check Token
 app.use("/v1/auth", authJwtRouter);
 
-// API User
-app.use("/v1/user", userRoute);
-
 // API Admin
 app.use("/v1/admin", adminRoute);
+
+// API User
+app.use("/v1/user", userRoute);
 
 // API Employee
 app.use("/v1/employee", employeeRoute);

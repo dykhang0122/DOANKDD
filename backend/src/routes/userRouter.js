@@ -1,10 +1,7 @@
-import userController from "../controllers/userController.js";
 import express from "express";
+import userController from "../controllers/humanResources/userController.js";
 import { checkAccessToken } from "../middleware/authJwtMiddleware.js";
-import {
-  checkPermission,
-  checkRole,
-} from "../middleware/checkRoleMiddleware.js";
+import { checkRole } from "../middleware/checkRoleMiddleware.js";
 const router = express.Router();
 
 //Register User

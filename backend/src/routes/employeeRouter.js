@@ -1,24 +1,41 @@
 import express from "express";
-import EmployeeController from "../controllers/employeeController.js";
+import EmployeeController from "../controllers/humanResources/employeeController.js";
+import { checkAccessToken } from "../middleware/authJwtMiddleware.js";
+import { checkRole } from "../middleware/checkRoleMiddleware.js";
 
 const router = express.Router();
 
 // Add New Employee
-router.post("/add", EmployeeController.addEmployee);
+router.post(
+  "/add",
+  checkAccessToken,
+  checkRole("admin"),
+  EmployeeController.addEmployee
+);
 
 // Login Employee
 router.post("/login", EmployeeController.loginEmployee);
 
 // Get An Employee
-router.get("/:id", EmployeeController.getEmployee);
+router.get("/:id", checkAccessToken, EmployeeController.getEmployee);
 
 // Get All Employees
-router.get("/", EmployeeController.getAllEmployees);
+router.get(
+  "/",
+  checkAccessToken,
+  checkRole("admin"),
+  EmployeeController.getAllEmployees
+);
 
 // Update Employee
-router.put("/:id", EmployeeController.updateEmployee);
+router.put("/:id", checkAccessToken, EmployeeController.updateEmployee);
 
 // Delete Employee
-router.delete("/:id", EmployeeController.deleteEmployee);
+router.delete(
+  "/:id",
+  checkAccessToken,
+  checkRole("admin"),
+  EmployeeController.deleteEmployee
+);
 
 export default router;

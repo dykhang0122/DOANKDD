@@ -1,9 +1,39 @@
-import adminController from "../controllers/adminController.js";
 import express from "express";
+import adminController from "../controllers/humanResources/adminController.js";
+import { checkAccessToken } from "../middleware/authJwtMiddleware.js";
+import { checkRole } from "../middleware/checkRoleMiddleware.js";
 
 const router = express.Router();
+/* Public routes */
 
-//Add Admin
-router.post("/add", adminController.addAdmin);
+// Register Admin
+router.post("/register", adminController.registerAdmin);
+
+// Login Admin
+router.post("/login", adminController.loginAdmin);
+
+/* Private routes */
+
+// Get All Admins
+router.get(
+  "/",
+  checkAccessToken,
+  checkRole("admin"),
+  adminController.getAllAdmins
+);
+
+// Get An Admin
+router.get("/:id", checkAccessToken, adminController.getAdmin);
+
+// Update An Admin
+router.put("/:id", checkAccessToken, adminController.updateAdmin);
+
+// Delete An Admin
+router.delete(
+  "/:id",
+  checkAccessToken,
+  checkRole("admin"),
+  adminController.deleteAdmin
+);
 
 export default router;
