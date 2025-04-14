@@ -20,6 +20,14 @@ const employeesService = {
     }
     return await baseService(Employees).update(id, newData);
   },
+
+  changePassword: async (id, oldPassword, newPassword) => {
+    return await changePasswordService(Employees).changePassword(
+      id,
+      oldPassword,
+      newPassword
+    );
+  },
 };
 
 export default employeesService;

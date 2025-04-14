@@ -22,6 +22,14 @@ const userService = {
     }
     return await baseService(User).update(id, newData);
   },
+
+  changePassword: async (id, oldPassword, newPassword) => {
+    return await changePasswordService(User).changePassword(
+      id,
+      oldPassword,
+      newPassword
+    );
+  },
 };
 
 export default userService;

@@ -2,6 +2,8 @@ import User from "../../models/humanResources/user.model.js";
 import userService from "../../services/userService.js";
 import { generateAccessToken, generateRefreshToken } from "../../utils/jwt.js";
 import _ from "lodash";
+import changePasswordService from "../../services/changePasswordService.js";
+
 const userController = {
   // Register User
   registerUser: async (req, res) => {
@@ -69,7 +71,6 @@ const userController = {
         "lastName",
         "fullName",
         "email",
-        "password",
         "phoneNumber",
         "avatar_url",
       ]);
@@ -90,6 +91,25 @@ const userController = {
         id: user._id,
         email: user.email,
       });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  // Change Password
+  changePassword: async (req, res) => {
+    try {
+      const updateData = _.pick(req.body, ["oldPassword", "newPassword"]);
+      if (!updateData.oldPassword || !updateData.newPassword) {
+        return res.status(400).json({ message: "Missing old or new password" });
+      }
+
+      const user = await userService.changePassword(
+        req.params.id,
+        updateData.oldPassword,
+        updateData.newPassword
+      );
+      res.status(200).json({ message: "Password changed successfully", user });
     } catch (error) {
       res.status(500).json({ message: error.message });
     }

@@ -1,6 +1,7 @@
 import Admin from "../models/humanResources/admin.model.js";
 import baseService from "./baseService.js";
-import { hashPassword } from "../utils/passwordHash.js";
+import { hashPassword, comparePassword } from "../utils/passwordHash.js";
+import changePasswordService from "./changePasswordService.js";
 
 const adminService = {
   ...baseService(Admin),
@@ -21,6 +22,14 @@ const adminService = {
       newData.password = await hashPassword(newData.password);
     }
     return await baseService(Admin).update(id, newData);
+  },
+
+  changePassword: async (id, oldPassword, newPassword) => {
+    return await changePasswordService(Admin).changePassword(
+      id,
+      oldPassword,
+      newPassword
+    );
   },
 };
 

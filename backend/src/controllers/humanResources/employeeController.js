@@ -71,7 +71,6 @@ const EmployeeController = {
         "lastName",
         "fullName",
         "email",
-        "password",
         "phoneNumber",
         "address",
         "avatar_url",
@@ -96,6 +95,26 @@ const EmployeeController = {
         id: employee._id,
         email: employee.email,
       });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  // Change Password
+  changePassword: async (req, res) => {
+    try {
+      const updateData = _.pick(req.body, ["oldPassword", "newPassword"]);
+      if (!updateData.oldPassword || !updateData.newPassword) {
+        return res.status(400).json({ message: "Missing old or new password" });
+      }
+      const employee = await employeesService.changePassword(
+        req.params.id,
+        updateData.oldPassword,
+        updateData.newPassword
+      );
+      res
+        .status(200)
+        .json({ message: "Password changed successfully", employee });
     } catch (error) {
       res.status(500).json({ message: error.message });
     }

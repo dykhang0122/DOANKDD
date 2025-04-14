@@ -72,7 +72,6 @@ const adminController = {
         "lastName",
         "fullName",
         "email",
-        "password",
         "phoneNumber",
         "avatar_url",
       ]);
@@ -96,6 +95,25 @@ const adminController = {
         id: admin._id,
         email: admin.email,
       });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  // Change Password
+  changePassword: async (req, res) => {
+    try {
+      const updateData = _.pick(req.body, ["oldPassword", "newPassword"]);
+      if (!updateData.oldPassword || !updateData.newPassword) {
+        return res.status(400).json({ message: "Missing old or new password" });
+      }
+
+      const admin = await adminService.changePassword(
+        req.params.id,
+        updateData.oldPassword,
+        updateData.newPassword
+      );
+      res.status(200).json({ message: "Password changed successfully", admin });
     } catch (error) {
       res.status(500).json({ message: error.message });
     }

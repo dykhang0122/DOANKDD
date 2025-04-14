@@ -32,4 +32,7 @@ router.delete(
   userController.deleteUser
 );
 
+//Change Password
+router.put("/:id/password", checkAccessToken, userController.changePassword);
+
 export default router;

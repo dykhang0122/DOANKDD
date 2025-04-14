@@ -38,4 +38,11 @@ router.delete(
   EmployeeController.deleteEmployee
 );
 
+// Change Password
+router.put(
+  "/:id/password",
+  checkAccessToken,
+  EmployeeController.changePassword
+);
+
 export default router;

@@ -18,6 +18,35 @@ const permissionController = {
     }
   },
 
+  // Get Permissions
+  getPermissions: async (req, res) => {
+    try {
+      const permissions = await Permission.find();
+      res.status(200).json(permissions);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  // Update Permission
+  updatePermission: async (req, res) => {
+    try {
+      const { role, permissions } = req.body;
+      const id = req.params.id;
+      const permission = await Permission.findOneAndUpdate(
+        { _id: id },
+        { role, permissions },
+        { new: true }
+      );
+      if (!permission) {
+        return res.status(404).json({ message: "Permission not found" });
+      }
+      res.status(200).json(permission);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
   // Delete Permission
   deletePermission: async (req, res) => {
     try {
@@ -26,16 +55,6 @@ const permissionController = {
         res.status(404).json({ message: "Permission not found" });
       }
       res.status(200).json({ message: "Permission deleted" });
-    } catch (error) {
-      res.status(500).json({ message: error.message });
-    }
-  },
-
-  // Get Permissions
-  getPermissions: async (req, res) => {
-    try {
-      const permissions = await Permission.find();
-      res.status(200).json(permissions);
     } catch (error) {
       res.status(500).json({ message: error.message });
     }

@@ -17,3 +17,7 @@ yarn-error.log*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Bỏ qua file api_endpoints.txt
+api_endpoints.txt
+

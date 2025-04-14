@@ -36,4 +36,7 @@ router.delete(
   adminController.deleteAdmin
 );
 
+// Change Password
+router.put("/:id/password", checkAccessToken, adminController.changePassword);
+
 export default router;
