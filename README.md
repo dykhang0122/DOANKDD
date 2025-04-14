@@ -97,36 +97,60 @@ npm run dev
 
 ## API ENDPOINTS
 
-### Base URL: `http://localhost:8000/v1`
+### 📂 NHÓM 1 – NHÂN SỰ
 
-| Method | Endpoint               | Description                       | Auth Required | Roles      |
-| ------ | ---------------------- | --------------------------------- | ------------- | ---------- |
-| POST   | /auth/login            | Login để lấy access/refresh token | ❌            | -          |
-| POST   | /admin/register        | Đăng ký admin mới                 | ❌            | -          |
-| POST   | /admin/login           | Đăng nhập admin                   | ❌            | -          |
-| GET    | /admin                 | Lấy danh sách admin               | ✅            | admin      |
-| GET    | /admin/:id             | Lấy thông tin admin theo ID       | ✅            | admin      |
-| PUT    | /admin/:id             | Cập nhật thông tin admin          | ✅            | admin      |
-| DELETE | /admin/:id             | Xoá admin                         | ✅            | admin      |
-| PUT    | /admin/:id/password    | Đổi mật khẩu admin                | ✅            | admin      |
-| POST   | /user/register         | Đăng ký người dùng mới            | ❌            | -          |
-| POST   | /user/login            | Đăng nhập người dùng              | ❌            | -          |
-| GET    | /user                  | Lấy danh sách người dùng          | ✅            | admin      |
-| GET    | /user/:id              | Lấy thông tin người dùng theo ID  | ✅            | user/admin |
-| PUT    | /user/:id              | Cập nhật người dùng               | ✅            | user/admin |
-| DELETE | /user/:id              | Xoá người dùng                    | ✅            | admin      |
-| PUT    | /user/:id/password     | Đổi mật khẩu người dùng           | ✅            | user       |
-| POST   | /employee/add          | Thêm nhân viên                    | ✅            | admin      |
-| POST   | /employee/login        | Đăng nhập nhân viên               | ❌            | -          |
-| GET    | /employee              | Lấy danh sách nhân viên           | ✅            | admin      |
-| GET    | /employee/:id          | Lấy thông tin nhân viên theo ID   | ✅            | user/admin |
-| PUT    | /employee/:id          | Cập nhật nhân viên                | ✅            | admin      |
-| DELETE | /employee/:id          | Xoá nhân viên                     | ✅            | admin      |
-| PUT    | /employee/:id/password | Đổi mật khẩu nhân viên            | ✅            | employee   |
-| POST   | /permission/add        | Thêm phân quyền mới               | ✅            | admin      |
-| GET    | /permission            | Lấy toàn bộ phân quyền            | ✅            | admin      |
-| PUT    | /permission/update/:id | Cập nhật phân quyền               | ✅            | admin      |
-| DELETE | /permission/delete/:id | Xoá phân quyền                    | ✅            | admin      |
+**Base URL:** `http://localhost:8000/v1`
+
+#### 🔐 Authentication
+
+| Method | Endpoint    | Description                       | Auth Required | Roles |
+| ------ | ----------- | --------------------------------- | ------------- | ----- |
+| POST   | /auth/login | Login để lấy access/refresh token | No            | -     |
+
+#### 👤 Admin
+
+| Method | Endpoint            | Description                 | Auth Required | Roles |
+| ------ | ------------------- | --------------------------- | ------------- | ----- |
+| POST   | /admin/register     | Đăng ký admin mới           | No            | -     |
+| POST   | /admin/login        | Đăng nhập admin             | No            | -     |
+| GET    | /admin              | Lấy danh sách admin         | Yes           | admin |
+| GET    | /admin/:id          | Lấy thông tin admin theo ID | Yes           | admin |
+| PUT    | /admin/:id          | Cập nhật thông tin admin    | Yes           | admin |
+| DELETE | /admin/:id          | Xoá admin                   | Yes           | admin |
+| PUT    | /admin/:id/password | Đổi mật khẩu admin          | Yes           | admin |
+
+#### 👤 User
+
+| Method | Endpoint           | Description                      | Auth Required | Roles      |
+| ------ | ------------------ | -------------------------------- | ------------- | ---------- |
+| POST   | /user/register     | Đăng ký người dùng mới           | No            | -          |
+| POST   | /user/login        | Đăng nhập người dùng             | No            | -          |
+| GET    | /user              | Lấy danh sách người dùng         | Yes           | admin      |
+| GET    | /user/:id          | Lấy thông tin người dùng theo ID | Yes           | user/admin |
+| PUT    | /user/:id          | Cập nhật người dùng              | Yes           | user/admin |
+| DELETE | /user/:id          | Xoá người dùng                   | Yes           | admin      |
+| PUT    | /user/:id/password | Đổi mật khẩu người dùng          | Yes           | user       |
+
+#### 👨‍💼 Employee
+
+| Method | Endpoint               | Description                     | Auth Required | Roles      |
+| ------ | ---------------------- | ------------------------------- | ------------- | ---------- |
+| POST   | /employee/add          | Thêm nhân viên                  | Yes           | admin      |
+| POST   | /employee/login        | Đăng nhập nhân viên             | No            | -          |
+| GET    | /employee              | Lấy danh sách nhân viên         | Yes           | admin      |
+| GET    | /employee/:id          | Lấy thông tin nhân viên theo ID | Yes           | user/admin |
+| PUT    | /employee/:id          | Cập nhật nhân viên              | Yes           | admin      |
+| DELETE | /employee/:id          | Xoá nhân viên                   | Yes           | admin      |
+| PUT    | /employee/:id/password | Đổi mật khẩu nhân viên          | Yes           | employee   |
+
+#### 🛂 Permission
+
+| Method | Endpoint               | Description            | Auth Required | Roles |
+| ------ | ---------------------- | ---------------------- | ------------- | ----- |
+| POST   | /permission/add        | Thêm phân quyền mới    | Yes           | admin |
+| GET    | /permission            | Lấy toàn bộ phân quyền | Yes           | admin |
+| PUT    | /permission/update/:id | Cập nhật phân quyền    | Yes           | admin |
+| DELETE | /permission/delete/:id | Xoá phân quyền         | Yes           | admin |
 
 📌 **Lưu ý:**
 
@@ -136,10 +160,10 @@ npm run dev
 
 ## Chủ sở hữu dự án
 
-- 👤 **Tên chủ sở hữu**: [Tên của bạn]
-- 📧 **Email liên hệ**: [Email của bạn]
-- 🔗 **GitHub**: [GitHub của bạn]
-- 💼 **LinkedIn**: [LinkedIn của bạn]
+- 👤 **Tên chủ sở hữu**: [Tên của bạn](https://github.com/MT-KS-04)
+- 📧 **Email liên hệ**: [Email của bạn](https://github.com/MT-KS-04)
+- 🔗 **GitHub**: [GitHub của bạn](https://github.com/MT-KS-04)
+- 💼 **LinkedIn**: [LinkedIn của bạn](https://github.com/MT-KS-04)
 
 ## Đóng góp
 
@@ -148,7 +172,7 @@ Nếu bạn muốn đóng góp vào dự án, vui lòng tạo pull request hoặ
 ## Liên hệ
 
 - 📧 Email: support@techmate.com
-- 🌐 Website: [TechMate](https://techmate.com)
+- 🌐 Website: [TechMate](https://github.com/MT-KS-04)
 
 ---
 
