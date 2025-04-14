@@ -1,7 +1,7 @@
-import Admin from "../models/humanResources/admin.model.js";
-import baseService from "./baseService.js";
-import { hashPassword, comparePassword } from "../utils/passwordHash.js";
-import changePasswordService from "./changePasswordService.js";
+import Admin from "../../models/humanResources/admin.model.js";
+import baseService from "../baseService.js";
+import { hashPassword, comparePassword } from "../../utils/passwordHash.js";
+import changePasswordService from "../changePasswordService.js";
 
 const adminService = {
   ...baseService(Admin),

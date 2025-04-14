@@ -1,5 +1,5 @@
 import User from "../../models/humanResources/user.model.js";
-import userService from "../../services/userService.js";
+import userService from "../../services/humanResources/userService.js";
 import { generateAccessToken, generateRefreshToken } from "../../utils/jwt.js";
 import _ from "lodash";
 import changePasswordService from "../../services/changePasswordService.js";

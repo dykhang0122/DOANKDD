@@ -1,6 +1,5 @@
 import express from "express";
-import Employees from "../../models/humanResources/employees.model.js";
-import employeesService from "../../services/employeesService.js";
+import employeesService from "../../services/humanResources/employeesService.js";
 import { generateAccessToken, generateRefreshToken } from "../../utils/jwt.js";
 import _ from "lodash";
 

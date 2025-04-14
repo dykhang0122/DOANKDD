@@ -1,0 +1,22 @@
+import mongoose from "mongoose";
+
+const invoiceSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    appointmentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Appointment",
+      required: true,
+    },
+    totalAmount: { type: Number, required: true },
+    status: { type: String, enum: ["Paid", "Pending"], default: "Pending" },
+  },
+  { timestamps: true }
+);
+
+const Invoice = mongoose.model("Invoice", invoiceSchema);
+export default Invoice;

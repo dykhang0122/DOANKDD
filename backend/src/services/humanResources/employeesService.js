@@ -1,6 +1,6 @@
-import Employees from "../models/humanResources/employees.model.js";
-import baseService from "./baseService.js";
-import { hashPassword } from "../utils/passwordHash.js";
+import Employees from "../../models/humanResources/employees.model.js";
+import baseService from "../baseService.js";
+import { hashPassword } from "../../utils/passwordHash.js";
 
 const employeesService = {
   ...baseService(Employees),

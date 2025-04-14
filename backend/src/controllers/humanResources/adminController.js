@@ -1,5 +1,5 @@
 import express from "express";
-import adminService from "../../services/adminService.js";
+import adminService from "../../services/humanResources/adminService.js";
 import { generateAccessToken, generateRefreshToken } from "../../utils/jwt.js";
 import _ from "lodash";
 
