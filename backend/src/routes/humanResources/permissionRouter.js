@@ -1,5 +1,5 @@
 import express from "express";
-import permissionController from "../controllers/humanResources/permissionController.js";
+import permissionController from "../../controllers/humanResources/permissionController.js";
 
 const permissionRouter = express.Router();
 

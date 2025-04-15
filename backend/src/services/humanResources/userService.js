@@ -2,14 +2,17 @@ import User from "../../models/humanResources/user.model.js";
 import baseService from "../baseService.js";
 import { hashPassword } from "../../utils/passwordHash.js";
 
+// Gọi baseService 1 lần với populateFields (nếu User có field 'role')
+const base = baseService(User, { populateFields: ["role"] });
+
 const userService = {
-  ...baseService(User),
+  ...base,
 
   createUser: async (userData) => {
     userData.fullName =
       userData.firstName.trim() + " " + userData.lastName.trim();
     userData.password = await hashPassword(userData.password);
-    return await baseService(User).create(userData);
+    return await base.create(userData);
   },
 
   updateUser: async (id, newData) => {
@@ -20,7 +23,7 @@ const userService = {
     if (newData.password) {
       newData.password = await hashPassword(newData.password);
     }
-    return await baseService(User).update(id, newData);
+    return await base.update(id, newData);
   },
 
   changePassword: async (id, oldPassword, newPassword) => {

@@ -2,11 +2,17 @@ import mongoose from "mongoose";
 
 const serviceSchema = new mongoose.Schema(
   {
+    deviceTemplateId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "DeviceTemplate",
+      required: true,
+    },
     serviceName: { type: String, required: true },
-    serviceType: { type: String },
+    serviceType: { type: String, required: true },
     imageUrl: { type: String },
     estimatedCompletionTime: { type: Date },
     description: { type: String },
+    price: { type: Number, required: true },
   },
   { timestamps: true }
 );

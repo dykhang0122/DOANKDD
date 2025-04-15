@@ -1,7 +1,14 @@
 import bcrypt from "bcrypt";
 import { comparePassword } from "../utils/passwordHash.js";
 
-const baseService = (Model) => ({
+const queryWithPopulate = (query, populateFields = []) => {
+  populateFields.forEach((field) => {
+    query = query.populate(field);
+  });
+  return query;
+};
+
+const baseService = (Model, options = {}) => ({
   // Tạo mới một bản ghi
   create: async (data) => {
     return await new Model(data).save();
@@ -9,12 +16,12 @@ const baseService = (Model) => ({
 
   // Lấy một bản ghi theo ID
   getById: async (id) => {
-    return await Model.findById(id).populate("role");
+    return await queryWithPopulate(Model.findById(id), options.populateFields);
   },
 
   // Lấy tất cả bản ghi
   getAll: async () => {
-    return await Model.find().populate("role");
+    return await queryWithPopulate(Model.find(), options.populateFields);
   },
 
   // Cập nhật một bản ghi theo ID

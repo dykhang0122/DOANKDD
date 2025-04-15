@@ -9,11 +9,15 @@ const app = express();
 const port = process.env.PORT || 8000;
 
 // API declaration
-import adminRoute from "./src/routes/adminRouter.js";
-import userRoute from "./src/routes/userRouter.js";
-import employeeRoute from "./src/routes/employeeRouter.js";
-import permissionRoute from "./src/routes/permissionRouter.js";
+import adminRoute from "./src/routes/humanResources/adminRouter.js";
+import userRoute from "./src/routes/humanResources/userRouter.js";
+import employeeRoute from "./src/routes/humanResources/employeeRouter.js";
+import permissionRoute from "./src/routes/humanResources/permissionRouter.js";
 import authJwtRouter from "./src/routes/authJwtRouter.js";
+import deviceTemplateRoute from "./src/routes/deviceService/deviceTemplateRouter.js";
+import serviceRouter from "./src/routes/deviceService/serviceRouter.js";
+import partRouter from "./src/routes/deviceService/partRouter.js";
+import partsInventoryRouter from "./src/routes/deviceService/partsInventoryRouter.js";
 
 dotenv.config();
 
@@ -43,6 +47,7 @@ mongoose.connection.on("disconnected", () => {
 // API Auth Check Token
 app.use("/v1/auth", authJwtRouter);
 
+/* Api Human Resource */
 // API Admin
 app.use("/v1/admin", adminRoute);
 
@@ -54,6 +59,19 @@ app.use("/v1/employee", employeeRoute);
 
 // API Permission
 app.use("/v1/permission", permissionRoute);
+
+/* Api Device Service */
+// API Device Template
+app.use("/v1/device-template", deviceTemplateRoute);
+
+// API Service
+app.use("/v1/service", serviceRouter);
+
+// API Part
+app.use("/v1/part", partRouter);
+
+// API Parts Inventory
+app.use("/v1/parts-inventory", partsInventoryRouter);
 
 app.listen(port, () => {
   console.log(`>> Server is running on port http://localhost:${port}/`);

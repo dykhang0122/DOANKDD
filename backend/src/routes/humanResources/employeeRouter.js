@@ -1,7 +1,7 @@
 import express from "express";
-import EmployeeController from "../controllers/humanResources/employeeController.js";
-import { checkAccessToken } from "../middleware/authJwtMiddleware.js";
-import { checkRole } from "../middleware/checkRoleMiddleware.js";
+import EmployeeController from "../../controllers/humanResources/employeeController.js";
+import { checkAccessToken } from "../../middleware/authJwtMiddleware.js";
+import { checkRole } from "../../middleware/checkRoleMiddleware.js";
 
 const router = express.Router();
 

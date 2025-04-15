@@ -7,10 +7,16 @@ const deviceSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    warrantyId: { type: mongoose.Schema.Types.ObjectId, ref: "Warranty" },
-    deviceName: { type: String, required: true },
-    warrantyPeriod: { type: String }, // hoặc type: Date nếu bạn dùng mốc thời gian
-    type: { type: String },
+    deviceTemplateId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "DeviceTemplate",
+      required: true,
+    },
+    repairStatus: {
+      type: String,
+      enum: ["pending", "in_progress", "completed", "cancelled"],
+      default: "pending",
+    },
   },
   { timestamps: true }
 );
