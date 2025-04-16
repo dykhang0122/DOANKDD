@@ -10,11 +10,18 @@ import {
   Outlet,
 } from "react-router-dom";
 import NotFound from "../pages/NotFound";
-import Dashboard from "../pages/Dashboard";
+import Dashboard from "../pages/admin/Dashboard";
 import { AdminLayout } from "../components/layout/AdminLayout";
 import UserLayout from "../components/layout/UserLayout";
 import UserHome from "../pages/user/UserHome";
 import ColorPage from "../pages/Color";
+import CustomerList from "../pages/admin/CustomerList";
+import EmployeeList from "../pages/admin/EmployeeList";
+import AppointmentList from "../pages/admin/AppointmentList";
+import EquipmentList from "../pages/admin/EquipmentList";
+import Login from "../pages/Login";
+import SignUp from "../pages/SignUp";
+import ResetPassword from "../pages/ResetPassword";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +42,9 @@ const App = () => (
         <Routes>
           {/* Default route redirects to user home */}
           <Route path="/" element={<Navigate to="/user" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Admin Routes */}
           <Route
@@ -47,11 +57,10 @@ const App = () => (
           >
             <Route index element={<Dashboard />} />
             {/* Authentication routes */}
-            <Route path="login" element={<PlaceholderPage title="Login" />} />
-            <Route
-              path="register"
-              element={<PlaceholderPage title="Register" />}
-            />
+            <Route path="users" element={<CustomerList />} />
+            <Route path="employee" element={<EmployeeList />} />
+            <Route path="appointment-list" element={<AppointmentList />} />
+            <Route path="repair-status" element={<EquipmentList />} />
             {/* Profile routes */}
             <Route
               path="profile/edit"

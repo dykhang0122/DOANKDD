@@ -69,6 +69,7 @@ const userController = {
       const updateData = _.pick(req.body, [
         "firstName",
         "lastName",
+        "username",
         "fullName",
         "email",
         "phoneNumber",

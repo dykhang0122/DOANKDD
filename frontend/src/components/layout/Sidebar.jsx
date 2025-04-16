@@ -3,12 +3,16 @@ import { NavLink } from "react-router-dom";
 import {
   Home,
   LogIn,
-  UserPlus,
-  Type,
-  Palette,
-  Box,
-  File,
-  FileQuestion,
+  BookUser,
+  UserRoundCog,
+  Calendar,
+  CalendarClock,
+  Wrench,
+  Laptop,
+  Settings,
+  Cpu,
+  Receipt,
+  CreditCard,
   ChevronDown,
 } from "lucide-react";
 
@@ -24,57 +28,77 @@ const navigationGroups = [
     ],
   },
   {
-    title: "Authentication",
+    title: "Quản lý người dùng",
     items: [
       {
-        title: "Login",
-        icon: LogIn,
-        href: "/admin/login",
+        title: "Danh sách khách hàng",
+        icon: BookUser,
+        href: "/admin/users",
       },
       {
-        title: "Register",
-        icon: UserPlus,
-        href: "/admin/register",
+        title: "Quản lý nhân viên",
+        icon: UserRoundCog,
+        href: "/admin/employee",
+      },
+      {
+        title: "Quản lý quyền",
+        icon: UserRoundCog,
+        href: "/admin/role",
       },
     ],
   },
   {
-    title: "Utilities",
+    title: "Lịch hẹn & Sửa chữa",
     items: [
       {
-        title: "Typography",
-        icon: Type,
-        href: "/admin/typography",
+        title: "Lịch hẹn sửa chữa",
+        icon: Calendar,
+        href: "/admin/appointment-list",
       },
       {
-        title: "Color",
-        icon: Palette,
-        href: "/admin/color",
+        title: "Lịch làm việc nhân viên ",
+        icon: CalendarClock,
+        href: "/admin/employee-schedule",
       },
       {
-        title: "Shadow",
-        icon: Box,
-        href: "/admin/shadow",
+        title: "Trạng thái sửa chữa ",
+        icon: Wrench,
+        href: "/admin/repair-status",
       },
     ],
   },
   {
-    title: "Support",
+    title: "Thiết bị – Dịch vụ – Linh kiện",
     items: [
       {
-        title: "Sample Page",
-        icon: File,
+        title: "Thiết bị",
+        icon: Laptop,
         href: "/admin/sample",
       },
       {
-        title: "Documentation",
-        icon: FileQuestion,
+        title: "Dịch vụ",
+        icon: Settings,
         href: "/admin/documentation",
       },
       {
-        title: "Nhận xét",
-        icon: FileQuestion,
-        href: "/admin/review",
+        title: "Linh kiện",
+        icon: Cpu,
+        href: "/admin/equipment-list",
+      },
+    ],
+  },
+  {
+    title: "Hóa đơn – Thanh toán",
+    items: [
+      {
+        title: "Hóa đơn",
+        icon: Receipt,
+        href: "/admin/invoice",
+      },
+      {
+        title: "Thanh toán",
+        icon: CreditCard,
+        href: "/admin/payment",
       },
     ],
   },
@@ -139,7 +163,7 @@ export function Sidebar({ collapsed }) {
       <div className="p-4 border-t border-gray-200">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center">
-            <FileQuestion className="w-4 h-4 text-blue-600" />
+            <Receipt className="w-4 h-4 text-blue-600" />
           </div>
           {!collapsed && (
             <div className="flex-1">
