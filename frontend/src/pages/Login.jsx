@@ -5,11 +5,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Link } from "react-router-dom";
+import { loginAdmin } from "@/services/authService";
+import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { toast } from "sonner";
 
 const Login = () => {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const { mutate, isLoading } = useMutation({
+    mutationFn: () => loginAdmin(email, password),
+    onSuccess: (data) => {
+      localStorage.setItem("accessToken", data.accessToken);
+      localStorage.setItem("refreshToken", data.refreshToken);
+      toast.success("Đăng nhập thành công!");
+      navigate("/admin");
+    },
+    onError: () => {
+      toast.error("Sai email hoặc mật khẩu!");
+    },
+  });
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Handle login logic here
+    mutate();
   };
 
   return (
@@ -29,11 +51,19 @@ const Login = () => {
               type="email"
               placeholder="you@example.com"
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required />
+            <Input
+              id="password"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -55,8 +85,9 @@ const Login = () => {
           <Button
             type="submit"
             className="w-full bg-[#9b87f5] hover:bg-[#7E69AB]"
+            disabled={isLoading}
           >
-            Login
+            {isLoading ? "Logging in..." : "Login"}
           </Button>
         </form>
         <div className="text-center text-sm">

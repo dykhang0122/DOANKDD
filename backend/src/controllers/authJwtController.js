@@ -1,4 +1,7 @@
 import { generateAccessToken, generateRefreshToken } from "../utils/jwt.js";
+import Admin from "../models/humanResources/admin.model.js";
+import Employee from "../models/humanResources/employees.model.js";
+import User from "../models/humanResources/user.model.js";
 
 // =========================================
 // [B1] Manual Login Controller (Test Only)
@@ -50,5 +53,53 @@ const verifyTokenController = (req, res) => {
   });
 };
 
+const getMeController = async (req, res) => {
+  try {
+    const { email } = req.user;
+
+    // Tìm user trong tất cả các collection
+    let user = await User.findOne({ email });
+    if (user) {
+      const { password, ...userWithoutPassword } = user.toObject();
+      return res.status(200).json({
+        message: "Get me successfully",
+        data: { ...userWithoutPassword, role: "user" },
+      });
+    }
+
+    user = await Admin.findOne({ email });
+    if (user) {
+      const { password, ...userWithoutPassword } = user.toObject();
+      return res.status(200).json({
+        message: "Get me successfully",
+        data: { ...userWithoutPassword, role: "admin" },
+      });
+    }
+
+    user = await Employee.findOne({ email });
+    if (user) {
+      const { password, ...userWithoutPassword } = user.toObject();
+      return res.status(200).json({
+        message: "Get me successfully",
+        data: { ...userWithoutPassword, role: "employee" },
+      });
+    }
+
+    return res.status(404).json({
+      message: "User not found",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Error getting user information",
+      error: error.message,
+    });
+  }
+};
+
 // Export các controller ra ngoài cho router sử dụng
-export { manualLoginController, refreshTokenController, verifyTokenController };
+export {
+  manualLoginController,
+  refreshTokenController,
+  verifyTokenController,
+  getMeController,
+};

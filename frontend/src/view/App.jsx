@@ -22,6 +22,7 @@ import EquipmentList from "../pages/admin/EquipmentList";
 import Login from "../pages/Login";
 import SignUp from "../pages/SignUp";
 import ResetPassword from "../pages/ResetPassword";
+import RequireAdmin from "../components/RequireAdmin";
 
 const queryClient = new QueryClient();
 
@@ -43,18 +44,20 @@ const App = () => (
           {/* Default route redirects to user home */}
           <Route path="/" element={<Navigate to="/user" replace />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<SignUp />} />
           <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Admin Routes */}
           <Route
             path="/admin"
             element={
-              <AdminLayout>
-                <Outlet />
-              </AdminLayout>
+              <RequireAdmin>
+                <AdminLayout>
+                  <Outlet />
+                </AdminLayout>
+              </RequireAdmin>
             }
           >
+            <Route path="signup" element={<SignUp />} />
             <Route index element={<Dashboard />} />
             {/* Authentication routes */}
             <Route path="users" element={<CustomerList />} />

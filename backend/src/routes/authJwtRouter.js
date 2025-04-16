@@ -3,6 +3,7 @@ import {
   manualLoginController,
   refreshTokenController,
   verifyTokenController,
+  getMeController,
 } from "../controllers/authJwtController.js";
 
 import {
@@ -37,5 +38,12 @@ router.post("/sign-accessToken", checkRefreshToken, refreshTokenController);
  * [B4] Kiểm tra refreshToken còn sống không
  */
 router.post("/verify-refreshToken", checkRefreshToken, verifyTokenController);
+
+/**
+ * [B5] Lấy thông tin người dùng hiện tại
+ * - Middleware sẽ xác thực accessToken
+ * - Controller sẽ trả về thông tin người dùng
+ */
+router.get("/me", checkAccessToken, getMeController);
 
 export default router;
