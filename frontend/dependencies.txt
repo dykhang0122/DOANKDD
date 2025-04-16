@@ -1,0 +1,35 @@
+# Core Dependencies
+react
+react-dom
+react-router-dom
+@tanstack/react-query
+
+# UI Components
+@radix-ui/react-accordion
+@radix-ui/react-alert-dialog
+@radix-ui/react-avatar
+@radix-ui/react-dialog
+@radix-ui/react-dropdown-menu
+@radix-ui/react-label
+@radix-ui/react-navigation-menu
+@radix-ui/react-popover
+@radix-ui/react-select
+@radix-ui/react-toast
+
+# Styling
+tailwindcss
+tailwindcss-animate
+tailwind-merge
+class-variance-authority
+clsx
+
+# Form & Validation
+react-hook-form
+@hookform/resolvers
+zod
+
+# Development
+vite
+@vitejs/plugin-react-swc
+postcss
+autoprefixer 
