@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
 import EmployeeFormDialog from "@/components/tables/EmployeeFormDialog";
 import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
@@ -7,53 +8,54 @@ import { getAllEmployees, deleteEmployee } from "@/services/employeeService";
 import { Badge } from "@/components/ui/badge";
 
 const EmployeeList = () => {
-  const [employees, setEmployees] = useState([]);
-  const [totalPages, setTotalPages] = useState(1);
+  const { toast } = useToast();
+
   const [currentPage, setCurrentPage] = useState(1);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
-  const { toast } = useToast();
+  const [searchQuery, setSearchQuery] = useState("");
+
   const perPage = 10;
 
-  const loadEmployees = async () => {
-    try {
-      const result = await getAllEmployees();
-      setEmployees(result);
-      setTotalPages(Math.ceil(result.length / perPage));
-    } catch (error) {
-      toast({
-        title: "Lỗi!",
-        description: "Không thể tải danh sách nhân viên.",
-        variant: "destructive",
-      });
+  const {
+    data: employees = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["employees"],
+    queryFn: getAllEmployees,
+  });
+
+  const filteredEmployees = useMemo(() => {
+    if (!searchQuery) return employees;
+    const lower = searchQuery.toLowerCase();
+    return employees.filter(
+      (e) =>
+        e.firstName.toLowerCase().includes(lower) ||
+        e.lastName.toLowerCase().includes(lower) ||
+        e.email.toLowerCase().includes(lower) ||
+        e.phoneNumber.includes(searchQuery)
+    );
+  }, [searchQuery, employees]);
+
+  const totalPages = Math.ceil(filteredEmployees.length / perPage);
+  const paginatedData = filteredEmployees.slice(
+    (currentPage - 1) * perPage,
+    currentPage * perPage
+  );
+
+  const handlePageChange = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
     }
   };
 
-  useEffect(() => {
-    loadEmployees();
-  }, []);
-
-  const handleSearch = (searchQuery) => {
+  const handleSearch = (query) => {
+    setSearchQuery(query);
     setCurrentPage(1);
-    // Implement local search since API doesn't support search
-    const filteredEmployees = employees.filter((employee) => {
-      const searchLower = searchQuery.toLowerCase();
-      return (
-        employee.firstName.toLowerCase().includes(searchLower) ||
-        employee.lastName.toLowerCase().includes(searchLower) ||
-        employee.email.toLowerCase().includes(searchLower) ||
-        employee.phoneNumber.includes(searchQuery)
-      );
-    });
-    setEmployees(filteredEmployees);
-    setTotalPages(Math.ceil(filteredEmployees.length / perPage));
-  };
-
-  const handlePageChange = (page) => {
-    if (page < 1 || page > totalPages) return;
-    setCurrentPage(page);
   };
 
   const handleAddEmployee = () => {
@@ -67,7 +69,7 @@ const EmployeeList = () => {
   };
 
   const handleEmployeeSaved = () => {
-    loadEmployees();
+    refetch();
     toast({
       title: "Thành công!",
       description: "Thông tin nhân viên đã được lưu.",
@@ -80,21 +82,21 @@ const EmployeeList = () => {
   };
 
   const handleDeleteConfirm = async () => {
-    if (selectedEmployee) {
-      try {
-        await deleteEmployee(selectedEmployee._id);
-        loadEmployees();
-        toast({
-          title: "Đã xóa!",
-          description: "Nhân viên đã được xóa thành công.",
-        });
-      } catch (error) {
-        toast({
-          title: "Lỗi!",
-          description: "Không thể xóa nhân viên.",
-          variant: "destructive",
-        });
-      }
+    if (!selectedEmployee) return;
+    try {
+      await deleteEmployee(selectedEmployee._id);
+      refetch();
+      toast({
+        title: "Đã xóa!",
+        description: "Nhân viên đã được xóa thành công.",
+      });
+    } catch (error) {
+      toast({
+        title: "Lỗi!",
+        description: "Không thể xóa nhân viên.",
+        variant: "destructive",
+      });
+    } finally {
       setIsDeleteDialogOpen(false);
     }
   };
@@ -154,10 +156,6 @@ const EmployeeList = () => {
     },
   ];
 
-  // Calculate paginated data
-  const startIndex = (currentPage - 1) * perPage;
-  const paginatedData = employees.slice(startIndex, startIndex + perPage);
-
   return (
     <>
       <DataTable
@@ -173,6 +171,7 @@ const EmployeeList = () => {
         columns={columns}
         searchPlaceholder="Tìm kiếm theo tên, email hoặc số điện thoại..."
         addButtonText="Thêm Nhân Viên"
+        isLoading={isLoading}
         formDialog={
           <>
             {isAddDialogOpen && (

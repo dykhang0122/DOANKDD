@@ -73,7 +73,7 @@ const EmployeeFormDialog = ({ open, onOpenChange, employee, onSave }) => {
         email: employee.email || "",
         phoneNumber: employee.phoneNumber || "",
         address: employee.address || "",
-        role: employee.role?.role || "",
+        role: employee.role?._id.toString() || "",
         status: employee.status || "active",
       });
     } else {
@@ -231,10 +231,7 @@ const EmployeeFormDialog = ({ open, onOpenChange, employee, onSave }) => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Chức vụ</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Chọn chức vụ" />

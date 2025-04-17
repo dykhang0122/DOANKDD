@@ -72,6 +72,7 @@ const EmployeeController = {
         "email",
         "phoneNumber",
         "address",
+        "role",
         "avatar_url",
       ]);
 
