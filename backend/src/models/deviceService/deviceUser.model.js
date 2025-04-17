@@ -12,6 +12,14 @@ const deviceSchema = new mongoose.Schema(
       ref: "DeviceTemplate",
       required: true,
     },
+    description: {
+      type: String,
+      default: "",
+    },
+    image_url: {
+      type: String,
+      default: "",
+    },
     repairStatus: {
       type: String,
       enum: ["pending", "in_progress", "completed", "cancelled"],

@@ -2,21 +2,28 @@ import mongoose from "mongoose";
 
 const appointmentSchema = new mongoose.Schema(
   {
-    customer: {
+    userId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Customer",
+      ref: "User",
       required: true,
     },
 
-    employee: {
+    deviceTemplateId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Employee",
+      ref: "DeviceTemplate",
       required: true,
     },
 
-    deviceId: {
+    serviceId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Device",
+      ref: "Service",
+      required: true,
+    },
+
+    employeeId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Employees",
+      required: true,
     },
 
     appointmentTime: { type: Date, required: true },
