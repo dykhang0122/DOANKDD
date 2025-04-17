@@ -1,84 +1,94 @@
-// Mock data for employees
-const mockEmployees = Array(30)
-  .fill(null)
-  .map((_, index) => ({
-    id: `emp-${index + 1}`,
-    name: `Nhân viên ${index + 1}`,
-    email: `nhanvien${index + 1}@techmate.com`,
-    phone: `098765432${index % 10}`,
-    position:
-      index % 3 === 0
-        ? "Quản lý"
-        : index % 3 === 1
-        ? "Nhân viên bán hàng"
-        : "Kỹ thuật viên",
-    status: index % 4 === 0 ? "inactive" : "active",
-    createdAt: new Date(
-      Date.now() - Math.floor(Math.random() * 10000000000)
-    ).toISOString(),
-  }));
+import axios from "axios";
+import { getAccessToken } from "@/lib/authStorage";
 
-export const getEmployees = (page = 1, limit = 10, searchQuery = "") => {
-  let filtered = [...mockEmployees];
+const API_URL = import.meta.env.VITE_API_URL;
 
-  // Apply search filter if provided
-  if (searchQuery) {
-    const query = searchQuery.toLowerCase();
-    filtered = filtered.filter(
-      (employee) =>
-        employee.name.toLowerCase().includes(query) ||
-        employee.email.toLowerCase().includes(query) ||
-        employee.phone.includes(query) ||
-        employee.position.toLowerCase().includes(query)
-    );
-  }
+const loginEmployee = async (email, password) => {
+  const response = await axios.post(`${API_URL}/employee/login`, {
+    email,
+    password,
+  });
 
-  const total = filtered.length;
-  const totalPages = Math.ceil(total / limit);
-  const startIndex = (page - 1) * limit;
-  const endIndex = startIndex + limit;
-  const data = filtered.slice(startIndex, endIndex);
-
-  return {
-    data,
-    total,
-    totalPages,
-    currentPage: page,
-  };
+  return response.data; // gồm admin info + accessToken + refreshToken
 };
 
-export const deleteEmployee = (id) => {
-  const index = mockEmployees.findIndex((employee) => employee.id === id);
-  if (index !== -1) {
-    mockEmployees.splice(index, 1);
-    return true;
-  }
-  return false;
+const signupEmployee = async (
+  email,
+  password,
+  firstName,
+  lastName,
+  phoneNumber,
+  address,
+  role
+) => {
+  const token = getAccessToken();
+  const response = await axios.post(
+    `${API_URL}/employee/add`,
+    {
+      email,
+      password: password || "TeachMate@123",
+      firstName,
+      lastName,
+      fullName: `${firstName} ${lastName}`,
+      phoneNumber: phoneNumber.toString(),
+      address,
+      role,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
 };
 
-export const addEmployee = (employee) => {
-  const newEmployee = {
-    ...employee,
-    id: `emp-${mockEmployees.length + 1}`,
-    createdAt: new Date().toISOString(),
-  };
-
-  mockEmployees.unshift(newEmployee);
-  return newEmployee;
+const getMe = async () => {
+  const token = getAccessToken();
+  const response = await axios.get(`${API_URL}/employee/me`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return response.data;
 };
 
-export const updateEmployee = (id, data) => {
-  const index = mockEmployees.findIndex((employee) => employee.id === id);
-  if (index !== -1) {
-    mockEmployees[index] = {
-      ...mockEmployees[index],
-      ...data,
-    };
-    return mockEmployees[index];
-  }
-  return null;
+const getAllEmployees = async () => {
+  const token = getAccessToken();
+  const response = await axios.get(`${API_URL}/employee/`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return response.data;
 };
 
-export const getEmployeeById = (id) => {
-  return mockEmployees.find((employee) => employee.id === id);
+const deleteEmployee = async (id) => {
+  const token = getAccessToken();
+  const response = await axios.delete(`${API_URL}/employee/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return response.data;
+};
+
+const updateEmployee = async (id, data) => {
+  const token = getAccessToken();
+  const response = await axios.put(`${API_URL}/employee/${id}`, data, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return response.data;
+};
+
+export {
+  loginEmployee,
+  getMe,
+  signupEmployee,
+  getAllEmployees,
+  deleteEmployee,
+  updateEmployee,
 };

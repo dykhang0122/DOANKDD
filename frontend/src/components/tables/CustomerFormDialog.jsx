@@ -26,25 +26,36 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { addCustomer, updateCustomer } from "@/services/customerService";
+import customerService from "@/services/customerService";
+import { useToast } from "@/components/ui/use-toast";
 
 const formSchema = z.object({
-  name: z.string().min(2, { message: "Tên phải có ít nhất 2 ký tự" }),
+  firstName: z.string().min(2, { message: "Họ phải có ít nhất 2 ký tự" }),
+  lastName: z.string().min(2, { message: "Tên phải có ít nhất 2 ký tự" }),
+  userName: z
+    .string()
+    .min(2, { message: "Tên đăng nhập phải có ít nhất 2 ký tự" }),
   email: z.string().email({ message: "Email không hợp lệ" }),
-  phone: z.string().min(10, { message: "Số điện thoại phải có ít nhất 10 số" }),
+  phoneNumber: z
+    .string()
+    .min(10, { message: "Số điện thoại phải có ít nhất 10 số" }),
   address: z.string().min(5, { message: "Địa chỉ phải có ít nhất 5 ký tự" }),
   status: z.enum(["active", "inactive"]),
 });
 
 const CustomerFormDialog = ({ open, onOpenChange, customer, onSave }) => {
   const isEditMode = !!customer;
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
+      firstName: "",
+      lastName: "",
+      userName: "",
       email: "",
-      phone: "",
+      phoneNumber: "",
       address: "",
       status: "active",
     },
@@ -53,33 +64,63 @@ const CustomerFormDialog = ({ open, onOpenChange, customer, onSave }) => {
   useEffect(() => {
     if (customer) {
       form.reset({
-        name: customer.name,
-        email: customer.email,
-        phone: customer.phone,
-        address: customer.address,
-        status: customer.status,
+        firstName: customer.firstName || "",
+        lastName: customer.lastName || "",
+        userName: customer.userName || "",
+        email: customer.email || "",
+        phoneNumber: customer.phoneNumber || "",
+        address: customer.address || "",
+        status: customer.status || "active",
       });
     } else {
       form.reset({
-        name: "",
+        firstName: "",
+        lastName: "",
+        userName: "",
         email: "",
-        phone: "",
+        phoneNumber: "",
         address: "",
         status: "active",
       });
     }
   }, [customer, form]);
 
-  const onSubmit = (values) => {
-    if (isEditMode && customer) {
-      updateCustomer(customer.id, values);
-    } else {
-      addCustomer(values);
-    }
+  const onSubmit = async (values) => {
+    try {
+      setIsSubmitting(true);
+      if (isEditMode && customer) {
+        await customerService.updateCustomer(customer._id, values);
+        toast({
+          title: "Thành công!",
+          description: "Thông tin khách hàng đã được cập nhật.",
+        });
+      } else {
+        await customerService.registerUser(
+          values.email,
+          values.firstName,
+          values.lastName,
+          values.userName,
+          values.phoneNumber,
+          values.address
+        );
+        toast({
+          title: "Thành công!",
+          description: "Khách hàng mới đã được thêm.",
+        });
+      }
 
-    onOpenChange(false);
-    if (onSave) {
-      onSave();
+      onOpenChange(false);
+      if (onSave) {
+        onSave();
+      }
+    } catch (error) {
+      toast({
+        title: "Lỗi!",
+        description: "Đã có lỗi xảy ra. Vui lòng thử lại.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -97,14 +138,44 @@ const CustomerFormDialog = ({ open, onOpenChange, customer, onSave }) => {
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-4 pt-4"
           >
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Họ</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nhập họ" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tên</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nhập tên" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <FormField
               control={form.control}
-              name="name"
+              name="userName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tên khách hàng</FormLabel>
+                  <FormLabel>Tên đăng nhập</FormLabel>
                   <FormControl>
-                    <Input placeholder="Nhập tên khách hàng" {...field} />
+                    <Input placeholder="Nhập tên đăng nhập" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -131,7 +202,7 @@ const CustomerFormDialog = ({ open, onOpenChange, customer, onSave }) => {
 
             <FormField
               control={form.control}
-              name="phone"
+              name="phoneNumber"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Số điện thoại</FormLabel>
@@ -187,14 +258,20 @@ const CustomerFormDialog = ({ open, onOpenChange, customer, onSave }) => {
                 type="button"
                 variant="outline"
                 onClick={() => onOpenChange(false)}
+                disabled={isSubmitting}
               >
                 Hủy
               </Button>
               <Button
                 type="submit"
                 className="bg-purple-600 hover:bg-purple-700"
+                disabled={isSubmitting}
               >
-                {isEditMode ? "Cập Nhật" : "Thêm Mới"}
+                {isSubmitting
+                  ? "Đang xử lý..."
+                  : isEditMode
+                  ? "Cập Nhật"
+                  : "Thêm Mới"}
               </Button>
             </DialogFooter>
           </form>

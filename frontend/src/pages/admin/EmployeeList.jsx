@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
-import { getEmployees, deleteEmployee } from "@/services/employeeService";
-import EmployeeFormDialog from "@/components/tables/CustomerFormDialog";
+import EmployeeFormDialog from "@/components/tables/EmployeeFormDialog";
 import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
 import DataTable from "@/components/tables/DataTable";
+import { getAllEmployees, deleteEmployee } from "@/services/employeeService";
 import { Badge } from "@/components/ui/badge";
 
 const EmployeeList = () => {
@@ -17,19 +17,38 @@ const EmployeeList = () => {
   const { toast } = useToast();
   const perPage = 10;
 
-  const loadEmployees = (page = currentPage, searchQuery = "") => {
-    const result = getEmployees(page, perPage, searchQuery);
-    setEmployees(result.data);
-    setTotalPages(result.totalPages);
+  const loadEmployees = async () => {
+    try {
+      const result = await getAllEmployees();
+      setEmployees(result);
+      setTotalPages(Math.ceil(result.length / perPage));
+    } catch (error) {
+      toast({
+        title: "Lỗi!",
+        description: "Không thể tải danh sách nhân viên.",
+        variant: "destructive",
+      });
+    }
   };
 
   useEffect(() => {
     loadEmployees();
-  }, [currentPage]);
+  }, []);
 
   const handleSearch = (searchQuery) => {
     setCurrentPage(1);
-    loadEmployees(1, searchQuery);
+    // Implement local search since API doesn't support search
+    const filteredEmployees = employees.filter((employee) => {
+      const searchLower = searchQuery.toLowerCase();
+      return (
+        employee.firstName.toLowerCase().includes(searchLower) ||
+        employee.lastName.toLowerCase().includes(searchLower) ||
+        employee.email.toLowerCase().includes(searchLower) ||
+        employee.phoneNumber.includes(searchQuery)
+      );
+    });
+    setEmployees(filteredEmployees);
+    setTotalPages(Math.ceil(filteredEmployees.length / perPage));
   };
 
   const handlePageChange = (page) => {
@@ -60,16 +79,16 @@ const EmployeeList = () => {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (selectedEmployee) {
-      const success = deleteEmployee(selectedEmployee.id);
-      if (success) {
+      try {
+        await deleteEmployee(selectedEmployee._id);
         loadEmployees();
         toast({
           title: "Đã xóa!",
           description: "Nhân viên đã được xóa thành công.",
         });
-      } else {
+      } catch (error) {
         toast({
           title: "Lỗi!",
           description: "Không thể xóa nhân viên.",
@@ -90,10 +109,28 @@ const EmployeeList = () => {
   };
 
   const columns = [
-    { key: "name", label: "Tên" },
+    {
+      key: "name",
+      label: "Tên",
+      render: (employee) => `${employee.firstName} ${employee.lastName}`,
+    },
     { key: "email", label: "Email" },
-    { key: "phone", label: "Điện thoại" },
-    { key: "position", label: "Chức vụ" },
+    { key: "phoneNumber", label: "Điện thoại" },
+    {
+      key: "position",
+      label: "Chức vụ",
+      render: (employee) => {
+        const roleMapping = {
+          2: "Kỹ thuật viên",
+          3: "Tư vấn viên",
+        };
+        return (
+          roleMapping[employee.role?.role] ||
+          employee.role?.role ||
+          "Chưa phân quyền"
+        );
+      },
+    },
     {
       key: "status",
       label: "Trạng thái",
@@ -117,11 +154,15 @@ const EmployeeList = () => {
     },
   ];
 
+  // Calculate paginated data
+  const startIndex = (currentPage - 1) * perPage;
+  const paginatedData = employees.slice(startIndex, startIndex + perPage);
+
   return (
     <>
       <DataTable
         title="Danh Sách Nhân Viên"
-        data={employees}
+        data={paginatedData}
         totalPages={totalPages}
         currentPage={currentPage}
         onPageChange={handlePageChange}
@@ -158,7 +199,7 @@ const EmployeeList = () => {
               open={isDeleteDialogOpen}
               onOpenChange={setIsDeleteDialogOpen}
               onConfirm={handleDeleteConfirm}
-              customerName={selectedEmployee.name}
+              customerName={`${selectedEmployee.firstName} ${selectedEmployee.lastName}`}
             />
           )
         }

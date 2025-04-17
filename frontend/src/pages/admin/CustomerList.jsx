@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
-import { getCustomers, deleteCustomer } from "@/services/customerService";
+import customerService from "@/services/customerService";
 import CustomerFormDialog from "@/components/tables/CustomerFormDialog";
 import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
 import DataTable from "@/components/tables/DataTable";
@@ -14,13 +14,25 @@ const CustomerList = () => {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const perPage = 10;
 
-  const loadCustomers = (page = currentPage, searchQuery = "") => {
-    const result = getCustomers(page, perPage, searchQuery);
-    setCustomers(result.data);
-    setTotalPages(result.totalPages);
+  const loadCustomers = async (page = currentPage, searchQuery = "") => {
+    try {
+      setIsLoading(true);
+      const result = await customerService.getAllCustomers();
+      setCustomers(result);
+      setTotalPages(Math.ceil(result.length / perPage));
+    } catch (error) {
+      toast({
+        title: "Lỗi!",
+        description: "Không thể tải danh sách khách hàng.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -60,16 +72,16 @@ const CustomerList = () => {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (selectedCustomer) {
-      const success = deleteCustomer(selectedCustomer.id);
-      if (success) {
+      try {
+        await customerService.deleteCustomer(selectedCustomer._id);
         loadCustomers();
         toast({
           title: "Đã xóa!",
           description: "Khách hàng đã được xóa thành công.",
         });
-      } else {
+      } catch (error) {
         toast({
           title: "Lỗi!",
           description: "Không thể xóa khách hàng.",
@@ -90,9 +102,9 @@ const CustomerList = () => {
   };
 
   const columns = [
-    { key: "name", label: "Tên" },
+    { key: "userName", label: "Tên" },
     { key: "email", label: "Email" },
-    { key: "phone", label: "Điện thoại" },
+    { key: "phoneNumber", label: "Điện thoại" },
     { key: "address", label: "Địa chỉ", hidden: true },
     {
       key: "status",
@@ -132,6 +144,7 @@ const CustomerList = () => {
         columns={columns}
         searchPlaceholder="Tìm kiếm theo tên, email hoặc số điện thoại..."
         addButtonText="Thêm Khách Hàng"
+        isLoading={isLoading}
         formDialog={
           <>
             {isAddDialogOpen && (
@@ -158,7 +171,7 @@ const CustomerList = () => {
               open={isDeleteDialogOpen}
               onOpenChange={setIsDeleteDialogOpen}
               onConfirm={handleDeleteConfirm}
-              customerName={selectedCustomer.name}
+              customerName={selectedCustomer.userName}
             />
           )
         }

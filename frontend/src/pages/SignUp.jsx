@@ -4,17 +4,62 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Eye, EyeOff } from "lucide-react";
+import { signupAdmin } from "@/services/authService";
+import useAutoHideMessage from "@/hooks/useAutoHideMessage";
+import { toast } from "sonner";
 
 const SignUp = () => {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [error, setError] = useState("");
+  const [agreeToTerms, setAgreeToTerms] = useState(false);
+
+  useAutoHideMessage(error, setError);
+
+  const { mutate, isLoading } = useMutation({
+    mutationFn: () =>
+      signupAdmin(email, password, firstName, lastName, phoneNumber),
+    onSuccess: () => {
+      toast.success("Đăng ký thành công!");
+    },
+    onError: (error) => {
+      const message = error?.response?.data?.message || "Đăng ký thất bại";
+      setError(message);
+      toast.error(message);
+    },
+  });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Handle sign up logic here
+
+    // Validation
+    if (!agreeToTerms) {
+      toast.error("Vui lòng đồng ý với điều khoản và điều kiện");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast.error("Mật khẩu xác nhận không khớp");
+      return;
+    }
+
+    if (password.length < 6) {
+      toast.error("Mật khẩu phải có ít nhất 6 ký tự");
+      return;
+    }
+
+    mutate();
   };
 
   return (
@@ -32,16 +77,34 @@ const SignUp = () => {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="firstname">First Name</Label>
-              <Input id="firstname" placeholder="First Name" required />
+              <Input
+                id="firstName"
+                placeholder="First Name"
+                required
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="lastname">Last Name</Label>
-              <Input id="lastname" placeholder="Last Name" required />
+              <Input
+                id="lastName"
+                placeholder="Last Name"
+                required
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone</Label>
-            <Input id="phone" placeholder="Phone" required />
+            <Label htmlFor="phoneNumber">Phone Number</Label>
+            <Input
+              id="phoneNumber"
+              placeholder="Phone Number"
+              required
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
@@ -50,6 +113,8 @@ const SignUp = () => {
               type="email"
               placeholder="you@example.com"
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
           <div className="space-y-2">
@@ -59,6 +124,8 @@ const SignUp = () => {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
               <button
                 type="button"
@@ -80,6 +147,8 @@ const SignUp = () => {
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
               />
               <button
                 type="button"
@@ -95,7 +164,11 @@ const SignUp = () => {
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <Checkbox id="terms" />
+            <Checkbox
+              id="terms"
+              checked={agreeToTerms}
+              onCheckedChange={(checked) => setAgreeToTerms(checked === true)}
+            />
             <label
               htmlFor="terms"
               className="text-sm text-gray-500 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
@@ -106,8 +179,9 @@ const SignUp = () => {
           <Button
             type="submit"
             className="w-full bg-[#9b87f5] hover:bg-[#7E69AB]"
+            disabled={isLoading}
           >
-            Sign Up
+            {isLoading ? "Signing up..." : "Sign Up"}
           </Button>
         </form>
         <div className="text-center text-sm">

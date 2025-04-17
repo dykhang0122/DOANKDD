@@ -1,78 +1,97 @@
-// Mock data for customers
-const mockCustomers = Array(50)
-  .fill(null)
-  .map((_, index) => ({
-    id: `cust-${index + 1}`,
-    name: `Khách hàng ${index + 1}`,
-    email: `khachhang${index + 1}@example.com`,
-    phone: `098765432${index % 10}`,
-    address: `${index + 1} Đường Nguyễn Huệ, Quận 1, TP.HCM`,
-    status: index % 3 === 0 ? "inactive" : "active",
-    createdAt: new Date(
-      Date.now() - Math.floor(Math.random() * 10000000000)
-    ).toISOString(),
-  }));
+import axios from "axios";
+import { getAccessToken } from "@/lib/authStorage";
+const API_URL = import.meta.env.VITE_API_URL;
 
-export const getCustomers = (page = 1, limit = 10, searchQuery = "") => {
-  let filtered = [...mockCustomers];
-
-  // Apply search filter if provided
-  if (searchQuery) {
-    const query = searchQuery.toLowerCase();
-    filtered = filtered.filter(
-      (customer) =>
-        customer.name.toLowerCase().includes(query) ||
-        customer.email.toLowerCase().includes(query) ||
-        customer.phone.includes(query)
-    );
-  }
-
-  const total = filtered.length;
-  const totalPages = Math.ceil(total / limit);
-  const startIndex = (page - 1) * limit;
-  const endIndex = startIndex + limit;
-  const data = filtered.slice(startIndex, endIndex);
-
-  return {
-    data,
-    total,
-    totalPages,
-    currentPage: page,
-  };
+const loginUser = async (email, password) => {
+  const response = await axios.post(`${API_URL}/user/login`, {
+    email,
+    password,
+  });
+  return response.data;
 };
 
-export const deleteCustomer = (id) => {
-  const index = mockCustomers.findIndex((customer) => customer.id === id);
-  if (index !== -1) {
-    mockCustomers.splice(index, 1);
-    return true;
-  }
-  return false;
+const registerUser = async (
+  email,
+  password,
+  firstName,
+  lastName,
+  userName,
+  phoneNumber,
+  address
+) => {
+  const token = getAccessToken();
+  const response = await axios.post(
+    `${API_URL}/user/register`,
+    {
+      email,
+      password,
+      firstName,
+      lastName,
+      userName,
+      phoneNumber,
+      address,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+  return response.data;
 };
 
-export const addCustomer = (customer) => {
-  const newCustomer = {
-    ...customer,
-    id: `cust-${mockCustomers.length + 1}`,
-    createdAt: new Date().toISOString(),
-  };
-
-  mockCustomers.unshift(newCustomer);
-  return newCustomer;
+const getAllCustomers = async () => {
+  const token = getAccessToken();
+  const response = await axios.get(`${API_URL}/user/`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return response.data;
 };
 
-export const updateCustomer = (id, data) => {
-  const index = mockCustomers.findIndex((customer) => customer.id === id);
-  if (index !== -1) {
-    mockCustomers[index] = {
-      ...mockCustomers[index],
-      ...data,
-    };
-    return mockCustomers[index];
-  }
-  return null;
+const deleteCustomer = async (id) => {
+  const token = getAccessToken();
+  const response = await axios.delete(`${API_URL}/user/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return response.data;
 };
 
-export const getCustomerById = (id) => {
-  return mockCustomers.find((customer) => customer.id === id);
+const updateCustomer = async (id, data) => {
+  const token = getAccessToken();
+  const response = await axios.put(`${API_URL}/user/${id}`, data, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return response.data;
+};
+
+const changePassword = async (oldPassword, newPassword) => {
+  const token = getAccessToken();
+  const response = await axios.put(
+    `${API_URL}/user/change-password`,
+    {
+      oldPassword,
+      newPassword,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+  return response.data;
+};
+
+export default {
+  loginUser,
+  registerUser,
+  getAllCustomers,
+  deleteCustomer,
+  updateCustomer,
+  changePassword,
 };

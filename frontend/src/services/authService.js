@@ -1,7 +1,7 @@
 import axios from "axios";
 import { getAccessToken } from "@/lib/authStorage";
 
-const API_URL = "http://localhost:8000/v1";
+const API_URL = import.meta.env.VITE_API_URL;
 
 const loginAdmin = async (email, password) => {
   const response = await axios.post(`${API_URL}/admin/login`, {
@@ -10,6 +10,24 @@ const loginAdmin = async (email, password) => {
   });
 
   return response.data; // gồm admin info + accessToken + refreshToken
+};
+
+const signupAdmin = async (
+  email,
+  password,
+  firstName,
+  lastName,
+  phoneNumber
+) => {
+  const response = await axios.post(`${API_URL}/admin/register`, {
+    email,
+    password,
+    firstName,
+    lastName,
+    phoneNumber,
+  });
+
+  return response.data;
 };
 
 const getMe = async () => {
@@ -22,4 +40,4 @@ const getMe = async () => {
   return response.data;
 };
 
-export { loginAdmin, getMe };
+export { loginAdmin, getMe, signupAdmin };

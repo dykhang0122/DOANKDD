@@ -42,14 +42,13 @@ const employees = new mongoose.Schema(
 
     address: {
       type: String,
-      required: true,
     },
 
     avatar_url: {
       type: String,
     },
 
-    role: { type: Number, ref: "Permission", immutable: true },
+    role: { type: Number, ref: "Permission", default: 2 },
   },
   { timestamps: true }
 );
