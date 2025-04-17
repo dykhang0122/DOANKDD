@@ -10,22 +10,31 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { toast } from "sonner";
+import { saveTokens } from "@/lib/authStorage";
+import useAutoHideMessage from "@/hooks/useAutoHideMessage";
+import { Eye, EyeOff } from "lucide-react";
 
 const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  useAutoHideMessage(error, setError);
 
   const { mutate, isLoading } = useMutation({
     mutationFn: () => loginAdmin(email, password),
     onSuccess: (data) => {
-      localStorage.setItem("accessToken", data.accessToken);
-      localStorage.setItem("refreshToken", data.refreshToken);
+      setError(""); // Clear any previous errors
+      saveTokens(data.accessToken, data.refreshToken);
       toast.success("Đăng nhập thành công!");
       navigate("/admin");
     },
-    onError: () => {
-      toast.error("Sai email hoặc mật khẩu!");
+    onError: (error) => {
+      const message = error?.response?.data?.message || "Đăng nhập thất bại";
+      setError(message);
+      toast.error(message);
     },
   });
 
@@ -57,13 +66,26 @@ const Login = () => {
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -82,6 +104,9 @@ const Login = () => {
               Forgot password?
             </Link>
           </div>
+          {error && (
+            <div className="text-center text-sm text-red-500 mt-0">{error}</div>
+          )}
           <Button
             type="submit"
             className="w-full bg-[#9b87f5] hover:bg-[#7E69AB]"

@@ -29,10 +29,23 @@ import {
 } from "@/components/ui/popover";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getAccessToken, clearAuth } from "@/lib/authStorage";
+import { getMe } from "@/services/authService";
+import { useQuery } from "@tanstack/react-query";
+import LogoutConfirmDialog from "@/components/LogoutConfirmDialog";
 
 export function Header({ toggleSidebar, collapsed }) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("profile");
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["adminInfo"],
+    queryFn: getMe,
+    enabled: !!getAccessToken(),
+  });
+
+  const adminInfo = data?.data;
 
   return (
     <header className="h-16 px-4 border-b border-gray-200 bg-white flex items-center justify-between">
@@ -77,7 +90,13 @@ export function Header({ toggleSidebar, collapsed }) {
                   <AvatarImage src="https://github.com/shadcn.png" />
                   <AvatarFallback>JD</AvatarFallback>
                 </Avatar>
-                <span className="text-sm font-medium">John Doe</span>
+                {isLoading ? (
+                  <span className="text-sm font-medium">Loading...</span>
+                ) : (
+                  <span className="text-sm font-medium">
+                    {adminInfo.fullName}
+                  </span>
+                )}
               </div>
             </PopoverTrigger>
             <PopoverContent className="w-80 p-0" align="end">
@@ -87,8 +106,14 @@ export function Header({ toggleSidebar, collapsed }) {
                   <AvatarFallback>JD</AvatarFallback>
                 </Avatar>
                 <div className="flex-1">
-                  <h3 className="font-medium">John Doe</h3>
-                  <p className="text-sm text-gray-500">UI/UX Designer</p>
+                  {isLoading ? (
+                    <span className="text-sm font-medium">Loading...</span>
+                  ) : (
+                    <>
+                      <h3 className="font-medium">{adminInfo.fullName}</h3>
+                      <p className="text-sm text-gray-500">{adminInfo.email}</p>
+                    </>
+                  )}
                 </div>
                 <Button variant="ghost" size="icon" className="text-gray-500">
                   <RefreshCcw className="h-4 w-4" />
@@ -167,7 +192,7 @@ export function Header({ toggleSidebar, collapsed }) {
                 </button>
                 <button
                   className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  onClick={() => navigate("/login")}
+                  onClick={() => setLogoutDialogOpen(true)}
                 >
                   <LogOut className="h-4 w-4 mr-3" />
                   Logout
@@ -177,6 +202,14 @@ export function Header({ toggleSidebar, collapsed }) {
           </Popover>
         </div>
       </div>
+      <LogoutConfirmDialog
+        open={logoutDialogOpen}
+        onOpenChange={setLogoutDialogOpen}
+        onConfirm={() => {
+          clearAuth();
+          navigate("/login");
+        }}
+      />
     </header>
   );
 }

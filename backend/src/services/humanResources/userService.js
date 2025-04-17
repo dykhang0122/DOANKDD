@@ -1,6 +1,7 @@
 import User from "../../models/humanResources/user.model.js";
 import baseService from "../baseService.js";
 import { hashPassword } from "../../utils/passwordHash.js";
+import changePasswordService from "../changePasswordService.js";
 
 // Gọi baseService 1 lần với populateFields (nếu User có field 'role')
 const base = baseService(User, { populateFields: ["role"] });
