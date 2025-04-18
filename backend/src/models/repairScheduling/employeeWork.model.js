@@ -2,28 +2,25 @@ import mongoose from "mongoose";
 
 const employeeWorkScheduleSchema = new mongoose.Schema(
   {
-    staffId: {
+    employeeId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Staff",
-      required: true,
-    },
-    appointmentId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Appointment",
-      required: true,
-    },
-    serviceId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Service",
+      ref: "Employees",
       required: true,
     },
     startTime: { type: Date, required: true },
     endTime: { type: Date, required: true },
+    appointmentId: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Appointment",
+      },
+    ],
     status: {
       type: String,
-      enum: ["In Progress", "Completed", "Cancelled"],
-      default: "In Progress",
+      enum: ["Đang trực", "Bận", "Nghỉ"],
+      default: "Đang trực",
     },
+    note: { type: String },
   },
   { timestamps: true }
 );

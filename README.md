@@ -39,70 +39,22 @@ backend/
 ├── src/
 │   ├── controllers/                  # Controller xử lý nghiệp vụ
 │   │   ├── humanResources/           # Quản lý nhân sự
-│   │   │   ├── adminController.js    # Xử lý nghiệp vụ admin
-│   │   │   ├── employeeController.js # Xử lý nghiệp vụ nhân viên
-│   │   │   ├── userController.js     # Xử lý nghiệp vụ người dùng
-│   │   │   └── permissionController.js # Xử lý phân quyền
 │   │   ├── deviceService/            # Quản lý dịch vụ thiết bị
-│   │   │   ├── serviceController.js  # Xử lý dịch vụ
-│   │   │   ├── partController.js     # Xử lý linh kiện
-│   │   │   ├── partsInventoryController.js # Xử lý kho linh kiện
-│   │   │   ├── deviceTemplateController.js # Xử lý mẫu thiết bị
-│   │   │   └── deviceUserController.js # Xử lý thiết bị người dùng
-│   │   ├── repairScheduling/         # Quản lý lịch sửa chữa
-│   │   │   └── appointmentsController.js # Xử lý lịch hẹn
-│   │   └── authJwtController.js      # Xử lý xác thực JWT
+│   │   └── repairScheduling/         # Quản lý lịch sửa chữa
 │   ├── middleware/                   # Middleware xác thực và phân quyền
-│   │   ├── authJwtMiddleware.js      # Xác thực JWT
-│   │   ├── checkRoleMiddleware.js    # Kiểm tra quyền
-│   │   └── userMiddleware.js         # Xử lý người dùng
 │   ├── models/                       # Mongoose models
 │   │   ├── humanResources/           # Models nhân sự
-│   │   │   ├── admin.model.js        # Model admin
-│   │   │   ├── user.model.js         # Model người dùng
-│   │   │   ├── employee.model.js     # Model nhân viên
-│   │   │   └── permissions.model.js  # Model phân quyền
 │   │   ├── deviceService/            # Models dịch vụ thiết bị
-│   │   │   ├── service.model.js      # Model dịch vụ
-│   │   │   ├── part.model.js         # Model linh kiện
-│   │   │   ├── partsInventory.model.js # Model kho linh kiện
-│   │   │   ├── deviceTemplate.model.js # Model mẫu thiết bị
-│   │   │   └── deviceUser.model.js   # Model thiết bị người dùng
 │   │   └── repairScheduling/         # Models lịch sửa chữa
-│   │       └── appointment.model.js  # Model lịch hẹn
 │   ├── routes/                       # Định nghĩa API routes
 │   │   ├── humanResources/           # Routes nhân sự
-│   │   │   ├── adminRouter.js        # Routes admin
-│   │   │   ├── userRouter.js         # Routes người dùng
-│   │   │   ├── employeeRouter.js     # Routes nhân viên
-│   │   │   └── permissionRouter.js   # Routes phân quyền
 │   │   ├── deviceService/            # Routes dịch vụ thiết bị
-│   │   │   ├── serviceRouter.js      # Routes dịch vụ
-│   │   │   ├── partRouter.js         # Routes linh kiện
-│   │   │   ├── partsInventoryRouter.js # Routes kho linh kiện
-│   │   │   ├── deviceTemplateRouter.js # Routes mẫu thiết bị
-│   │   │   └── deviceUserRouter.js   # Routes thiết bị người dùng
-│   │   ├── repairScheduling/         # Routes lịch sửa chữa
-│   │   │   └── appointmentsRouter.js # Routes lịch hẹn
-│   │   └── authJwtRouter.js          # Routes xác thực
+│   │   └── repairScheduling/         # Routes lịch sửa chữa
 │   ├── services/                     # Business logic
 │   │   ├── humanResources/           # Services nhân sự
-│   │   │   ├── adminService.js       # Service admin
-│   │   │   ├── userService.js        # Service người dùng
-│   │   │   ├── employeeService.js    # Service nhân viên
-│   │   │   └── permissionService.js  # Service phân quyền
 │   │   ├── deviceService/            # Services dịch vụ thiết bị
-│   │   │   ├── serviceService.js     # Service dịch vụ
-│   │   │   ├── partService.js        # Service linh kiện
-│   │   │   ├── partsInventoryService.js # Service kho linh kiện
-│   │   │   ├── deviceTemplateService.js # Service mẫu thiết bị
-│   │   │   └── deviceUserService.js  # Service thiết bị người dùng
 │   │   └── repairScheduling/         # Services lịch sửa chữa
-│   │       └── appointmentsService.js # Service lịch hẹn
 │   └── utils/                        # Các hàm tiện ích
-│       ├── jwt.js                    # Xử lý JWT
-│       ├── password.js               # Mã hóa mật khẩu
-│       └── email.js                  # Gửi email
 ├── .env                              # Biến môi trường
 ├── index.js                          # Entry point
 └── package.json                      # Dependencies
@@ -112,13 +64,29 @@ backend/
 
 ```
 frontend/
-├── node_modules/
-├── public/             # Tệp tĩnh (favicon, ảnh,...)
-├── src/                # Source chính React app
-├── .gitignore
-├── index.html
-├── vite.config.js
-├── package.json
+├── src/
+│   ├── assets/                # Tài nguyên tĩnh (ảnh, icon, font)
+│   ├── components/            # Các component tái sử dụng
+│   │   ├── common/            # Component chung
+│   │   ├── layout/            # Component layout
+│   │   └── ui/                # Component giao diện
+│   ├── config/                # Cấu hình
+│   ├── contexts/              # React Context
+│   ├── hooks/                 # Custom Hooks
+│   ├── pages/                 # Các trang chính
+│   │   ├── admin/             # Trang quản trị
+│   │   ├── auth/              # Trang xác thực
+│   │   ├── user/              # Trang người dùng
+│   │   └── employee/          # Trang nhân viên
+│   ├── services/              # API services
+│   ├── store/                 # State management
+│   ├── styles/                # Global styles
+│   └── utils/                 # Utility functions
+├── public/                    # Tệp tĩnh public
+├── .env                       # Biến môi trường
+├── index.html                 # Entry HTML
+├── vite.config.js             # Cấu hình Vite
+└── package.json               # Dependencies
 ```
 
 ## Yêu cầu hệ thống
@@ -271,6 +239,26 @@ npm run dev
 | GET    | /appointments/:id | Lấy thông tin lịch hẹn theo ID | Yes           | user  |
 | PUT    | /appointments/:id | Cập nhật lịch hẹn              | Yes           | user  |
 | DELETE | /appointments/:id | Xóa lịch hẹn                   | Yes           | user  |
+
+#### 🔧 Repair Status
+
+| Method | Endpoint           | Description                       | Auth Required | Roles |
+| ------ | ------------------ | --------------------------------- | ------------- | ----- |
+| POST   | /repair-status     | Tạo trạng thái sửa chữa mới       | Yes           | admin |
+| GET    | /repair-status     | Lấy danh sách trạng thái sửa chữa | Yes           | -     |
+| GET    | /repair-status/:id | Lấy thông tin trạng thái theo ID  | Yes           | -     |
+| PUT    | /repair-status/:id | Cập nhật trạng thái sửa chữa      | Yes           | admin |
+| DELETE | /repair-status/:id | Xóa trạng thái sửa chữa           | Yes           | admin |
+
+#### 👨‍💼 Employee Work
+
+| Method | Endpoint           | Description                         | Auth Required | Roles |
+| ------ | ------------------ | ----------------------------------- | ------------- | ----- |
+| POST   | /employee-work     | Tạo lịch làm việc nhân viên mới     | Yes           | admin |
+| GET    | /employee-work     | Lấy danh sách lịch làm việc         | Yes           | admin |
+| GET    | /employee-work/:id | Lấy thông tin lịch làm việc theo ID | Yes           | -     |
+| PUT    | /employee-work/:id | Cập nhật lịch làm việc              | Yes           | admin |
+| DELETE | /employee-work/:id | Xóa lịch làm việc                   | Yes           | admin |
 
 📌 **Lưu ý:**
 

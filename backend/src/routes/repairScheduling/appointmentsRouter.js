@@ -6,28 +6,18 @@ import { checkRole } from "../../middleware/checkRoleMiddleware.js";
 const router = Router();
 
 // Create a new appointment
-router.post(
-  "/",
-  checkAccessToken,
-  checkRole("user"),
-  appointmentsController.createAppointment
-);
+router.post("/", checkAccessToken, appointmentsController.createAppointment);
 
 // Get all appointments
 router.get(
   "/",
   checkAccessToken,
-  checkRole("user"),
+  checkRole("admin"),
   appointmentsController.getAppointments
 );
 
 // Get an appointment by ID
-router.get(
-  "/:id",
-  checkAccessToken,
-  checkRole("user"),
-  appointmentsController.getAppointmentById
-);
+router.get("/:id", checkAccessToken, appointmentsController.getAppointmentById);
 
 // Update an appointment
 router.put("/:id", checkAccessToken, appointmentsController.updateAppointment);
@@ -36,7 +26,7 @@ router.put("/:id", checkAccessToken, appointmentsController.updateAppointment);
 router.delete(
   "/:id",
   checkAccessToken,
-  checkRole("user"),
+  checkRole("admin"),
   appointmentsController.deleteAppointment
 );
 

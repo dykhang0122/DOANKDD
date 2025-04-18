@@ -6,7 +6,20 @@ const appointmentsController = {
   createAppointment: base.create,
   getAppointments: base.getAll,
   getAppointmentById: base.getById,
-  updateAppointment: base.update,
+  updateAppointment: async (req, res) => {
+    try {
+      const appointment =
+        await appointmentsService.updateAppointmentAutoRepairStatus(
+          req.params.id,
+          req.body
+        );
+      res.status(200).json(appointment);
+    } catch (error) {
+      res.status(500).json({
+        message: error.message,
+      });
+    }
+  },
   deleteAppointment: base.delete,
 };
 

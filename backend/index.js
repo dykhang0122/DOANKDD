@@ -20,6 +20,8 @@ import partRouter from "./src/routes/deviceService/partRouter.js";
 import partsInventoryRouter from "./src/routes/deviceService/partsInventoryRouter.js";
 import deviceUserRouter from "./src/routes/deviceService/deviceUserRouter.js";
 import appointmentsRouter from "./src/routes/repairScheduling/appointmentsRouter.js";
+import employeeWorkRoute from "./src/routes/repairScheduling/employeeWorkRouter.js";
+import repairStatusRouter from "./src/routes/repairScheduling/repairStatusRouter.js";
 
 dotenv.config();
 
@@ -63,7 +65,15 @@ app.use("/v1/employee", employeeRoute);
 app.use("/v1/permission", permissionRoute);
 
 /* API Repair Scheduling */
+
+// API Appointments
 app.use("/v1/appointments", appointmentsRouter);
+
+// API Employee Work
+app.use("/v1/employee-work", employeeWorkRoute);
+
+// API Repair Status  Device
+app.use("/v1/repair-status-device", repairStatusRouter);
 
 /* Api Device Service */
 // API Device User

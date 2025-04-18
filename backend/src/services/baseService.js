@@ -34,6 +34,11 @@ const baseService = (Model, options = {}) => ({
     return await Model.findByIdAndDelete(id);
   },
 
+  // Lấy một bản ghi theo điều kiện
+  getOne: async (condition) => {
+    return await Model.findOne(condition);
+  },
+
   // Check password
   checkPassword: async (email, password) => {
     const model = await Model.findOne({ email: email }).select("+password");

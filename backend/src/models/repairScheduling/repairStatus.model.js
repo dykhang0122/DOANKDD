@@ -7,11 +7,25 @@ const repairStatusSchema = new mongoose.Schema(
       ref: "Appointment",
       required: true,
     },
-    type: {
+    status: {
       type: String,
       enum: ["In Repair", "Waiting for Customer", "Completed", "Cancelled"],
       required: true,
     },
+
+    statusLog: [
+      {
+        status: {
+          type: String,
+          enum: ["In Repair", "Waiting for Customer", "Completed", "Cancelled"],
+          default: "In Repair",
+        },
+        time: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   { timestamps: true }
 );
