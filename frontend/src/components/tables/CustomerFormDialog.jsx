@@ -95,14 +95,10 @@ const CustomerFormDialog = ({ open, onOpenChange, customer, onSave }) => {
           description: "Thông tin khách hàng đã được cập nhật.",
         });
       } else {
-        await customerService.registerUser(
-          values.email,
-          values.firstName,
-          values.lastName,
-          values.userName,
-          values.phoneNumber,
-          values.address
-        );
+        await customerService.registerUser({
+          ...values,
+          password: "TeachMate@123",
+        });
         toast({
           title: "Thành công!",
           description: "Khách hàng mới đã được thêm.",

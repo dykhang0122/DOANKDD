@@ -1,52 +1,64 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import customerService from "@/services/customerService";
 import CustomerFormDialog from "@/components/tables/CustomerFormDialog";
 import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
 import DataTable from "@/components/tables/DataTable";
 import { Badge } from "@/components/ui/badge";
+import { useQueryClient } from "@tanstack/react-query";
+import useEntityList from "@/hooks/useEntityList";
+import useDeleteEntity from "@/hooks/useDeleteEntity";
+import useSearchPagination from "@/hooks/useSearchPagination";
+import { formatDate } from "@/lib/format";
+
+const perPage = 10;
 
 const CustomerList = () => {
-  const [customers, setCustomers] = useState([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [currentPage, setCurrentPage] = useState(1);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // UI state
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
-  const perPage = 10;
 
-  const loadCustomers = async (page = currentPage, searchQuery = "") => {
-    try {
-      setIsLoading(true);
-      const result = await customerService.getAllCustomers();
-      setCustomers(result);
-      setTotalPages(Math.ceil(result.length / perPage));
-    } catch (error) {
-      toast({
-        title: "Lỗi!",
-        description: "Không thể tải danh sách khách hàng.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // Query: Get all customers
+  const {
+    data: customers = [],
+    isLoading,
+    isError,
+  } = useEntityList("customers", customerService.getAllCustomers);
 
-  useEffect(() => {
-    loadCustomers();
-  }, [currentPage]);
+  // Mutation: Delete customer
+  const deleteMutation = useDeleteEntity(
+    customerService.deleteCustomer,
+    "customers",
+    "Khách hàng đã được xóa thành công"
+  );
 
-  const handleSearch = (searchQuery) => {
-    setCurrentPage(1);
-    loadCustomers(1, searchQuery);
-  };
+  // Filtering + pagination
+  const {
+    paginatedData: paginatedCustomers,
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+  } = useSearchPagination(
+    customers,
+    ["userName", "email", "phoneNumber"],
+    perPage
+  );
 
+  // UI handlers
   const handlePageChange = (page) => {
-    if (page < 1 || page > totalPages) return;
-    setCurrentPage(page);
+    if (page >= 1 && page <= totalPages) setCurrentPage(page);
+  };
+
+  const handleSearch = (query) => {
+    setSearchQuery(query);
+    setCurrentPage(1);
   };
 
   const handleAddCustomer = () => {
@@ -60,7 +72,7 @@ const CustomerList = () => {
   };
 
   const handleCustomerSaved = () => {
-    loadCustomers();
+    queryClient.invalidateQueries(["customers"]);
     toast({
       title: "Thành công!",
       description: "Thông tin khách hàng đã được lưu.",
@@ -72,33 +84,11 @@ const CustomerList = () => {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = () => {
     if (selectedCustomer) {
-      try {
-        await customerService.deleteCustomer(selectedCustomer._id);
-        loadCustomers();
-        toast({
-          title: "Đã xóa!",
-          description: "Khách hàng đã được xóa thành công.",
-        });
-      } catch (error) {
-        toast({
-          title: "Lỗi!",
-          description: "Không thể xóa khách hàng.",
-          variant: "destructive",
-        });
-      }
+      deleteMutation.mutate(selectedCustomer._id);
       setIsDeleteDialogOpen(false);
     }
-  };
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat("vi-VN", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(date);
   };
 
   const columns = [
@@ -130,53 +120,51 @@ const CustomerList = () => {
   ];
 
   return (
-    <>
-      <DataTable
-        title="Danh Sách Khách Hàng"
-        data={customers}
-        totalPages={totalPages}
-        currentPage={currentPage}
-        onPageChange={handlePageChange}
-        onSearch={handleSearch}
-        onAdd={handleAddCustomer}
-        onEdit={handleEditCustomer}
-        onDelete={handleDeleteClick}
-        columns={columns}
-        searchPlaceholder="Tìm kiếm theo tên, email hoặc số điện thoại..."
-        addButtonText="Thêm Khách Hàng"
-        isLoading={isLoading}
-        formDialog={
-          <>
-            {isAddDialogOpen && (
-              <CustomerFormDialog
-                open={isAddDialogOpen}
-                onOpenChange={setIsAddDialogOpen}
-                onSave={handleCustomerSaved}
-              />
-            )}
-            {isEditDialogOpen && selectedCustomer && (
-              <CustomerFormDialog
-                open={isEditDialogOpen}
-                onOpenChange={setIsEditDialogOpen}
-                customer={selectedCustomer}
-                onSave={handleCustomerSaved}
-              />
-            )}
-          </>
-        }
-        deleteDialog={
-          isDeleteDialogOpen &&
-          selectedCustomer && (
-            <DeleteConfirmDialog
-              open={isDeleteDialogOpen}
-              onOpenChange={setIsDeleteDialogOpen}
-              onConfirm={handleDeleteConfirm}
-              customerName={selectedCustomer.userName}
+    <DataTable
+      title="Danh Sách Khách Hàng"
+      data={paginatedCustomers}
+      totalPages={totalPages}
+      currentPage={currentPage}
+      onPageChange={handlePageChange}
+      onSearch={handleSearch}
+      onAdd={handleAddCustomer}
+      onEdit={handleEditCustomer}
+      onDelete={handleDeleteClick}
+      columns={columns}
+      searchPlaceholder="Tìm kiếm theo tên, email hoặc số điện thoại..."
+      addButtonText="Thêm Khách Hàng"
+      isLoading={isLoading}
+      formDialog={
+        <>
+          {isAddDialogOpen && (
+            <CustomerFormDialog
+              open={isAddDialogOpen}
+              onOpenChange={setIsAddDialogOpen}
+              onSave={handleCustomerSaved}
             />
-          )
-        }
-      />
-    </>
+          )}
+          {isEditDialogOpen && selectedCustomer && (
+            <CustomerFormDialog
+              open={isEditDialogOpen}
+              onOpenChange={setIsEditDialogOpen}
+              customer={selectedCustomer}
+              onSave={handleCustomerSaved}
+            />
+          )}
+        </>
+      }
+      deleteDialog={
+        isDeleteDialogOpen &&
+        selectedCustomer && (
+          <DeleteConfirmDialog
+            open={isDeleteDialogOpen}
+            onOpenChange={setIsDeleteDialogOpen}
+            onConfirm={handleDeleteConfirm}
+            customerName={selectedCustomer.userName}
+          />
+        )
+      }
+    />
   );
 };
 

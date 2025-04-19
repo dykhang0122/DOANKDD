@@ -19,6 +19,12 @@ import {
 } from "@/components/ui/pagination";
 import { Badge } from "@/components/ui/badge";
 import { Search, Plus, Edit, Trash2 } from "lucide-react";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+} from "@/components/ui/tooltip";
 
 const DataTable = ({
   title,
@@ -106,7 +112,7 @@ const DataTable = ({
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="container mx-auto px-4 py-8">
       <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
         <h1 className="text-3xl font-bold mb-4 sm:mb-0 text-primary">
           {title}
@@ -173,11 +179,29 @@ const DataTable = ({
                     {columns.map((column) => (
                       <TableCell
                         key={column.key}
-                        className={column.hidden ? "hidden md:table-cell" : ""}
+                        className={`max-w-[200px] whitespace-nowrap overflow-hidden text-ellipsis ${
+                          column.hidden ? "hidden md:table-cell" : ""
+                        }`}
                       >
-                        {column.render ? column.render(item) : item[column.key]}
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span className="cursor-default">
+                                {column.render
+                                  ? column.render(item)
+                                  : item[column.key]}
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent side="top">
+                              {column.render
+                                ? column.render(item)
+                                : item[column.key]}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </TableCell>
                     ))}
+
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         <Button

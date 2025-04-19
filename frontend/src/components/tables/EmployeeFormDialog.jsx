@@ -102,15 +102,10 @@ const EmployeeFormDialog = ({ open, onOpenChange, employee, onSave }) => {
           description: "Thông tin nhân viên đã được cập nhật.",
         });
       } else {
-        await signupEmployee(
-          values.email,
-          "TeachMate@123",
-          values.firstName,
-          values.lastName,
-          values.phoneNumber,
-          values.address,
-          parseInt(values.role)
-        );
+        await signupEmployee({
+          ...values,
+          password: "TeachMate@123",
+        });
         toast({
           title: "Thành công!",
           description: "Nhân viên mới đã được thêm.",

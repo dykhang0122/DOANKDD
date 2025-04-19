@@ -6,16 +6,18 @@ import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
 import DataTable from "@/components/tables/DataTable";
 import { getAllEmployees, deleteEmployee } from "@/services/employeeService";
 import { Badge } from "@/components/ui/badge";
+import useEntityList from "@/hooks/useEntityList";
+import useDeleteEntity from "@/hooks/useDeleteEntity";
+import useSearchPagination from "@/hooks/useSearchPagination";
+import { formatDate } from "@/lib/format";
 
 const EmployeeList = () => {
   const { toast } = useToast();
 
-  const [currentPage, setCurrentPage] = useState(1);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
 
   const perPage = 10;
 
@@ -24,27 +26,25 @@ const EmployeeList = () => {
     isLoading,
     isError,
     refetch,
-  } = useQuery({
-    queryKey: ["employees"],
-    queryFn: getAllEmployees,
-  });
+  } = useEntityList("employees", getAllEmployees);
 
-  const filteredEmployees = useMemo(() => {
-    if (!searchQuery) return employees;
-    const lower = searchQuery.toLowerCase();
-    return employees.filter(
-      (e) =>
-        e.firstName.toLowerCase().includes(lower) ||
-        e.lastName.toLowerCase().includes(lower) ||
-        e.email.toLowerCase().includes(lower) ||
-        e.phoneNumber.includes(searchQuery)
-    );
-  }, [searchQuery, employees]);
+  const deleteMutation = useDeleteEntity(
+    deleteEmployee,
+    "employees",
+    "Nhân viên đã được xóa thành công"
+  );
 
-  const totalPages = Math.ceil(filteredEmployees.length / perPage);
-  const paginatedData = filteredEmployees.slice(
-    (currentPage - 1) * perPage,
-    currentPage * perPage
+  const {
+    paginatedData,
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+  } = useSearchPagination(
+    employees,
+    ["firstName", "lastName", "email", "phoneNumber"],
+    perPage
   );
 
   const handlePageChange = (page) => {
@@ -83,31 +83,8 @@ const EmployeeList = () => {
 
   const handleDeleteConfirm = async () => {
     if (!selectedEmployee) return;
-    try {
-      await deleteEmployee(selectedEmployee._id);
-      refetch();
-      toast({
-        title: "Đã xóa!",
-        description: "Nhân viên đã được xóa thành công.",
-      });
-    } catch (error) {
-      toast({
-        title: "Lỗi!",
-        description: "Không thể xóa nhân viên.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsDeleteDialogOpen(false);
-    }
-  };
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat("vi-VN", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(date);
+    deleteMutation.mutate(selectedEmployee._id);
+    setIsDeleteDialogOpen(false);
   };
 
   const columns = [
@@ -123,8 +100,8 @@ const EmployeeList = () => {
       label: "Chức vụ",
       render: (employee) => {
         const roleMapping = {
-          2: "Kỹ thuật viên",
-          3: "Tư vấn viên",
+          technician: "Kỹ thuật viên",
+          consultant: "Tư vấn viên",
         };
         return (
           roleMapping[employee.role?.role] ||

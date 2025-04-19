@@ -12,27 +12,16 @@ const loginEmployee = async (email, password) => {
   return response.data; // gồm admin info + accessToken + refreshToken
 };
 
-const signupEmployee = async (
-  email,
-  password,
-  firstName,
-  lastName,
-  phoneNumber,
-  address,
-  role
-) => {
+const signupEmployee = async (data) => {
   const token = getAccessToken();
   const response = await axios.post(
     `${API_URL}/employee/add`,
     {
-      email,
-      password: password || "TeachMate@123",
-      firstName,
-      lastName,
-      fullName: `${firstName} ${lastName}`,
-      phoneNumber: phoneNumber.toString(),
-      address,
-      role,
+      ...data,
+      password: data.password || "TeachMate@123",
+      fullName: `${data.firstName} ${data.lastName}`,
+      phoneNumber: data.phoneNumber.toString(),
+      role: parseInt(data.role),
     },
     {
       headers: {

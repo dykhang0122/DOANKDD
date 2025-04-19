@@ -10,33 +10,13 @@ const loginUser = async (email, password) => {
   return response.data;
 };
 
-const registerUser = async (
-  email,
-  password,
-  firstName,
-  lastName,
-  userName,
-  phoneNumber,
-  address
-) => {
+const registerUser = async (data) => {
   const token = getAccessToken();
-  const response = await axios.post(
-    `${API_URL}/user/register`,
-    {
-      email,
-      password,
-      firstName,
-      lastName,
-      userName,
-      phoneNumber,
-      address,
+  const response = await axios.post(`${API_URL}/user/register`, data, {
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+  });
   return response.data;
 };
 

@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
-import {
-  getAppointments,
-  deleteAppointment,
-} from "@/services/appointmentService";
-import CustomerFormDialog from "@/components/tables/CustomerFormDialog";
+import AppointmentFormDialog from "@/components/dialogs/AppointmentFormDialog";
 import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
 import DataTable from "@/components/tables/DataTable";
 import { Badge } from "@/components/ui/badge";
 
+// Import Hooks Custom & Services
+import appointmentService from "@/services/appointmentService";
+import useEntityList from "@/hooks/useEntityList";
+import useDeleteEntity from "@/hooks/useDeleteEntity";
+import useSearchPagination from "@/hooks/useSearchPagination";
+import { formatDate, formatTime } from "@/lib/format";
+
 const AppointmentList = () => {
-  const [appointments, setAppointments] = useState([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [currentPage, setCurrentPage] = useState(1);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -20,24 +20,39 @@ const AppointmentList = () => {
   const { toast } = useToast();
   const perPage = 10;
 
-  const loadAppointments = (page = currentPage, searchQuery = "") => {
-    const result = getAppointments(page, perPage, searchQuery);
-    setAppointments(result.data);
-    setTotalPages(result.totalPages);
-  };
+  const {
+    data: appointments = [],
+    isLoading,
+    refetch,
+  } = useEntityList("appointments", appointmentService.getAppointments);
 
-  useEffect(() => {
-    loadAppointments();
-  }, [currentPage]);
+  const deleteAppointment = useDeleteEntity(
+    "appointments",
+    appointmentService.deleteAppointment,
+    "Lịch hẹn đã được xóa thành công"
+  );
 
-  const handleSearch = (searchQuery) => {
-    setCurrentPage(1);
-    loadAppointments(1, searchQuery);
-  };
+  const {
+    paginatedData,
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+  } = useSearchPagination(
+    appointments,
+    ["customerName", "phoneNumber", "deviceType", "deviceModel"],
+    perPage
+  );
 
   const handlePageChange = (page) => {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
+  };
+
+  const handleSearch = (query) => {
+    setSearchQuery(query);
+    setCurrentPage(1);
   };
 
   const handleAddAppointment = () => {
@@ -65,31 +80,9 @@ const AppointmentList = () => {
 
   const handleDeleteConfirm = () => {
     if (selectedAppointment) {
-      const success = deleteAppointment(selectedAppointment.id);
-      if (success) {
-        loadAppointments();
-        toast({
-          title: "Đã xóa!",
-          description: "Lịch hẹn đã được xóa thành công.",
-        });
-      } else {
-        toast({
-          title: "Lỗi!",
-          description: "Không thể xóa lịch hẹn.",
-          variant: "destructive",
-        });
-      }
+      deleteAppointment.mutate(selectedAppointment.id);
       setIsDeleteDialogOpen(false);
     }
-  };
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat("vi-VN", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(date);
   };
 
   const getStatusBadge = (status) => {
@@ -114,22 +107,47 @@ const AppointmentList = () => {
   };
 
   const columns = [
-    { key: "customerName", label: "Khách hàng" },
-    { key: "phoneNumber", label: "Số điện thoại" },
-    { key: "deviceType", label: "Loại thiết bị" },
-    { key: "deviceModel", label: "Model" },
-    { key: "problem", label: "Vấn đề" },
+    {
+      key: "customerName",
+      label: "Khách hàng",
+      render: (a) => a.userId?.fullName,
+    },
+    {
+      key: "phoneNumber",
+      label: "Số điện thoại",
+      render: (a) => a.userId?.phoneNumber,
+    },
+    {
+      key: "deviceType",
+      label: "Loại thiết bị",
+      render: (a) => a.deviceTemplateId?.type,
+    },
+    {
+      key: "deviceModel",
+      label: "Model",
+      render: (a) => a.deviceTemplateId?.name,
+    },
+    { key: "problem", label: "Vấn đề", render: (a) => a.description },
+    {
+      key: "appointmentTime",
+      label: "Thời gian hẹn",
+      render: (a) => formatTime(a.appointmentTime),
+    },
     {
       key: "appointmentDate",
       label: "Ngày hẹn",
-      render: (appointment) => formatDate(appointment.appointmentDate),
+      render: (a) => formatDate(a.appointmentTime),
     },
     {
       key: "status",
       label: "Trạng thái",
-      render: (appointment) => getStatusBadge(appointment.status),
+      render: (a) => getStatusBadge(a.status),
     },
-    { key: "receptionStaff", label: "Nhân viên tiếp nhận" },
+    {
+      key: "receptionStaff",
+      label: "Nhân viên tiếp nhận",
+      render: (a) => a.employeeId?.fullName || "—",
+    },
   ];
 
   return (
@@ -150,17 +168,17 @@ const AppointmentList = () => {
         formDialog={
           <>
             {isAddDialogOpen && (
-              <CustomerFormDialog
+              <AppointmentFormDialog
                 open={isAddDialogOpen}
                 onOpenChange={setIsAddDialogOpen}
                 onSave={handleAppointmentSaved}
               />
             )}
             {isEditDialogOpen && selectedAppointment && (
-              <CustomerFormDialog
+              <AppointmentFormDialog
                 open={isEditDialogOpen}
                 onOpenChange={setIsEditDialogOpen}
-                customer={selectedAppointment}
+                appointment={selectedAppointment}
                 onSave={handleAppointmentSaved}
               />
             )}

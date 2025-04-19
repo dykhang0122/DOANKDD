@@ -27,8 +27,8 @@ const DeleteConfirmDialog = ({
         <AlertDialogHeader>
           <AlertDialogTitle>Xác nhận xóa</AlertDialogTitle>
           <AlertDialogDescription>
-            Bạn có chắc chắn muốn xóa khách hàng <strong>{customerName}</strong>
-            ? Thao tác này không thể hoàn tác.
+            Bạn có chắc chắn muốn xóa <strong>{customerName}</strong>? Thao tác
+            này không thể hoàn tác.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
