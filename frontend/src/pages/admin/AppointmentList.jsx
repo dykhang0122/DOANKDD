@@ -66,7 +66,7 @@ const AppointmentList = () => {
   };
 
   const handleAppointmentSaved = () => {
-    loadAppointments();
+    refetch();
     toast({
       title: "Thành công!",
       description: "Thông tin lịch hẹn đã được lưu.",
@@ -126,6 +126,11 @@ const AppointmentList = () => {
       key: "deviceModel",
       label: "Model",
       render: (a) => a.deviceTemplateId?.name,
+    },
+    {
+      key: "service",
+      label: "Dịch vụ",
+      render: (a) => a.serviceId?.serviceName || "Không rõ",
     },
     { key: "problem", label: "Vấn đề", render: (a) => a.description },
     {

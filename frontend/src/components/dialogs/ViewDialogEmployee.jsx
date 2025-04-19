@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Clock, FileText } from "lucide-react";
 
-const ViewDialog = ({ open, onOpenChange, work }) => {
+const ViewDialogEmployee = ({ open, onOpenChange, work }) => {
   if (!work) return null;
 
   return (
@@ -22,7 +22,6 @@ const ViewDialog = ({ open, onOpenChange, work }) => {
         <div className="grid grid-cols-2 gap-6">
           {/* Cột trái - Thông tin nhân viên */}
           <div className="space-y-6">
-            {/* Avatar và tên */}
             <div className="flex flex-col items-center space-y-3">
               <div className="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
                 {work.employeeId?.avatar_url ? (
@@ -40,7 +39,6 @@ const ViewDialog = ({ open, onOpenChange, work }) => {
               </h3>
             </div>
 
-            {/* Thông tin ca làm việc */}
             <div className="space-y-4 bg-gray-50 p-4 rounded-lg">
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-gray-600">
@@ -71,6 +69,16 @@ const ViewDialog = ({ open, onOpenChange, work }) => {
                   </Badge>
                 </div>
               </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-gray-600">
+                  <FileText className="w-4 h-4" />
+                  <span>Ghi chú</span>
+                </div>
+                <div className="text-sm text-gray-700">
+                  {work.note || "Không có ghi chú"}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -89,10 +97,10 @@ const ViewDialog = ({ open, onOpenChange, work }) => {
                     >
                       <div className="flex items-center justify-between mb-2">
                         <h5 className="font-medium">
-                          {appointment.customerName || "Khách hàng"}
+                          {appointment.userId?.fullName || "Khách hàng"}
                         </h5>
                         <Badge variant="outline">
-                          {appointment.status || "Pending"}
+                          {appointment.status || "pending"}
                         </Badge>
                       </div>
                       <div className="text-sm text-gray-600">
@@ -101,7 +109,7 @@ const ViewDialog = ({ open, onOpenChange, work }) => {
                       </div>
                       <div className="text-sm text-gray-600 mt-1">
                         <FileText className="w-4 h-4 inline mr-2" />
-                        Dịch vụ: {appointment.serviceName || "N/A"}
+                        Dịch vụ: {appointment.serviceId?.serviceName || "N/A"}
                       </div>
                     </div>
                   ))}
@@ -119,4 +127,4 @@ const ViewDialog = ({ open, onOpenChange, work }) => {
   );
 };
 
-export default ViewDialog;
+export default ViewDialogEmployee;

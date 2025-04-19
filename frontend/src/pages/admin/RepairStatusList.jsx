@@ -5,12 +5,12 @@ import RepairStatusFormDialog from "@/components/dialogs/RepairStatusFormDialog"
 import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
 import DataTable from "@/components/tables/DataTable";
 import { Badge } from "@/components/ui/badge";
-
+import { formatDateTimeFull } from "@/lib/format";
 import useEntityList from "@/hooks/useEntityList";
 import useDeleteEntity from "@/hooks/useDeleteEntity";
 import useSearchPagination from "@/hooks/useSearchPagination";
 
-const EquipmentList = () => {
+const RepairStatusList = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -99,25 +99,25 @@ const EquipmentList = () => {
 
   const getStatusBadge = (status) => {
     const statusConfig = {
-      checking: {
+      Checking: {
         label: "Đang kiểm tra",
         className: "bg-purple-100 text-purple-800 hover:bg-purple-100",
-      },
-      repairing: {
-        label: "Đang sửa chữa",
-        className: "bg-blue-100 text-blue-800 hover:bg-blue-100",
-      },
-      completed: {
-        label: "Hoàn thành",
-        className: "bg-green-100 text-green-800 hover:bg-green-100",
       },
       "In Repair": {
         label: "Đang sửa chữa",
         className: "bg-blue-100 text-blue-800 hover:bg-blue-100",
       },
-      pending: {
-        label: "Đang chờ",
+      "Waiting for Customer": {
+        label: "Chờ phản hồi khách",
         className: "bg-yellow-100 text-yellow-800 hover:bg-yellow-100",
+      },
+      Completed: {
+        label: "Hoàn thành",
+        className: "bg-green-100 text-green-800 hover:bg-green-100",
+      },
+      Cancelled: {
+        label: "Đã hủy",
+        className: "bg-red-100 text-red-800 hover:bg-red-100",
       },
     };
 
@@ -153,6 +153,18 @@ const EquipmentList = () => {
       label: "Ngày nhận",
       render: (equipment) =>
         formatDate(equipment?.appointmentId?.appointmentTime),
+    },
+    {
+      key: "service",
+      label: "Dịch vụ",
+      render: (equipment) =>
+        equipment?.appointmentId?.serviceId?.serviceName || "Không rõ",
+    },
+    {
+      key: "estimatedCompletionTime",
+      label: "Thời gian hoàn thành",
+      render: (equipment) =>
+        formatDateTimeFull(equipment?.estimatedCompletionTime),
     },
     {
       key: "status",
@@ -217,4 +229,4 @@ const EquipmentList = () => {
   );
 };
 
-export default EquipmentList;
+export default RepairStatusList;

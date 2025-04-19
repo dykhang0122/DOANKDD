@@ -1,6 +1,8 @@
 import baseService from "../baseService.js";
 import Appointment from "../../models/repairScheduling/appointments.model.js";
 import repairStatusService from "./repairStatusService.js";
+import Service from "../../models/deviceService/service.model.js";
+import EmployeeWork from "../../models/repairScheduling/employeeWork.model.js";
 
 const base = baseService(Appointment, {
   populateFields: ["userId", "deviceTemplateId", "serviceId", "employeeId"],
@@ -9,6 +11,7 @@ const base = baseService(Appointment, {
 const appointmentsService = {
   ...base,
   async updateAppointmentAutoRepairStatus(id, data) {
+    const previousAppointment = await Appointment.findById(id);
     const update = await base.update(id, data);
     if (update && data.status === "confirmed") {
       const existed = await repairStatusService.getOne({
@@ -16,14 +19,42 @@ const appointmentsService = {
       });
 
       if (!existed) {
+        const service = await Service.findById(update.serviceId);
+        let estimatedMinutes = service?.estimatedDuration || 0;
+        estimatedMinutes += 15;
+
+        const now = new Date();
+        const estimatedCompletionTime = new Date(
+          now.getTime() + estimatedMinutes * 60000
+        );
+
         await repairStatusService.create({
           appointmentId: update._id,
-          status: "In Repair",
-          statusLog: [{ status: "In Repair", time: new Date() }],
+          status: "Checking",
+          statusLog: [{ status: "Checking", time: now }],
+          estimatedCompletionTime,
         });
       }
+    }
+    // ✅ Nếu đổi nhân viên: cập nhật lại employeeWork
+    const oldEmployeeId = previousAppointment.employeeId?.toString();
+    const newEmployeeId = update.employeeId?.toString();
+
+    if (oldEmployeeId && newEmployeeId && oldEmployeeId !== newEmployeeId) {
+      // ❌ Gỡ khỏi employeeWork của nhân viên cũ
+      await EmployeeWork.updateOne(
+        { employeeId: oldEmployeeId },
+        { $pull: { appointmentId: update._id } }
+      );
+
+      // ✅ Thêm vào employeeWork của nhân viên mới
+      await EmployeeWork.updateOne(
+        { employeeId: newEmployeeId },
+        { $addToSet: { appointmentId: update._id } }
+      );
     }
     return update;
   },
 };
+
 export default appointmentsService;

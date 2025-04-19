@@ -26,6 +26,7 @@ import ServiceList from "../pages/admin/ServiceList";
 import DeviceTemplateList from "../pages/admin/deviceTemplateList";
 import EmployeeWorkList from "../pages/admin/EmployeeWorkList";
 import RepairStatusList from "../pages/admin/RepairStatusList";
+import UpdatingView from "../pages/UpdatingView";
 
 const queryClient = new QueryClient();
 
@@ -70,6 +71,13 @@ const App = () => (
             <Route path="repair-status-device" element={<RepairStatusList />} />
             <Route path="device-template" element={<DeviceTemplateList />} />
             <Route path="service" element={<ServiceList />} />
+
+            {/*Update In Future*/}
+            <Route path="role" element={<UpdatingView />} />
+            <Route path="equipment-list" element={<UpdatingView />} />
+            <Route path="invoice" element={<UpdatingView />} />
+            <Route path="payment" element={<UpdatingView />} />
+
             {/* Profile routes */}
             <Route
               path="profile/edit"

@@ -9,7 +9,14 @@ const repairStatusSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["In Repair", "Waiting for Customer", "Completed", "Cancelled"],
+      enum: [
+        "Checking",
+        "In Repair",
+        "Waiting for Customer",
+        "Completed",
+        "Cancelled",
+      ],
+      default: "Checking",
       required: true,
     },
 
@@ -17,8 +24,14 @@ const repairStatusSchema = new mongoose.Schema(
       {
         status: {
           type: String,
-          enum: ["In Repair", "Waiting for Customer", "Completed", "Cancelled"],
-          default: "In Repair",
+          enum: [
+            "Checking",
+            "In Repair",
+            "Waiting for Customer",
+            "Completed",
+            "Cancelled",
+          ],
+          default: "Checking",
         },
         time: {
           type: Date,
@@ -26,6 +39,10 @@ const repairStatusSchema = new mongoose.Schema(
         },
       },
     ],
+
+    estimatedCompletionTime: {
+      type: Date,
+    },
   },
   { timestamps: true }
 );

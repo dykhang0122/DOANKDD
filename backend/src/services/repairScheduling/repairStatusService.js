@@ -9,6 +9,7 @@ const base = baseService(RepairStatus, {
         { path: "userId" },
         { path: "deviceTemplateId" },
         { path: "employeeId" },
+        { path: "serviceId" },
       ],
     },
   ],

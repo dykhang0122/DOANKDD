@@ -9,7 +9,7 @@ import useEntityList from "@/hooks/useEntityList";
 import useDeleteEntity from "@/hooks/useDeleteEntity";
 import useSearchPagination from "@/hooks/useSearchPagination";
 import { formatTime, formatDate } from "@/lib/format";
-import ViewDialog from "@/components/dialogs/ViewDialog";
+import ViewDialogEmployee from "@/components/dialogs/ViewDialogEmployee";
 
 const perPage = 10;
 
@@ -117,6 +117,16 @@ const EmployeeWorkList = () => {
         ),
     },
     {
+      key: "role",
+      label: "Chức vụ",
+      render: (work) => {
+        const role = work.employeeId?.role;
+        if (role === 2) return "Kỹ thuật viên";
+        if (role === 3) return "Tư vấn viên";
+        return "Không rõ";
+      },
+    },
+    {
       key: "startTime",
       label: "Thời gian bắt đầu",
       render: (work) => formatTime(work.startTime),
@@ -203,7 +213,7 @@ const EmployeeWorkList = () => {
 
       {/* View Dialog */}
       {isViewDialogOpen && selectedViewWork && (
-        <ViewDialog
+        <ViewDialogEmployee
           open={isViewDialogOpen}
           onOpenChange={setIsViewDialogOpen}
           work={selectedViewWork}

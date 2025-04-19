@@ -27,4 +27,23 @@ const formatDuration = (minutes) => {
   return h > 0 ? `${h}h ${m}m` : `${m} phút`;
 };
 
-export { formatDate, formatTime, formatCurrency, formatDuration };
+const formatDateTimeFull = (dateString) => {
+  if (!dateString) return "Không xác định";
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return "Không hợp lệ";
+  return new Intl.DateTimeFormat("vi-VN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+};
+
+export {
+  formatDate,
+  formatTime,
+  formatCurrency,
+  formatDuration,
+  formatDateTimeFull,
+};
