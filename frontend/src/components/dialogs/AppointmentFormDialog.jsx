@@ -223,7 +223,7 @@ const AppointmentFormDialog = ({ open, onOpenChange, appointment, onSave }) => {
                       <SelectContent>
                         {services.map((s) => (
                           <SelectItem key={s._id} value={s._id}>
-                            {s.name}
+                            {s.serviceName}
                           </SelectItem>
                         ))}
                       </SelectContent>

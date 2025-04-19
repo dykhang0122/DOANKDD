@@ -21,4 +21,10 @@ const formatCurrency = (amount) => {
   }).format(amount);
 };
 
-export { formatDate, formatTime, formatCurrency };
+const formatDuration = (minutes) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m} phút`;
+};
+
+export { formatDate, formatTime, formatCurrency, formatDuration };

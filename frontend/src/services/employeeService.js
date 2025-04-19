@@ -73,7 +73,7 @@ const updateEmployee = async (id, data) => {
   return response.data;
 };
 
-export {
+export default {
   loginEmployee,
   getMe,
   signupEmployee,

@@ -27,7 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
-import { updateEmployee, signupEmployee } from "@/services/employeeService";
+import employeeService from "@/services/employeeService";
 
 const formSchema = z.object({
   firstName: z.string().min(2, { message: "Họ phải có ít nhất 2 ký tự" }),
@@ -93,7 +93,7 @@ const EmployeeFormDialog = ({ open, onOpenChange, employee, onSave }) => {
     try {
       setIsSubmitting(true);
       if (isEditMode && employee) {
-        await updateEmployee(employee._id, {
+        await employeeService.updateEmployee(employee._id, {
           ...values,
           role: parseInt(values.role),
         });
@@ -102,7 +102,7 @@ const EmployeeFormDialog = ({ open, onOpenChange, employee, onSave }) => {
           description: "Thông tin nhân viên đã được cập nhật.",
         });
       } else {
-        await signupEmployee({
+        await employeeService.signupEmployee({
           ...values,
           password: "TeachMate@123",
         });

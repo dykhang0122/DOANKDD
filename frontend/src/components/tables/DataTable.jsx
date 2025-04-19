@@ -18,7 +18,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Edit, Trash2 } from "lucide-react";
+import { Search, Plus, Edit, Trash2, Eye } from "lucide-react";
 import {
   Tooltip,
   TooltipTrigger,
@@ -35,6 +35,7 @@ const DataTable = ({
   onSearch,
   onAdd,
   onEdit,
+  onView,
   onDelete,
   columns,
   searchPlaceholder,
@@ -157,7 +158,7 @@ const DataTable = ({
                     {column.label}
                   </TableHead>
                 ))}
-                <TableHead className="text-right">Thao tác</TableHead>
+                <TableHead className="text-right pr-12">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -204,6 +205,15 @@ const DataTable = ({
 
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
+                        {onView && (
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => onView(item)}
+                          >
+                            <Eye className="h-4 w-4 text-blue-500" />
+                          </Button>
+                        )}
                         <Button
                           variant="outline"
                           size="icon"

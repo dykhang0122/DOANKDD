@@ -10,7 +10,7 @@ const serviceSchema = new mongoose.Schema(
     serviceName: { type: String, required: true },
     serviceType: { type: String, required: true },
     imageUrl: { type: String },
-    estimatedCompletionTime: { type: Date },
+    estimatedDuration: { type: Number, required: true },
     description: { type: String },
     price: { type: Number, required: true },
   },

@@ -1,15 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
-import { getEquipments, deleteEquipment } from "@/services/equipmentService";
-import CustomerFormDialog from "@/components/tables/CustomerFormDialog";
+import repairStatusService from "@/services/repairStatusService";
+import RepairStatusFormDialog from "@/components/dialogs/RepairStatusFormDialog";
 import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
 import DataTable from "@/components/tables/DataTable";
 import { Badge } from "@/components/ui/badge";
 
+import useEntityList from "@/hooks/useEntityList";
+import useDeleteEntity from "@/hooks/useDeleteEntity";
+import useSearchPagination from "@/hooks/useSearchPagination";
+
 const EquipmentList = () => {
-  const [equipments, setEquipments] = useState([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [currentPage, setCurrentPage] = useState(1);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -17,19 +18,30 @@ const EquipmentList = () => {
   const { toast } = useToast();
   const perPage = 10;
 
-  const loadEquipments = (page = currentPage, searchQuery = "") => {
-    const result = getEquipments(page, perPage, searchQuery);
-    setEquipments(result.data);
-    setTotalPages(result.totalPages);
-  };
+  const {
+    data: repairStatuses,
+    isLoading,
+    isError,
+  } = useEntityList("repairStatuses", repairStatusService.getRepairStatuses);
 
-  useEffect(() => {
-    loadEquipments();
-  }, [currentPage]);
+  const deleteMutation = useDeleteEntity(
+    repairStatusService.deleteRepairStatus, // đúng là deleteFn
+    "repairStatuses", // query key
+    "Đã xóa trạng thái sửa chữa thiết bị" // success msg
+  );
 
-  const handleSearch = (searchQuery) => {
+  const {
+    paginatedData: paginatedWorks,
+    searchQuery,
+    setSearchQuery,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+  } = useSearchPagination(repairStatuses, [], perPage);
+
+  const handleSearch = (query) => {
+    setSearchQuery(query);
     setCurrentPage(1);
-    loadEquipments(1, searchQuery);
   };
 
   const handlePageChange = (page) => {
@@ -48,7 +60,6 @@ const EquipmentList = () => {
   };
 
   const handleEquipmentSaved = () => {
-    loadEquipments();
     toast({
       title: "Thành công!",
       description: "Thông tin thiết bị đã được lưu.",
@@ -61,27 +72,24 @@ const EquipmentList = () => {
   };
 
   const handleDeleteConfirm = () => {
-    if (selectedEquipment) {
-      const success = deleteEquipment(selectedEquipment.id);
-      if (success) {
-        loadEquipments();
-        toast({
-          title: "Đã xóa!",
-          description: "Thiết bị đã được xóa thành công.",
-        });
-      } else {
-        toast({
-          title: "Lỗi!",
-          description: "Không thể xóa thiết bị.",
-          variant: "destructive",
-        });
-      }
-      setIsDeleteDialogOpen(false);
+    const id = selectedEquipment?._id;
+    if (!id) {
+      toast({
+        title: "Lỗi!",
+        description: "Không tìm thấy ID để xóa.",
+        variant: "destructive",
+      });
+      return;
     }
+
+    deleteMutation.mutate(id);
+    setIsDeleteDialogOpen(false);
   };
 
   const formatDate = (dateString) => {
+    if (!dateString) return "Không xác định";
     const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "Không hợp lệ";
     return new Intl.DateTimeFormat("vi-VN", {
       year: "numeric",
       month: "2-digit",
@@ -103,35 +111,67 @@ const EquipmentList = () => {
         label: "Hoàn thành",
         className: "bg-green-100 text-green-800 hover:bg-green-100",
       },
+      "In Repair": {
+        label: "Đang sửa chữa",
+        className: "bg-blue-100 text-blue-800 hover:bg-blue-100",
+      },
+      pending: {
+        label: "Đang chờ",
+        className: "bg-yellow-100 text-yellow-800 hover:bg-yellow-100",
+      },
     };
 
-    const config = statusConfig[status] || statusConfig.checking;
+    const config = statusConfig[status] || {
+      label: status,
+      className: "bg-gray-100 text-gray-800",
+    };
 
     return <Badge className={config.className}>{config.label}</Badge>;
   };
 
   const columns = [
-    { key: "deviceName", label: "Thiết bị" },
-    { key: "customerName", label: "Khách hàng" },
-    { key: "problem", label: "Vấn đề" },
     {
-      key: "receivedDate",
+      key: "device",
+      label: "Thiết bị",
+      render: (equipment) =>
+        equipment?.appointmentId?.deviceTemplateId?.name || "Không rõ",
+    },
+    {
+      key: "customer",
+      label: "Khách hàng",
+      render: (equipment) =>
+        equipment?.appointmentId?.userId?.fullName || "Không rõ",
+    },
+    {
+      key: "problem",
+      label: "Mô tả lỗi",
+      render: (equipment) =>
+        equipment?.appointmentId?.description || "Không rõ",
+    },
+    {
+      key: "appointmentTime",
       label: "Ngày nhận",
-      render: (equipment) => formatDate(equipment.receivedDate),
+      render: (equipment) =>
+        formatDate(equipment?.appointmentId?.appointmentTime),
     },
     {
       key: "status",
       label: "Trạng thái",
       render: (equipment) => getStatusBadge(equipment.status),
     },
-    { key: "technician", label: "Kỹ thuật viên" },
+    {
+      key: "technician",
+      label: "Kỹ thuật viên",
+      render: (equipment) =>
+        equipment?.appointmentId?.employeeId?.fullName || "Không rõ",
+    },
   ];
 
   return (
     <>
       <DataTable
         title="Trạng Thái Sửa Chữa Thiết Bị"
-        data={equipments}
+        data={paginatedWorks}
         totalPages={totalPages}
         currentPage={currentPage}
         onPageChange={handlePageChange}
@@ -145,17 +185,17 @@ const EquipmentList = () => {
         formDialog={
           <>
             {isAddDialogOpen && (
-              <CustomerFormDialog
+              <RepairStatusFormDialog
                 open={isAddDialogOpen}
                 onOpenChange={setIsAddDialogOpen}
                 onSave={handleEquipmentSaved}
               />
             )}
             {isEditDialogOpen && selectedEquipment && (
-              <CustomerFormDialog
+              <RepairStatusFormDialog
                 open={isEditDialogOpen}
                 onOpenChange={setIsEditDialogOpen}
-                customer={selectedEquipment}
+                repairStatus={selectedEquipment}
                 onSave={handleEquipmentSaved}
               />
             )}
@@ -168,7 +208,7 @@ const EquipmentList = () => {
               open={isDeleteDialogOpen}
               onOpenChange={setIsDeleteDialogOpen}
               onConfirm={handleDeleteConfirm}
-              customerName={selectedEquipment.deviceName}
+              customerName={"Trạng thái sửa chữa thiết bị này không"}
             />
           )
         }

@@ -1,6 +1,6 @@
 import useEntityList from "./useEntityList";
 import customerService from "@/services/customerService";
-import deviceService from "@/services/deviceService";
+import deviceTemplateService from "@/services/deviceTemplateService";
 import employeeService from "@/services/employeeService";
 import serviceService from "@/services/serviceService";
 
@@ -10,7 +10,10 @@ const useDropdownData = () => {
     customerService.getAllCustomers
   );
   const { data: deviceTemplates = [], isLoading: isLoadingDeviceTemplates } =
-    useEntityList("deviceTemplates", deviceService.getAllDeviceTemplates);
+    useEntityList(
+      "deviceTemplates",
+      deviceTemplateService.getAllDeviceTemplates
+    );
   const { data: services = [], isLoading: isLoadingServices } = useEntityList(
     "services",
     serviceService.getAllServices

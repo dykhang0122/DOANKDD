@@ -4,7 +4,8 @@ import { useToast } from "@/components/ui/use-toast";
 import EmployeeFormDialog from "@/components/tables/EmployeeFormDialog";
 import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
 import DataTable from "@/components/tables/DataTable";
-import { getAllEmployees, deleteEmployee } from "@/services/employeeService";
+import employeeService from "../../services/employeeService";
+// import { getAllEmployees, deleteEmployee } from "@/services/employeeService";
 import { Badge } from "@/components/ui/badge";
 import useEntityList from "@/hooks/useEntityList";
 import useDeleteEntity from "@/hooks/useDeleteEntity";
@@ -26,10 +27,10 @@ const EmployeeList = () => {
     isLoading,
     isError,
     refetch,
-  } = useEntityList("employees", getAllEmployees);
+  } = useEntityList("employees", employeeService.getAllEmployees);
 
   const deleteMutation = useDeleteEntity(
-    deleteEmployee,
+    employeeService.deleteEmployee,
     "employees",
     "Nhân viên đã được xóa thành công"
   );

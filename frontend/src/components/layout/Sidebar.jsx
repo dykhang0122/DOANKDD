@@ -33,7 +33,7 @@ const navigationGroups = [
       {
         title: "Danh sách khách hàng",
         icon: BookUser,
-        href: "/admin/users",
+        href: "/admin/customer",
       },
       {
         title: "Quản lý nhân viên",
@@ -58,12 +58,12 @@ const navigationGroups = [
       {
         title: "Lịch làm việc nhân viên ",
         icon: CalendarClock,
-        href: "/admin/employee-schedule",
+        href: "/admin/employee-work",
       },
       {
         title: "Trạng thái sửa chữa ",
         icon: Wrench,
-        href: "/admin/repair-status",
+        href: "/admin/repair-status-device",
       },
     ],
   },
@@ -73,12 +73,12 @@ const navigationGroups = [
       {
         title: "Thiết bị",
         icon: Laptop,
-        href: "/admin/sample",
+        href: "/admin/device-template",
       },
       {
         title: "Dịch vụ",
         icon: Settings,
-        href: "/admin/documentation",
+        href: "/admin/service",
       },
       {
         title: "Linh kiện",

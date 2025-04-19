@@ -18,11 +18,14 @@ import ColorPage from "../pages/Color";
 import CustomerList from "../pages/admin/CustomerList";
 import EmployeeList from "../pages/admin/EmployeeList";
 import AppointmentList from "../pages/admin/AppointmentList";
-import EquipmentList from "../pages/admin/EquipmentList";
 import Login from "../pages/Login";
 import SignUp from "../pages/SignUp";
 import ResetPassword from "../pages/ResetPassword";
 import RequireAdmin from "../components/RequireAdmin";
+import ServiceList from "../pages/admin/ServiceList";
+import DeviceTemplateList from "../pages/admin/deviceTemplateList";
+import EmployeeWorkList from "../pages/admin/EmployeeWorkList";
+import RepairStatusList from "../pages/admin/RepairStatusList";
 
 const queryClient = new QueryClient();
 
@@ -60,10 +63,13 @@ const App = () => (
             <Route path="signup" element={<SignUp />} />
             <Route index element={<Dashboard />} />
             {/* Authentication routes */}
-            <Route path="users" element={<CustomerList />} />
+            <Route path="customer" element={<CustomerList />} />
             <Route path="employee" element={<EmployeeList />} />
             <Route path="appointment-list" element={<AppointmentList />} />
-            <Route path="repair-status" element={<EquipmentList />} />
+            <Route path="employee-work" element={<EmployeeWorkList />} />
+            <Route path="repair-status-device" element={<RepairStatusList />} />
+            <Route path="device-template" element={<DeviceTemplateList />} />
+            <Route path="service" element={<ServiceList />} />
             {/* Profile routes */}
             <Route
               path="profile/edit"

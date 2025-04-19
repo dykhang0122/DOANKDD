@@ -93,7 +93,7 @@ const AppointmentList = () => {
       },
       confirmed: {
         label: "Đã xác nhận",
-        className: "bg-blue-100 text-blue-800 hover:bg-blue-100",
+        className: "bg-green-100 text-green-800 hover:bg-green-100",
       },
       cancelled: {
         label: "Đã hủy",

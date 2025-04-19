@@ -3,7 +3,13 @@ import { comparePassword } from "../utils/passwordHash.js";
 
 const queryWithPopulate = (query, populateFields = []) => {
   populateFields.forEach((field) => {
-    query = query.populate(field);
+    // Hỗ trợ cả string và object có path
+    if (
+      typeof field === "string" ||
+      (typeof field === "object" && field.path)
+    ) {
+      query = query.populate(field);
+    }
   });
   return query;
 };
