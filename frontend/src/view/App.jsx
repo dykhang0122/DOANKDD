@@ -13,7 +13,6 @@ import NotFound from "../pages/NotFound";
 import Dashboard from "../pages/admin/Dashboard";
 import { AdminLayout } from "../components/layout/AdminLayout";
 import UserLayout from "../components/layout/UserLayout";
-import UserHome from "../pages/user/UserHome";
 import ColorPage from "../pages/Color";
 import CustomerList from "../pages/admin/CustomerList";
 import EmployeeList from "../pages/admin/EmployeeList";
@@ -27,6 +26,10 @@ import DeviceTemplateList from "../pages/admin/deviceTemplateList";
 import EmployeeWorkList from "../pages/admin/EmployeeWorkList";
 import RepairStatusList from "../pages/admin/RepairStatusList";
 import UpdatingView from "../pages/UpdatingView";
+import ProfileAdmin from "../pages/admin/ProfileAdmin";
+
+// User Pages
+import UserHome from "../pages/user/UserHome";
 
 const queryClient = new QueryClient();
 
@@ -79,29 +82,17 @@ const App = () => (
             <Route path="payment" element={<UpdatingView />} />
 
             {/* Profile routes */}
-            <Route
-              path="profile/edit"
-              element={<PlaceholderPage title="Edit Profile" />}
-            />
-            <Route
-              path="profile/view"
-              element={<PlaceholderPage title="View Profile" />}
-            />
-            <Route
-              path="profile/social"
-              element={<PlaceholderPage title="Social Profile" />}
-            />
-            <Route
-              path="billing"
-              element={<PlaceholderPage title="Billing" />}
-            />
-            {/* Utilities routes */}
+            <Route path="profile/edit" element={<ProfileAdmin />} />
+            <Route path="profile/view" element={<ProfileAdmin />} />
+            <Route path="profile/social" element={<ProfileAdmin />} />
+            <Route path="billing" element={<ProfileAdmin />} />
             <Route
               path="typography"
               element={<PlaceholderPage title="Typography" />}
             />
             <Route path="color" element={<ColorPage />} />
             <Route path="shadow" element={<PlaceholderPage title="Shadow" />} />
+
             {/* Support routes */}
             <Route
               path="sample"

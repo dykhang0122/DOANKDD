@@ -13,6 +13,11 @@ const serviceSchema = new mongoose.Schema(
     estimatedDuration: { type: Number, required: true },
     description: { type: String },
     price: { type: Number, required: true },
+    status: {
+      type: String,
+      enum: ["active", "inactive"],
+      default: "active",
+    },
   },
   { timestamps: true }
 );

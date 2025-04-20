@@ -108,6 +108,20 @@ const ServiceList = () => {
       label: "Thời lượng",
       render: (service) => formatDuration(service.estimatedDuration),
     },
+    {
+      key: "status",
+      label: "Trạng thái",
+      render: (service) =>
+        service.status === "active" ? (
+          <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-green-100 text-green-700 border border-green-300 shadow-sm">
+            Hoạt động
+          </span>
+        ) : (
+          <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-red-100 text-red-700 border border-red-300 shadow-sm">
+            Không hoạt động
+          </span>
+        ),
+    },
     { key: "description", label: "Mô tả", hidden: true },
   ];
 

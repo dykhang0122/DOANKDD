@@ -40,6 +40,9 @@ const ServiceFormDialog = ({ open, onOpenChange, service, onSave }) => {
     queryFn: deviceTemplateService.getAllDeviceTemplates,
   });
 
+  const activeDeviceTemplates = deviceTemplates.filter(
+    (device) => device.active
+  );
   useEffect(() => {
     if (service) {
       setFormData({
@@ -185,7 +188,7 @@ const ServiceFormDialog = ({ open, onOpenChange, service, onSave }) => {
                     <SelectValue placeholder="Chọn thiết bị" />
                   </SelectTrigger>
                   <SelectContent>
-                    {deviceTemplates.map((device) => (
+                    {activeDeviceTemplates.map((device) => (
                       <SelectItem key={device._id} value={device._id}>
                         {device.brand} - {device.name}
                       </SelectItem>

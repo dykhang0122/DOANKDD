@@ -164,28 +164,28 @@ export function Header({ toggleSidebar, collapsed }) {
               <div className="py-2">
                 <button
                   className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  onClick={() => navigate("/profile/edit")}
+                  onClick={() => navigate("/admin/profile/edit")}
                 >
                   <Edit className="h-4 w-4 mr-3" />
                   Edit Profile
                 </button>
                 <button
                   className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  onClick={() => navigate("/profile/view")}
+                  onClick={() => navigate("/admin/profile/view")}
                 >
                   <Eye className="h-4 w-4 mr-3" />
                   View Profile
                 </button>
                 <button
                   className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  onClick={() => navigate("/profile/social")}
+                  onClick={() => navigate("/admin/profile/social")}
                 >
                   <BookOpen className="h-4 w-4 mr-3" />
                   Social Profile
                 </button>
                 <button
                   className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  onClick={() => navigate("/billing")}
+                  onClick={() => navigate("/admin/billing")}
                 >
                   <CreditCard className="h-4 w-4 mr-3" />
                   Billing

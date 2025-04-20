@@ -5,7 +5,8 @@ import RepairStatusFormDialog from "@/components/dialogs/RepairStatusFormDialog"
 import DeleteConfirmDialog from "@/components/tables/DeleteConfirmDialog";
 import DataTable from "@/components/tables/DataTable";
 import { Badge } from "@/components/ui/badge";
-import { formatDateTimeFull } from "@/lib/format";
+import { formatDateTimeFull, formatDuration } from "@/lib/format";
+import { useQueryClient } from "@tanstack/react-query";
 import useEntityList from "@/hooks/useEntityList";
 import useDeleteEntity from "@/hooks/useDeleteEntity";
 import useSearchPagination from "@/hooks/useSearchPagination";
@@ -17,6 +18,7 @@ const RepairStatusList = () => {
   const [selectedEquipment, setSelectedEquipment] = useState(null);
   const { toast } = useToast();
   const perPage = 10;
+  const queryClient = useQueryClient();
 
   const {
     data: repairStatuses,
@@ -64,6 +66,7 @@ const RepairStatusList = () => {
       title: "Thành công!",
       description: "Thông tin thiết bị đã được lưu.",
     });
+    queryClient.invalidateQueries({ queryKey: ["repairStatuses"] });
   };
 
   const handleDeleteClick = (equipment) => {
@@ -165,6 +168,22 @@ const RepairStatusList = () => {
       label: "Thời gian hoàn thành",
       render: (equipment) =>
         formatDateTimeFull(equipment?.estimatedCompletionTime),
+    },
+    {
+      key: "duration",
+      label: "Tổng thời gian sửa chữa",
+      render: (equipment) => {
+        const time = equipment?.estimatedCompletionTime;
+        const createdAt = equipment?.statusLog?.[0]?.time;
+
+        if (!time || !createdAt) return "Không xác định";
+
+        const totalMinutes = Math.floor(
+          (new Date(time) - new Date(createdAt)) / 60000
+        );
+
+        return formatDuration(totalMinutes);
+      },
     },
     {
       key: "status",
