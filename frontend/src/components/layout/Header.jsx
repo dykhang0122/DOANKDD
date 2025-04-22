@@ -87,9 +87,15 @@ export function Header({ toggleSidebar, collapsed }) {
             <PopoverTrigger asChild>
               <div className="flex items-center gap-2 cursor-pointer px-2 py-1 rounded-full hover:bg-gray-50">
                 <Avatar>
-                  <AvatarImage src="https://github.com/shadcn.png" />
-                  <AvatarFallback>JD</AvatarFallback>
+                  <AvatarImage
+                    src={adminInfo?.avatar_url || "/default-avatar.png"}
+                  />
+                  <AvatarFallback>
+                    {adminInfo?.firstName?.[0] || "A"}
+                    {adminInfo?.lastName?.[0] || ""}
+                  </AvatarFallback>
                 </Avatar>
+
                 {isLoading ? (
                   <span className="text-sm font-medium">Loading...</span>
                 ) : (
@@ -102,8 +108,13 @@ export function Header({ toggleSidebar, collapsed }) {
             <PopoverContent className="w-80 p-0" align="end">
               <div className="flex items-center gap-3 p-4 border-b">
                 <Avatar className="h-12 w-12">
-                  <AvatarImage src="https://github.com/shadcn.png" />
-                  <AvatarFallback>JD</AvatarFallback>
+                  <AvatarImage
+                    src={adminInfo?.avatar_url || "/default-avatar.png"}
+                  />
+                  <AvatarFallback>
+                    {adminInfo?.firstName?.[0] ?? "A"}
+                    {adminInfo?.lastName?.[0] ?? ""}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="flex-1">
                   {isLoading ? (

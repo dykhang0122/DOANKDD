@@ -5,20 +5,25 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, User, Phone, Mail, MapPin, Camera } from "lucide-react";
 import userEntity from "@/hooks/useEntityList";
 import adminService from "@/services/adminService";
 import { toast } from "@/hooks/use-toast";
 import { getMe } from "@/services/authService";
 import { getAccessToken } from "@/lib/authStorage";
+import CustomImageUploader from "@/components/images/CustomImageUploader";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const ProfileAdmin = () => {
+  const isMobile = useIsMobile();
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [resetUploadPreview, setResetUploadPreview] = useState(false);
 
   const { data, isLoading, refetch } = userEntity("adminInfo", getMe, {
     enabled: !!getAccessToken(),
@@ -44,90 +49,99 @@ const ProfileAdmin = () => {
   }, [adminInfo]);
 
   const handleUpdateAdmin = async () => {
-    console.log("formData:", formData);
-    console.log("adminId:", adminInfo?._id); // <- kiểm tra chỗ này
-
     try {
+      setIsUploading(true);
+
       await adminService.updateAdmin(adminInfo._id, {
         ...formData,
+        avatar_url: avatarUrl,
       });
 
       await refetch();
+      setResetUploadPreview(true);
 
       toast({
         title: "Cập nhật thành công",
-        description: "Thông tin cá nhân đã được cập nhật.",
-        variant: "success",
+        description: "Thông tin cá nhân đã được cập nhật",
+        variant: "default",
       });
     } catch (error) {
       console.error("Lỗi cập nhật:", error);
       toast({
         title: "Cập nhật thất bại",
-        description: error?.response?.data?.message || error.message,
+        description:
+          error?.response?.data?.message ||
+          "Có lỗi xảy ra khi cập nhật thông tin",
         variant: "destructive",
       });
+    } finally {
+      setIsUploading(false);
     }
   };
 
   const handleChangePassword = async () => {
-    const mapError = (msg) => {
-      if (msg === "Missing old or new password")
-        return "Thiếu mật khẩu cũ hoặc mới.";
-      if (msg === "Old password is incorrect") return "Mật khẩu cũ không đúng.";
-      return msg;
-    };
-
     if (!oldPassword || !newPassword || !confirmPassword) {
       toast({
-        title: "Cập nhật mật khẩu thất bại",
-        description: "Vui lòng nhập đầy đủ thông tin.",
+        title: "Thiếu thông tin",
+        description: "Vui lòng nhập đầy đủ thông tin mật khẩu",
         variant: "destructive",
       });
       return;
     }
+
     if (newPassword !== confirmPassword) {
       toast({
-        title: "Cập nhật mật khẩu thất bại",
-        description: "Mật khẩu mới và xác nhận mật khẩu không khớp.",
+        title: "Mật khẩu không khớp",
+        description: "Mật khẩu mới và xác nhận mật khẩu phải giống nhau",
         variant: "destructive",
       });
       return;
     }
 
     try {
-      console.log("current:", oldPassword);
-      console.log("new:", newPassword);
-      console.log("confirm:", confirmPassword);
-      console.log("adminId:", adminInfo?._id); // <- kiểm tra chỗ này
+      setIsChangingPassword(true);
+
       await adminService.changePassword(adminInfo._id, {
         oldPassword,
         newPassword,
       });
 
       toast({
-        title: "Cập nhật mật khẩu thành công",
-        description: "Mật khẩu đã được cập nhật.",
-        variant: "success",
+        title: "Đổi mật khẩu thành công",
+        description: "Mật khẩu của bạn đã được cập nhật",
+        variant: "default",
       });
 
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (error) {
-      console.error("Lỗi cập nhật mật khẩu:", error);
+      const errorMessage = error?.response?.data?.message;
+      let description = "Có lỗi xảy ra khi đổi mật khẩu";
+
+      if (errorMessage === "Old password is incorrect") {
+        description = "Mật khẩu cũ không chính xác";
+      } else if (errorMessage === "Missing old or new password") {
+        description = "Vui lòng nhập đầy đủ mật khẩu cũ và mới";
+      }
+
       toast({
-        title: "Cập nhật mật khẩu thất bại",
-        description: mapError(error?.response?.data?.message || error.message),
+        title: "Đổi mật khẩu thất bại",
+        description,
         variant: "destructive",
       });
+    } finally {
+      setIsChangingPassword(false);
     }
   };
 
+  const [isUploading, setIsUploading] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
   return (
-    <div className="mx-auto mt-10 min-h-[calc(100vh-120px)]">
+    <div className="mx-auto mt-6 min-h-[calc(100vh-120px)] px-4 md:px-6">
       <Tabs defaultValue="info" className="space-y-4">
-        {/* Tabs Nav */}
-        <TabsList>
+        <TabsList className="w-full md:w-auto flex justify-start overflow-x-auto">
           <TabsTrigger value="info">Thông tin cá nhân</TabsTrigger>
           <TabsTrigger value="edit">Chỉnh sửa thông tin</TabsTrigger>
           <TabsTrigger value="password">Đổi mật khẩu</TabsTrigger>
@@ -135,40 +149,59 @@ const ProfileAdmin = () => {
 
         {/* Thông tin cá nhân */}
         <TabsContent value="info">
-          <div className="grid grid-cols-3 gap-6">
-            <Card className="col-span-1 text-center py-6">
-              <div className="mx-auto w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center text-3xl font-bold"></div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+            <Card className={`${isMobile ? "px-4" : ""} py-6`}>
+              <div className="relative mx-auto">
+                <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden mx-auto">
+                  <img
+                    src={adminInfo?.avatar_url || "/default-avatar.png"}
+                    alt="Avatar"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
               {isLoading ? (
                 <div>Đang tải thông tin...</div>
               ) : (
-                <>
-                  <h3 className="mt-4 font-semibold text-lg">
-                    {adminInfo.firstName} {adminInfo.lastName}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">Admin</p>
-                  <div className="mt-4 space-y-1 text-sm text-gray-700">
-                    <p>{adminInfo?.email}</p>
-                    <p>{adminInfo?.phoneNumber}</p>
-                    <p>{adminInfo?.address}</p>
+                <div className="space-y-4 mt-4">
+                  <div className="text-center">
+                    <h3 className="font-semibold text-lg">
+                      {adminInfo.firstName} {adminInfo.lastName}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">Admin</p>
                   </div>
-                </>
+                  <div className="space-y-2 text-sm px-4">
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-4 h-4 text-gray-500" />
+                      <p className="text-gray-700">{adminInfo?.email}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Phone className="w-4 h-4 text-gray-500" />
+                      <p className="text-gray-700">{adminInfo?.phoneNumber}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-gray-500" />
+                      <p className="text-gray-700">{adminInfo?.address}</p>
+                    </div>
+                  </div>
+                </div>
               )}
             </Card>
 
-            <div className="col-span-2 space-y-4">
+            <div className="md:col-span-2 space-y-4">
               <Card>
                 <CardHeader>
                   <h4 className="font-semibold text-md">Giới thiệu</h4>
                 </CardHeader>
                 <CardContent>
-                  <p>
+                  <p className="text-sm text-gray-700">
                     Xin chào! Tôi là quản trị viên hệ thống với nhiều năm kinh
                     nghiệm trong lĩnh vực phát triển và vận hành các nền tảng
                     web. Với tinh thần trách nhiệm cao và tư duy giải quyết vấn
                     đề hiệu quả, tôi luôn nỗ lực đảm bảo hệ thống hoạt động ổn
                     định, an toàn và thân thiện với người dùng.
                   </p>
-                  <p className="mt-2">
+                  <p className="mt-2 text-sm text-gray-700">
                     Ngoài công việc, tôi yêu thích công nghệ mới, đặc biệt là
                     trí tuệ nhân tạo và các giải pháp tối ưu trải nghiệm người
                     dùng.
@@ -180,24 +213,24 @@ const ProfileAdmin = () => {
                 <CardHeader>
                   <h4 className="font-semibold text-md">Thông tin cá nhân</h4>
                 </CardHeader>
-                <CardContent className="grid grid-cols-2 gap-4 text-sm text-gray-700">
-                  <div>
+                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700">
+                  <div className="space-y-1">
                     <p className="text-muted-foreground">Họ và tên</p>
-                    <p>
+                    <p className="font-medium">
                       {adminInfo?.firstName} {adminInfo?.lastName}
                     </p>
                   </div>
-                  <div>
+                  <div className="space-y-1">
                     <p className="text-muted-foreground">Số điện thoại</p>
-                    <p>{adminInfo?.phoneNumber}</p>
+                    <p className="font-medium">{adminInfo?.phoneNumber}</p>
                   </div>
-                  <div>
+                  <div className="space-y-1">
                     <p className="text-muted-foreground">Email</p>
-                    <p>{adminInfo?.email}</p>
+                    <p className="font-medium">{adminInfo?.email}</p>
                   </div>
-                  <div>
+                  <div className="space-y-1">
                     <p className="text-muted-foreground">Địa chỉ</p>
-                    <p>{adminInfo?.address}</p>
+                    <p className="font-medium">{adminInfo?.address}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -213,18 +246,30 @@ const ProfileAdmin = () => {
                 Cập nhật thông tin cá nhân
               </h4>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex gap-6 items-center">
-                <div className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center text-3xl font-bold">
-                  🧑
+            <CardContent className="space-y-6">
+              <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
+                <div className="relative mx-auto md:mx-0">
+                  <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={adminInfo?.avatar_url || "/default-avatar.png"}
+                      alt="Avatar"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label>Tải ảnh lên</Label>
-                  <Input type="file" />
+                <div className="w-full md:w-auto">
+                  <Label className="block mb-3">Tải ảnh lên</Label>
+                  <CustomImageUploader
+                    onUploadComplete={(urls) => {
+                      setAvatarUrl(urls[0]);
+                      setResetUploadPreview(false);
+                    }}
+                    resetTrigger={resetUploadPreview}
+                  />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label>Họ</Label>
                   <Input
@@ -259,7 +304,7 @@ const ProfileAdmin = () => {
                     }
                   />
                 </div>
-                <div className="col-span-2">
+                <div className="md:col-span-2">
                   <Label>Địa chỉ</Label>
                   <Input
                     value={formData.address}
@@ -270,9 +315,18 @@ const ProfileAdmin = () => {
                 </div>
               </div>
 
-              <Button className="mt-4" onClick={handleUpdateAdmin}>
-                Cập nhật thông tin
-              </Button>
+              <div className="flex justify-end">
+                <Button
+                  onClick={handleUpdateAdmin}
+                  disabled={isUploading}
+                  className="flex items-center gap-2"
+                >
+                  {isUploading && (
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  )}
+                  {isUploading ? "Đang cập nhật..." : "Cập nhật thông tin"}
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -283,7 +337,7 @@ const ProfileAdmin = () => {
             <CardHeader>
               <h4 className="font-semibold text-md">Đổi mật khẩu</h4>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-6">
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div>
                   <Label>Mật khẩu hiện tại</Label>
@@ -346,9 +400,18 @@ const ProfileAdmin = () => {
                   </div>
                 </div>
 
-                <div className="mt-8" style={{ marginTop: "32px" }}>
-                  <Button className="w-full" onClick={handleChangePassword}>
-                    Cập nhật mật khẩu
+                <div className="flex justify-end mt-6">
+                  <Button
+                    onClick={handleChangePassword}
+                    disabled={isChangingPassword}
+                    className="flex items-center gap-2"
+                  >
+                    {isChangingPassword && (
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    )}
+                    {isChangingPassword
+                      ? "Đang cập nhật..."
+                      : "Cập nhật mật khẩu"}
                   </Button>
                 </div>
               </div>
@@ -357,7 +420,7 @@ const ProfileAdmin = () => {
                 <h5 className="font-semibold mb-4">
                   Mật khẩu mới cần đảm bảo:
                 </h5>
-                <div className="divide-y divide-gray-200 border-y rounded-md overflow-hidden text-sm text-gray-700">
+                <div className="divide-y divide-gray-200 border-y rounded-md overflow-hidden">
                   <div className="px-5 py-4">Ít nhất 8 ký tự</div>
                   <div className="px-5 py-4">Ít nhất 1 chữ thường (a-z)</div>
                   <div className="px-5 py-4">Ít nhất 1 chữ hoa (A-Z)</div>

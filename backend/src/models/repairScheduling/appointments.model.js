@@ -27,7 +27,7 @@ const appointmentSchema = new mongoose.Schema(
 
     appointmentTime: { type: Date, required: true },
     description: { type: String, required: true },
-    imageUrl: { type: String },
+    imageUrls: { type: [String], default: [] },
     estimatedCost: { type: Number },
     status: {
       type: String,
