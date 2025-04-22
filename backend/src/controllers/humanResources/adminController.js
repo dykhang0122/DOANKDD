@@ -74,6 +74,7 @@ const adminController = {
         "email",
         "phoneNumber",
         "avatar_url",
+        "address",
       ]);
 
       const admin = await adminService.updateAdmin(req.params.id, updateData);

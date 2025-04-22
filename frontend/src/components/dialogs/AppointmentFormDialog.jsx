@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -130,6 +131,9 @@ const AppointmentFormDialog = ({ open, onOpenChange, appointment, onSave }) => {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="sr-only">Đang tải dữ liệu</DialogTitle>
+          </DialogHeader>
           <p className="p-4 text-center">Đang tải dữ liệu...</p>
         </DialogContent>
       </Dialog>
@@ -143,6 +147,11 @@ const AppointmentFormDialog = ({ open, onOpenChange, appointment, onSave }) => {
           <DialogTitle>
             {isEditMode ? "Chỉnh Sửa Lịch Hẹn" : "Tạo Lịch Hẹn Mới"}
           </DialogTitle>
+          <DialogDescription>
+            {isEditMode
+              ? "Cập nhật thông tin chi tiết của lịch hẹn."
+              : "Điền thông tin để tạo lịch hẹn mới."}
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>

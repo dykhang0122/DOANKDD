@@ -41,6 +41,10 @@ const adminSchema = new mongoose.Schema(
       match: /^0[1-9]{1}[0-9]{8}$/,
     },
 
+    address: {
+      type: String,
+    },
+
     avatar_url: {
       type: String,
     },
