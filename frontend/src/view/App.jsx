@@ -13,7 +13,6 @@ import NotFound from "../pages/NotFound";
 import Dashboard from "../pages/admin/Dashboard";
 import { AdminLayout } from "../components/layout/AdminLayout";
 import UserLayout from "../components/layout/UserLayout";
-import ColorPage from "../pages/Color";
 import CustomerList from "../pages/admin/CustomerList";
 import EmployeeList from "../pages/admin/EmployeeList";
 import AppointmentList from "../pages/admin/AppointmentList";
@@ -29,7 +28,7 @@ import UpdatingView from "../pages/UpdatingView";
 import ProfileAdmin from "../pages/admin/ProfileAdmin";
 
 // User Pages
-import UserHome from "../pages/user/UserHome";
+import Index from "../pages/user/Index";
 
 const queryClient = new QueryClient();
 
@@ -90,7 +89,6 @@ const App = () => (
               path="typography"
               element={<PlaceholderPage title="Typography" />}
             />
-            <Route path="color" element={<ColorPage />} />
             <Route path="shadow" element={<PlaceholderPage title="Shadow" />} />
 
             {/* Support routes */}
@@ -107,7 +105,7 @@ const App = () => (
 
           {/* User Routes */}
           <Route path="/user" element={<UserLayout />}>
-            <Route path="" element={<UserHome />} />
+            <Route path="" element={<Index />} />
             {/* Add more user routes here */}
           </Route>
 

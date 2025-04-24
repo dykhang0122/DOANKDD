@@ -1,0 +1,129 @@
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+
+const Register = () => {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+
+      <div className="flex-1 flex items-center justify-center py-12 px-4">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-techfix-purple">Đăng ký</h1>
+            <p className="text-gray-600 mt-2">
+              Tạo tài khoản để theo dõi đơn hàng và nhận ưu đãi
+            </p>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-lg p-8">
+            <form>
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <Label htmlFor="firstName">Họ</Label>
+                  <Input
+                    id="firstName"
+                    placeholder="Nhập họ của bạn"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lastName">Tên</Label>
+                  <Input
+                    id="lastName"
+                    placeholder="Nhập tên của bạn"
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="Nhập email của bạn"
+                  className="mt-1"
+                />
+              </div>
+
+              <div className="mb-4">
+                <Label htmlFor="phone">Số điện thoại</Label>
+                <Input
+                  id="phone"
+                  placeholder="Nhập số điện thoại của bạn"
+                  className="mt-1"
+                />
+              </div>
+
+              <div className="mb-4">
+                <Label htmlFor="password">Mật khẩu</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="Tạo mật khẩu"
+                  className="mt-1"
+                />
+              </div>
+
+              <div className="mb-6">
+                <Label htmlFor="confirmPassword">Xác nhận mật khẩu</Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  placeholder="Xác nhận mật khẩu"
+                  className="mt-1"
+                />
+              </div>
+
+              <div className="flex items-center mb-6">
+                <Checkbox id="terms" />
+                <Label htmlFor="terms" className="ml-2">
+                  Tôi đồng ý với{" "}
+                  <Link
+                    to="/terms"
+                    className="text-techfix-purple hover:underline"
+                  >
+                    điều khoản sử dụng
+                  </Link>{" "}
+                  và{" "}
+                  <Link
+                    to="/privacy"
+                    className="text-techfix-purple hover:underline"
+                  >
+                    chính sách bảo mật
+                  </Link>
+                </Label>
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full bg-techfix-purple hover:bg-techfix-purpleLight"
+              >
+                Đăng ký
+              </Button>
+
+              <div className="text-center mt-4">
+                <span className="text-gray-600">Đã có tài khoản? </span>
+                <Link
+                  to="/login"
+                  className="text-techfix-purple hover:underline"
+                >
+                  Đăng nhập
+                </Link>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Register;

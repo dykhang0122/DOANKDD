@@ -2,12 +2,10 @@ import { Outlet } from "react-router-dom";
 
 const UserLayout = () => {
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* User-specific header or navigation can go here */}
-      <main className="container mx-auto px-4 py-8">
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-gray-50">
+      <main className="flex-1">
         <Outlet />
       </main>
-      {/* User-specific footer can go here */}
     </div>
   );
 };
