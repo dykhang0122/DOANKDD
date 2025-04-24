@@ -14,11 +14,11 @@ const ServiceCard = ({
   if (icon && link) {
     return (
       <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100 h-full flex flex-col">
-        <div className="mb-4 text-techfix-purple">{icon}</div>
+        <div className="mb-4 text-techmate-purple">{icon}</div>
         <h3 className="text-xl font-semibold text-gray-800 mb-2">{title}</h3>
         <p className="text-gray-600 mb-4 text-sm flex-grow">{description}</p>
         <Button
-          className="bg-techfix-purple hover:bg-techfix-purpleDark w-full"
+          className="bg-techmate-purple hover:bg-techmate-purpleDark w-full"
           asChild
         >
           <Link to={link}>Xem thêm</Link>
@@ -39,7 +39,7 @@ const ServiceCard = ({
         <p className="text-gray-600 mb-4 text-sm">{description}</p>
         {price && (
           <div className="mb-4">
-            <div className="text-techfix-purple font-medium text-lg">
+            <div className="text-techmate-purple font-medium text-lg">
               {price}
             </div>
           </div>
@@ -52,7 +52,7 @@ const ServiceCard = ({
           </div>
         )}
         <Button
-          className="w-full bg-techfix-purple hover:bg-techfix-purpleDark"
+          className="w-full bg-techmate-purple hover:bg-techmate-purpleDark"
           asChild
         >
           <Link to="/schedule">Đặt lịch ngay</Link>

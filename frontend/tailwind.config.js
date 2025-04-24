@@ -51,7 +51,7 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        techfix: {
+        techmate: {
           purple: "#9b2acd",
           purpleLight: "#b24cd8",
           purpleDark: "#7a1fa3",

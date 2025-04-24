@@ -1,24 +1,24 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/layout/user/Navbar";
+import Footer from "@/components/layout/user/Footer";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 
-const About = () => {
+const AboutUs = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
 
       {/* About Header */}
-      <section className="bg-gradient-to-r from-techfix-purple to-techfix-purpleLight text-white py-12">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">Về chúng tôi</h1>
-          <p className="text-lg max-w-2xl mx-auto">
-            Tìm hiểu về hành trình của chúng tôi và cách chúng tôi mang đến dịch
-            vụ sửa chữa tốt nhất
+      <header className="w-full bg-techmate-purple rounded-bl-[80px] rounded-br-[80px] py-16 text-white">
+        <div className="container mx-auto text-center">
+          <h1 className="text-5xl font-bold mb-4">Về chúng tôi</h1>
+          <p className="text-xl max-w-3xl mx-auto">
+            Tìm hiểu về TechMate - Đơn vị hàng đầu trong lĩnh vực sửa chữa thiết
+            bị điện tử
           </p>
         </div>
-      </section>
+      </header>
 
       {/* About Content */}
       <section className="py-16">
@@ -36,19 +36,19 @@ const About = () => {
                 Câu chuyện của chúng tôi
               </h2>
               <p className="text-gray-600 mb-4">
-                TechFix là đơn vị hàng đầu trong lĩnh vực sửa chữa thiết bị điện
-                tử với hơn 10 năm kinh nghiệm. Chúng tôi tự hào mang đến dịch vụ
-                chất lượng cao với giá cả hợp lý.
+                TechMate là đơn vị hàng đầu trong lĩnh vực sửa chữa thiết bị
+                điện tử với hơn 10 năm kinh nghiệm. Chúng tôi tự hào mang đến
+                dịch vụ chất lượng cao với giá cả hợp lý.
               </p>
               <p className="text-gray-600 mb-4">
-                Được thành lập vào năm 2013, TechFix ban đầu bắt đầu như một cửa
-                hàng sửa chữa nhỏ với đội ngũ chỉ 5 kỹ thuật viên. Theo thời
+                Được thành lập vào năm 2013, TechMate ban đầu bắt đầu như một
+                cửa hàng sửa chữa nhỏ với đội ngũ chỉ 5 kỹ thuật viên. Theo thời
                 gian, với sự tận tâm và uy tín, chúng tôi đã phát triển thành
                 một trong những trung tâm sửa chữa thiết bị điện tử lớn nhất
                 trong khu vực.
               </p>
               <p className="text-gray-600">
-                Hiện nay, TechFix tự hào có đội ngũ hơn 50 kỹ thuật viên chuyên
+                Hiện nay, TechMate tự hào có đội ngũ hơn 50 kỹ thuật viên chuyên
                 nghiệp, được đào tạo bài bản và có nhiều năm kinh nghiệm trong
                 lĩnh vực sửa chữa điện tử.
               </p>
@@ -59,7 +59,7 @@ const About = () => {
             <h2 className="text-2xl font-bold mb-2 text-gray-800">
               Tầm nhìn & Sứ mệnh
             </h2>
-            <div className="w-24 h-1 bg-techfix-purple mx-auto mb-8"></div>
+            <div className="w-24 h-1 bg-techmate-purple mx-auto mb-8"></div>
             <div className="grid md:grid-cols-2 gap-8">
               <div className="bg-white p-8 rounded-lg shadow-md border border-gray-100">
                 <h3 className="text-xl font-semibold mb-4">Tầm nhìn</h3>
@@ -85,7 +85,7 @@ const About = () => {
             <h2 className="text-2xl font-bold mb-2 text-center text-gray-800">
               Giá trị cốt lõi
             </h2>
-            <div className="w-24 h-1 bg-techfix-purple mx-auto mb-8"></div>
+            <div className="w-24 h-1 bg-techmate-purple mx-auto mb-8"></div>
             <div className="grid md:grid-cols-3 gap-6">
               <div className="bg-white p-6 rounded-lg shadow-md border border-gray-100">
                 <h3 className="text-lg font-semibold mb-2">Chất lượng</h3>
@@ -115,12 +115,12 @@ const About = () => {
             <h2 className="text-2xl font-bold mb-2 text-center text-gray-800">
               Điểm mạnh của chúng tôi
             </h2>
-            <div className="w-24 h-1 bg-techfix-purple mx-auto mb-8"></div>
+            <div className="w-24 h-1 bg-techmate-purple mx-auto mb-8"></div>
             <div className="grid md:grid-cols-2 gap-8">
               <div>
                 <div className="flex items-start mb-4">
                   <div className="mt-1">
-                    <CheckCircle className="text-techfix-purple mr-3" />
+                    <CheckCircle className="text-techmate-purple mr-3" />
                   </div>
                   <div>
                     <h3 className="text-lg font-medium mb-1">
@@ -134,7 +134,7 @@ const About = () => {
                 </div>
                 <div className="flex items-start mb-4">
                   <div className="mt-1">
-                    <CheckCircle className="text-techfix-purple mr-3" />
+                    <CheckCircle className="text-techmate-purple mr-3" />
                   </div>
                   <div>
                     <h3 className="text-lg font-medium mb-1">
@@ -150,7 +150,7 @@ const About = () => {
               <div>
                 <div className="flex items-start mb-4">
                   <div className="mt-1">
-                    <CheckCircle className="text-techfix-purple mr-3" />
+                    <CheckCircle className="text-techmate-purple mr-3" />
                   </div>
                   <div>
                     <h3 className="text-lg font-medium mb-1">
@@ -164,7 +164,7 @@ const About = () => {
                 </div>
                 <div className="flex items-start mb-4">
                   <div className="mt-1">
-                    <CheckCircle className="text-techfix-purple mr-3" />
+                    <CheckCircle className="text-techmate-purple mr-3" />
                   </div>
                   <div>
                     <h3 className="text-lg font-medium mb-1">
@@ -183,7 +183,7 @@ const About = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-techfix-purple text-white py-16">
+      <section className="bg-techmate-purple text-white py-16">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold mb-4">
             Bạn cần sửa chữa thiết bị?
@@ -192,7 +192,7 @@ const About = () => {
           <Button
             asChild
             size="lg"
-            className="bg-white text-techfix-purple hover:bg-gray-100"
+            className="bg-white text-techmate-purple hover:bg-gray-100"
           >
             <Link to="/schedule">Đặt lịch ngay</Link>
           </Button>
@@ -204,4 +204,4 @@ const About = () => {
   );
 };
 
-export default About;
+export default AboutUs;

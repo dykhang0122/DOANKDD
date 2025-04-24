@@ -1,5 +1,5 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/layout/user/Navbar";
+import Footer from "@/components/layout/user/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -144,7 +144,7 @@ const Schedule = () => {
               />
             </div>
 
-            <Button className="w-full bg-techfix-purple hover:bg-techfix-purpleDark">
+            <Button className="w-full bg-techmate-purple hover:bg-techmate-purpleDark">
               Đặt lịch ngay
             </Button>
           </div>
@@ -157,11 +157,11 @@ const Schedule = () => {
           <h2 className="text-2xl font-bold mb-2 text-center">
             Quy trình sửa chữa
           </h2>
-          <div className="w-24 h-1 bg-techfix-purple mx-auto mb-10"></div>
+          <div className="w-24 h-1 bg-techmate-purple mx-auto mb-10"></div>
 
           <div className="grid md:grid-cols-4 gap-8">
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-techfix-purple text-white text-2xl font-bold flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-techmate-purple text-white text-2xl font-bold flex items-center justify-center mx-auto mb-4">
                 1
               </div>
               <h3 className="text-lg font-semibold mb-2">Đặt lịch</h3>
@@ -170,7 +170,7 @@ const Schedule = () => {
               </p>
             </div>
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-techfix-purple text-white text-2xl font-bold flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-techmate-purple text-white text-2xl font-bold flex items-center justify-center mx-auto mb-4">
                 2
               </div>
               <h3 className="text-lg font-semibold mb-2">Kiểm tra & Báo giá</h3>
@@ -179,7 +179,7 @@ const Schedule = () => {
               </p>
             </div>
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-techfix-purple text-white text-2xl font-bold flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-techmate-purple text-white text-2xl font-bold flex items-center justify-center mx-auto mb-4">
                 3
               </div>
               <h3 className="text-lg font-semibold mb-2">Sửa chữa</h3>
@@ -188,7 +188,7 @@ const Schedule = () => {
               </p>
             </div>
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-techfix-purple text-white text-2xl font-bold flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-full bg-techmate-purple text-white text-2xl font-bold flex items-center justify-center mx-auto mb-4">
                 4
               </div>
               <h3 className="text-lg font-semibold mb-2">

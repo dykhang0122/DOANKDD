@@ -45,7 +45,7 @@ export default function ZigzagProcessFlow() {
         <h2 className="text-3xl font-bold text-center mb-2">
           Quy trình hoạt động
         </h2>
-        <div className="w-32 h-1 bg-techfix-purple mx-auto"></div>
+        <div className="w-32 h-1 bg-techmate-purple mx-auto"></div>
         <div className="mx-auto">
           <div className="h-[2px] rounded-lg bg-gray-200  mb-10"></div>
         </div>

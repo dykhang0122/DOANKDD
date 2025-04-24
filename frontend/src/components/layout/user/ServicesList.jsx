@@ -149,18 +149,18 @@ const ServicesList = () => {
               <p className="text-gray-600 mb-4">{service.description}</p>
               <div className="space-y-2">
                 <div className="flex items-center text-sm text-gray-600">
-                  <DollarSign className="w-4 h-4 mr-2 text-techfix-purple" />
+                  <DollarSign className="w-4 h-4 mr-2 text-techmate-purple" />
                   <span>Giá: {service.price}</span>
                 </div>
                 <div className="flex items-center text-sm text-gray-600">
-                  <Clock className="w-4 h-4 mr-2 text-techfix-purple" />
+                  <Clock className="w-4 h-4 mr-2 text-techmate-purple" />
                   <span>Thời gian: {service.estimatedTime}</span>
                 </div>
                 <div className="flex flex-wrap gap-2 mt-3">
-                  <span className="px-2 py-1 bg-techfix-purple/10 text-techfix-purple rounded text-sm">
+                  <span className="px-2 py-1 bg-techmate-purple/10 text-techmate-purple rounded text-sm">
                     {service.deviceType}
                   </span>
-                  <span className="px-2 py-1 bg-techfix-purple/10 text-techfix-purple rounded text-sm">
+                  <span className="px-2 py-1 bg-techmate-purple/10 text-techmate-purple rounded text-sm">
                     {service.category}
                   </span>
                 </div>

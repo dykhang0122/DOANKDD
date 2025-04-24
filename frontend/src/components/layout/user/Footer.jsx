@@ -17,7 +17,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Company info */}
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold text-techfix-purple">TechFix</h2>
+            <h2 className="text-2xl font-bold">TechMate</h2>
             <p className="text-sm">
               Chúng tôi cung cấp dịch vụ sửa chữa thiết bị điện tử chuyên nghiệp
               với chất lượng cao và giá cả hợp lý.
@@ -25,25 +25,25 @@ const Footer = () => {
             <div className="flex space-x-4">
               <Link
                 to="#"
-                className="bg-gray-700 p-2 rounded-full hover:bg-techfix-purple transition-colors"
+                className="bg-gray-700 p-2 rounded-full hover:bg-techmate-purple transition-colors"
               >
                 <Facebook size={18} />
               </Link>
               <Link
                 to="#"
-                className="bg-gray-700 p-2 rounded-full hover:bg-techfix-purple transition-colors"
+                className="bg-gray-700 p-2 rounded-full hover:bg-techmate-purple transition-colors"
               >
                 <Twitter size={18} />
               </Link>
               <Link
                 to="#"
-                className="bg-gray-700 p-2 rounded-full hover:bg-techfix-purple transition-colors"
+                className="bg-gray-700 p-2 rounded-full hover:bg-techmate-purple transition-colors"
               >
                 <Instagram size={18} />
               </Link>
               <Link
                 to="#"
-                className="bg-gray-700 p-2 rounded-full hover:bg-techfix-purple transition-colors"
+                className="bg-gray-700 p-2 rounded-full hover:bg-techmate-purple transition-colors"
               >
                 <Youtube size={18} />
               </Link>
@@ -55,22 +55,22 @@ const Footer = () => {
             <h3 className="font-semibold mb-4">Liên kết</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/" className="hover:text-techfix-purple">
+                <Link to="/" className="hover:text-techmate-purple">
                   Trang chủ
                 </Link>
               </li>
               <li>
-                <Link to="/services" className="hover:text-techfix-purple">
+                <Link to="/services" className="hover:text-techmate-purple">
                   Dịch vụ
                 </Link>
               </li>
               <li>
-                <Link to="/schedule" className="hover:text-techfix-purple">
+                <Link to="/schedule" className="hover:text-techmate-purple">
                   Đặt lịch
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="hover:text-techfix-purple">
+                <Link to="/about" className="hover:text-techmate-purple">
                   Về chúng tôi
                 </Link>
               </li>
@@ -84,7 +84,7 @@ const Footer = () => {
               <li>
                 <Link
                   to="/services/phone"
-                  className="hover:text-techfix-purple"
+                  className="hover:text-techmate-purple"
                 >
                   Sửa chữa điện thoại
                 </Link>
@@ -92,7 +92,7 @@ const Footer = () => {
               <li>
                 <Link
                   to="/services/laptop"
-                  className="hover:text-techfix-purple"
+                  className="hover:text-techmate-purple"
                 >
                   Sửa chữa laptop
                 </Link>
@@ -100,7 +100,7 @@ const Footer = () => {
               <li>
                 <Link
                   to="/services/computer"
-                  className="hover:text-techfix-purple"
+                  className="hover:text-techmate-purple"
                 >
                   Sửa chữa máy tính
                 </Link>
@@ -108,7 +108,7 @@ const Footer = () => {
               <li>
                 <Link
                   to="/services/electronics"
-                  className="hover:text-techfix-purple"
+                  className="hover:text-techmate-purple"
                 >
                   Sửa chữa thiết bị điện tử
                 </Link>
@@ -127,7 +127,7 @@ const Footer = () => {
                 <Phone size={16} /> 0123 456 789
               </li>
               <li className="flex items-center gap-2">
-                <Mail size={16} /> info@techfix.com
+                <Mail size={16} /> info@techmate.com
               </li>
               <li className="flex items-center gap-2">
                 <Clock size={16} /> 8:00 - 20:00, Thứ 2 - Chủ nhật
@@ -137,7 +137,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-gray-700 mt-8 pt-6 text-center text-sm">
-          <p>© 2023 TechFix. Tất cả quyền được bảo lưu.</p>
+          <p>© 2023 TechMate. Tất cả quyền được bảo lưu.</p>
         </div>
       </div>
     </footer>

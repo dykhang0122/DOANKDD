@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/layout/user/Navbar";
+import Footer from "@/components/layout/user/Footer";
 
 const Register = () => {
   return (
@@ -14,7 +14,7 @@ const Register = () => {
       <div className="flex-1 flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-techfix-purple">Đăng ký</h1>
+            <h1 className="text-3xl font-bold text-techmate-purple">Đăng ký</h1>
             <p className="text-gray-600 mt-2">
               Tạo tài khoản để theo dõi đơn hàng và nhận ưu đãi
             </p>
@@ -86,14 +86,14 @@ const Register = () => {
                   Tôi đồng ý với{" "}
                   <Link
                     to="/terms"
-                    className="text-techfix-purple hover:underline"
+                    className="text-techmate-purple hover:underline"
                   >
                     điều khoản sử dụng
                   </Link>{" "}
                   và{" "}
                   <Link
                     to="/privacy"
-                    className="text-techfix-purple hover:underline"
+                    className="text-techmate-purple hover:underline"
                   >
                     chính sách bảo mật
                   </Link>
@@ -102,7 +102,7 @@ const Register = () => {
 
               <Button
                 type="submit"
-                className="w-full bg-techfix-purple hover:bg-techfix-purpleLight"
+                className="w-full bg-techmate-purple hover:bg-techmate-purpleLight"
               >
                 Đăng ký
               </Button>
@@ -111,7 +111,7 @@ const Register = () => {
                 <span className="text-gray-600">Đã có tài khoản? </span>
                 <Link
                   to="/login"
-                  className="text-techfix-purple hover:underline"
+                  className="text-techmate-purple hover:underline"
                 >
                   Đăng nhập
                 </Link>

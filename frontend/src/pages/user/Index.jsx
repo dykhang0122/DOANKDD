@@ -15,6 +15,7 @@ import {
   Package,
 } from "lucide-react";
 import ZigzagProcessFlow from "@/components/layout/user/ZigzagProcessFlow";
+import laptopRepair from "@/assets/images/laptop-repair.png";
 
 const Index = () => {
   return (
@@ -22,7 +23,7 @@ const Index = () => {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-techfix-purple to-techfix-purpleLight text-white py-20 rounded-b-[50px]">
+      <section className="bg-gradient-to-r from-techmate-purple to-techmate-purpleLight text-white py-20 rounded-b-[50px]">
         <div className="container mx-auto grid md:grid-cols-2 gap-10 px-4">
           <div className="flex flex-col justify-center">
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
@@ -36,7 +37,7 @@ const Index = () => {
               <Button
                 asChild
                 size="lg"
-                className="bg-white text-techfix-purple hover:bg-gray-100"
+                className="bg-white text-techmate-purple hover:bg-gray-100"
               >
                 <Link to="/schedule">Đặt lịch ngay</Link>
               </Button>
@@ -44,7 +45,7 @@ const Index = () => {
                 asChild
                 variant="outline"
                 size="lg"
-                className="bg-white/10 border-white  hover:text-techfix-purple  "
+                className="bg-white/10 border-white  hover:text-techmate-purple  "
               >
                 <Link to="/services">Xem dịch vụ</Link>
               </Button>
@@ -52,7 +53,7 @@ const Index = () => {
           </div>
           <div className="flex items-center justify-center">
             <img
-              src="/lovable-uploads/edb08476-d448-450c-bdaa-c55b914a6500.png"
+              src={laptopRepair}
               alt="Laptop sửa chữa"
               className="max-w-full rounded-lg shadow-2xl hover:scale-[1.02] transition-all duration-300"
             />
@@ -65,7 +66,7 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold mb-2">Dịch vụ của chúng tôi</h2>
           <div>
-            <div className="w-32 h-1 bg-techfix-purple"></div>
+            <div className="w-32 h-1 bg-techmate-purple"></div>
             <div className="h-[2px] rounded-lg bg-gray-200  mb-10"></div>
           </div>
 
@@ -100,14 +101,14 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <h2 className="text-3xl  font-bold mb-2">Về chúng tôi</h2>
           <div>
-            <div className="w-32 h-1 bg-techfix-purple"></div>
+            <div className="w-32 h-1 bg-techmate-purple"></div>
             <div className="h-[2px] rounded-lg bg-gray-200  mb-10"></div>
           </div>
 
           <div className="grid md:grid-cols-2 gap-10 items-center">
             <div className="bg-white rounded-lg shadow-lg hover:scale-[1.02] transition-all duration-300">
               <img
-                src="/lovable-uploads/97346ed3-ee0d-4a9b-a821-2522caf65d06.png"
+                src={laptopRepair}
                 alt="Về chúng tôi"
                 className="rounded-lg shadow-lg"
               />
@@ -121,26 +122,26 @@ const Index = () => {
 
               <div className="space-y-3">
                 <div className="flex items-center">
-                  <CheckCircle className="text-techfix-purple mr-2" />
+                  <CheckCircle className="text-techmate-purple mr-2" />
                   <span>Đội ngũ kỹ thuật viên giàu kinh nghiệm</span>
                 </div>
                 <div className="flex items-center">
-                  <CheckCircle className="text-techfix-purple mr-2" />
+                  <CheckCircle className="text-techmate-purple mr-2" />
                   <span>Trang thiết bị hiện đại</span>
                 </div>
                 <div className="flex items-center">
-                  <CheckCircle className="text-techfix-purple mr-2" />
+                  <CheckCircle className="text-techmate-purple mr-2" />
                   <span>Linh kiện chính hãng 100%</span>
                 </div>
                 <div className="flex items-center">
-                  <CheckCircle className="text-techfix-purple mr-2" />
+                  <CheckCircle className="text-techmate-purple mr-2" />
                   <span>Bảo hành dài hạn</span>
                 </div>
               </div>
 
               <Button
                 asChild
-                className="mt-6 bg-techfix-purple hover:bg-techfix-purpleLight"
+                className="mt-6 bg-techmate-purple hover:bg-techmate-purpleLight"
               >
                 <Link to="/about">Tìm hiểu thêm</Link>
               </Button>
@@ -155,7 +156,7 @@ const Index = () => {
           <h2 className="text-3xl font-bold text-center mb-2">
             Khách hàng nói gì về chúng tôi
           </h2>
-          <div className="w-32 h-1 mx-auto bg-techfix-purple"></div>
+          <div className="w-32 h-1 mx-auto bg-techmate-purple"></div>
           <div>
             <div className="h-[2px] rounded-lg bg-gray-200  mb-10"></div>
           </div>
@@ -164,21 +165,21 @@ const Index = () => {
             <TestimonialCard
               name="Nguyễn Văn A"
               role="Khách hàng"
-              image="/lovable-uploads/746ca180-bab5-4cf3-b317-4895d3c322fc.png"
+              image={laptopRepair}
               stars={5}
               testimonial="Dịch vụ rất tốt, nhân viên nhiệt tình, sửa chữa nhanh chóng và chất lượng. Tôi rất hài lòng và sẽ quay lại lần sau."
             />
             <TestimonialCard
               name="Trần Thị B"
               role="Khách hàng"
-              image="/lovable-uploads/7a4fda27-90e6-4a61-b76f-1d55c19b7c5f.png"
+              image={laptopRepair}
               stars={4.5}
               testimonial="Laptop của tôi được sửa chữa rất nhanh chóng và chuyên nghiệp. Giá cả hợp lý và dịch vụ rất tốt."
             />
             <TestimonialCard
               name="Lê Văn C"
               role="Khách hàng"
-              image="/lovable-uploads/d981111a-0b84-4e8e-84d5-da68a0ba5dab.png"
+              image={laptopRepair}
               stars={5}
               testimonial="Đội ngũ kỹ thuật viên rất chuyên nghiệp và tn tâm. Họ đã giải thích rõ ràng vấn đề và cách khắc phục. Tôi rất hài lòng."
             />
@@ -187,7 +188,7 @@ const Index = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-techfix-purple text-white py-16">
+      <section className="bg-techmate-purple text-white py-16">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold mb-4">
             Bạn cần sửa chữa thiết bị?
@@ -196,7 +197,7 @@ const Index = () => {
           <Button
             asChild
             size="lg"
-            className="bg-white text-techfix-purple hover:bg-gray-100"
+            className="bg-white text-techmate-purple hover:bg-gray-100"
           >
             <Link to="/schedule">Đặt lịch ngay</Link>
           </Button>

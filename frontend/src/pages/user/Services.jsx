@@ -1,15 +1,15 @@
 import { Link } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import ServiceCard from "@/components/ServiceCard";
-import ServiceCategory from "@/components/ServiceCategory";
+import Navbar from "@/components/layout/user/Navbar";
+import Footer from "@/components/layout/user/Footer";
+import ServiceCard from "@/components/layout/user/ServiceCard";
+import ServiceCategory from "@/components/layout/user/ServiceCategory";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import RepairStep from "@/components/RepairStep";
+import RepairStep from "@/components/layout/user/RepairStep";
 import { Button } from "@/components/ui/button";
 
 const Services = () => {
@@ -78,67 +78,16 @@ const Services = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-techfix-purple to-techfix-purpleLight relative overflow-hidden">
-        <div className="container mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center min-h-[500px]">
-            {/* Left Content */}
-            <div className="text-white px-8 py-16 max-w-xl">
-              <h1 className="text-5xl font-bold mb-6 leading-tight">
-                Dịch vụ sửa chữa điện tử chuyên nghiệp
-              </h1>
-              <p className="text-lg mb-8 opacity-90">
-                Chúng tôi cung cấp dịch vụ sửa chữa nhanh chóng, uy tín với đội
-                ngũ kỹ thuật viên giàu kinh nghiệm và trang thiết bị hiện đại.
-              </p>
-              <div className="flex gap-4">
-                <Button
-                  asChild
-                  className="bg-white hover:bg-gray-100 text-base font-medium rounded-md px-6 py-2"
-                >
-                  <Link to="/schedule">Đặt lịch ngay</Link>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-2 border-white text-white hover:bg-white/10 text-base font-medium rounded-md px-6 py-2"
-                >
-                  <Link to="/services">Xem dịch vụ</Link>
-                </Button>
-              </div>
-            </div>
-
-            {/* Right Content - Screenshot */}
-            <div className="relative hidden md:block px-8 py-16">
-              <div className="relative">
-                <img
-                  src="/images/testimonials-screenshot.png"
-                  alt="Khách hàng nói gì về chúng tôi"
-                  className="rounded-lg shadow-xl w-full"
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-techfix-purple/20 rounded-lg"></div>
-              </div>
-            </div>
-          </div>
+      <header className="w-full bg-techmate-purple rounded-bl-[80px] rounded-br-[80px] py-16 text-white">
+        <div className="container mx-auto text-center">
+          <h1 className="text-5xl font-bold mb-4">Dịch vụ của chúng tôi</h1>
+          <p className="text-xl max-w-3xl mx-auto">
+            TechMate cung cấp các dịch vụ sửa chữa chất lượng cao với đội ngũ kỹ
+            thuật viên chuyên nghiệp
+          </p>
         </div>
-
-        {/* Bottom curve */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 1440 120"
-            className="w-full"
-          >
-            <path
-              fill="#ffffff"
-              fillOpacity="1"
-              d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,42.7C1120,32,1280,32,1360,32L1440,32L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"
-            ></path>
-          </svg>
-        </div>
-      </section>
-
+      </header>{" "}
       <div className="container mx-auto px-4 py-12">
         {/* Phone Services */}
         <ServiceCategory title="Sửa chữa điện thoại">
@@ -247,9 +196,8 @@ const Services = () => {
             </Accordion>
           </div>
         </section>
-
-        <Footer />
       </div>
+      <Footer />
     </div>
   );
 };

@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from "@/components/layout/user/Navbar";
+import Footer from "@/components/layout/user/Footer";
 
 const Login = () => {
   return (
@@ -13,7 +13,7 @@ const Login = () => {
       <div className="flex-1 flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-techfix-purple">
+            <h1 className="text-3xl font-bold text-techmate-purple">
               Đăng nhập
             </h1>
             <p className="text-gray-600 mt-2">
@@ -38,7 +38,7 @@ const Login = () => {
                   <Label htmlFor="password">Mật khẩu</Label>
                   <Link
                     to="/forgot-password"
-                    className="text-sm text-techfix-purple hover:underline"
+                    className="text-sm text-techmate-purple hover:underline"
                   >
                     Quên mật khẩu?
                   </Link>
@@ -53,7 +53,7 @@ const Login = () => {
 
               <Button
                 type="submit"
-                className="w-full bg-techfix-purple hover:bg-techfix-purpleLight"
+                className="w-full bg-techmate-purple hover:bg-techmate-purpleLight"
               >
                 Đăng nhập
               </Button>
@@ -62,7 +62,7 @@ const Login = () => {
                 <span className="text-gray-600">Chưa có tài khoản? </span>
                 <Link
                   to="/register"
-                  className="text-techfix-purple hover:underline"
+                  className="text-techmate-purple hover:underline"
                 >
                   Đăng ký
                 </Link>

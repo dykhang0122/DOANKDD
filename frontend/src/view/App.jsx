@@ -1,7 +1,3 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   BrowserRouter,
   Routes,
@@ -9,36 +5,25 @@ import {
   Navigate,
   Outlet,
 } from "react-router-dom";
-import NotFound from "../pages/NotFound";
-import Dashboard from "../pages/admin/Dashboard";
-import { AdminLayout } from "../components/layout/AdminLayout";
-import UserLayout from "../components/layout/UserLayout";
-import CustomerList from "../pages/admin/CustomerList";
-import EmployeeList from "../pages/admin/EmployeeList";
-import AppointmentList from "../pages/admin/AppointmentList";
-import Login from "../pages/Login";
-import SignUp from "../pages/SignUp";
-import ResetPassword from "../pages/ResetPassword";
-import RequireAdmin from "../components/RequireAdmin";
-import ServiceList from "../pages/admin/ServiceList";
-import DeviceTemplateList from "../pages/admin/deviceTemplateList";
-import EmployeeWorkList from "../pages/admin/EmployeeWorkList";
-import RepairStatusList from "../pages/admin/RepairStatusList";
-import UpdatingView from "../pages/UpdatingView";
-import ProfileAdmin from "../pages/admin/ProfileAdmin";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
 
-// User Pages
-import Index from "../pages/user/Index";
+import Login from "@/pages/Login";
+import SignUp from "@/pages/SignUp";
+import ResetPassword from "@/pages/ResetPassword";
+import NotFound from "@/pages/NotFound";
+
+import { AdminLayout } from "@/components/layout/AdminLayout";
+import UserLayout from "@/components/layout/UserLayout";
+import RequireAdmin from "@/components/RequireAdmin";
+
+// Route tách riêng
+import { adminRoutes } from "@/routes/adminRoutes";
+import { userRoutes } from "@/routes/userRoutes";
 
 const queryClient = new QueryClient();
-
-// Placeholder component for admin sidebar menu items
-const PlaceholderPage = ({ title }) => (
-  <div className="p-4 border rounded-lg bg-white shadow-sm">
-    <h1 className="text-2xl font-bold mb-4">{title} Page</h1>
-    <p className="text-gray-500">This is a placeholder for the {title} page.</p>
-  </div>
-);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -47,7 +32,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          {/* Default route redirects to user home */}
+          {/* Default redirect */}
           <Route path="/" element={<Navigate to="/user" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/reset-password" element={<ResetPassword />} />
@@ -63,53 +48,19 @@ const App = () => (
               </RequireAdmin>
             }
           >
-            <Route path="signup" element={<SignUp />} />
-            <Route index element={<Dashboard />} />
-            {/* Authentication routes */}
-            <Route path="customer" element={<CustomerList />} />
-            <Route path="employee" element={<EmployeeList />} />
-            <Route path="appointment-list" element={<AppointmentList />} />
-            <Route path="employee-work" element={<EmployeeWorkList />} />
-            <Route path="repair-status-device" element={<RepairStatusList />} />
-            <Route path="device-template" element={<DeviceTemplateList />} />
-            <Route path="service" element={<ServiceList />} />
-
-            {/*Update In Future*/}
-            <Route path="role" element={<UpdatingView />} />
-            <Route path="equipment-list" element={<UpdatingView />} />
-            <Route path="invoice" element={<UpdatingView />} />
-            <Route path="payment" element={<UpdatingView />} />
-
-            {/* Profile routes */}
-            <Route path="profile/edit" element={<ProfileAdmin />} />
-            <Route path="profile/view" element={<ProfileAdmin />} />
-            <Route path="profile/social" element={<ProfileAdmin />} />
-            <Route path="billing" element={<ProfileAdmin />} />
-            <Route
-              path="typography"
-              element={<PlaceholderPage title="Typography" />}
-            />
-            <Route path="shadow" element={<PlaceholderPage title="Shadow" />} />
-
-            {/* Support routes */}
-            <Route
-              path="sample"
-              element={<PlaceholderPage title="Sample Page" />}
-            />
-            <Route
-              path="documentation"
-              element={<PlaceholderPage title="Documentation" />}
-            />
-            <Route path="review" element={<PlaceholderPage title="Review" />} />
+            {adminRoutes.map(({ path, element }, idx) => (
+              <Route key={idx} path={path} element={element} />
+            ))}
           </Route>
 
           {/* User Routes */}
           <Route path="/user" element={<UserLayout />}>
-            <Route path="" element={<Index />} />
-            {/* Add more user routes here */}
+            {userRoutes.map(({ path, element }, idx) => (
+              <Route key={idx} path={path} element={element} />
+            ))}
           </Route>
 
-          {/* Catch-all route */}
+          {/* Catch all */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
