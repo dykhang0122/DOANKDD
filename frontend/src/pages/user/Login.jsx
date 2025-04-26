@@ -4,8 +4,40 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Navbar from "@/components/layout/user/Navbar";
 import Footer from "@/components/layout/user/Footer";
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useState } from "react";
+import { saveTokens } from "@/lib/authStorage";
+import { loginUser } from "@/services/authService";
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
+
+  const { mutate, isLoading } = useMutation({
+    mutationFn: () => loginUser(email, password),
+    onSuccess: (data) => {
+      setError(""); // Clear any previous errors
+      saveTokens(data.accessToken, data.refreshToken);
+      toast.success("Đăng nhập thành công!");
+      navigate("/user");
+    },
+    onError: (error) => {
+      const message = error?.response?.data?.message || "Đăng nhập thất bại";
+      setError(message);
+      toast.error(message);
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    mutate();
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -28,6 +60,8 @@ const Login = () => {
                 <Input
                   id="email"
                   type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="Nhập email của bạn"
                   className="mt-1"
                 />
@@ -46,6 +80,8 @@ const Login = () => {
                 <Input
                   id="password"
                   type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="Nhập mật khẩu"
                   className="mt-1"
                 />
@@ -54,6 +90,8 @@ const Login = () => {
               <Button
                 type="submit"
                 className="w-full bg-techmate-purple hover:bg-techmate-purpleLight"
+                onClick={handleSubmit}
+                disabled={isLoading}
               >
                 Đăng nhập
               </Button>

@@ -1,9 +1,35 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { getAccessToken, clearAuth } from "@/lib/authStorage";
+import { getMe } from "@/services/authService";
+import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { LogOut, User, ShoppingBag, ChevronDown } from "lucide-react";
 
 const Navbar = () => {
   const location = useLocation();
   const isActive = (path) => location.pathname === path;
+  const navigate = useNavigate();
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["userInfo"],
+    queryFn: getMe,
+    enabled: !!getAccessToken(),
+    onError: (error) => {
+      const message = error?.response?.data?.message || "Lỗi không xác định";
+      console.error(message);
+      clearAuth();
+      navigate("/user/login");
+    },
+  });
+
+  const handleLogout = () => {
+    clearAuth();
+    navigate("/user/login");
+  };
+
+  const userInfo = data?.data;
 
   return (
     <>
@@ -15,15 +41,10 @@ const Navbar = () => {
           {/* Logo */}
           <Link
             to="/"
-            className="text-3xl font-bold text-techmate-purple flex items-center gap-1"
+            className="text-3xl font-bold text-techmate-purple flex items-center gap-1 navbar-brand"
           >
-            <span>Tech</span>
-            <span className="text-green-600">Mate</span>
-            <a className="navbar-brand" href="index">
-              Tech<span>Fix</span>
-            </a>
+            Tech<span className="text-blue-300">Mate</span>
           </Link>
-
           {/* Navigation */}
           <nav className="hidden md:flex items-center space-x-12">
             {[
@@ -49,18 +70,65 @@ const Navbar = () => {
               </Link>
             ))}
           </nav>
-
           {/* Actions */}
           <div className="flex items-center space-x-3">
-            <Button
-              variant="outline"
-              className="border-techmate-purple text-techmate-purple hover:text-techmate-purple hover:bg-techmate-purple/10 px-6 py-1.5 text-sm font-medium rounded-md"
-            >
-              <Link to="/user/login">Đăng nhập</Link>
-            </Button>
-            <Button className="bg-techmate-purple hover:bg-techmate-purple/90 text-white px-6 py-1.5 text-sm font-medium rounded-md">
-              <Link to="/user/register">Đăng ký</Link>
-            </Button>
+            {!userInfo ? (
+              <>
+                <Link to="/user/login">
+                  <Button
+                    variant="outline"
+                    className="border-techmate-purple text-techmate-purple hover:text-techmate-purple hover:bg-techmate-purple/10 px-6 py-1.5 text-sm font-medium rounded-md"
+                  >
+                    Đăng nhập
+                  </Button>
+                </Link>
+                <Link to="/user/register">
+                  <Button className="bg-techmate-purple hover:bg-techmate-purple/90 text-white px-6 py-1.5 text-sm font-medium rounded-md">
+                    Đăng ký
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <div className="relative group">
+                <div className="flex items-center gap-2 px-4 py-2 bg-green-100 rounded-full hover:bg-green-200 cursor-pointer transition-colors duration-200">
+                  <img
+                    src={userInfo.avatar || "/default-avatar.png"}
+                    alt="avatar"
+                    className="w-8 h-8 rounded-full"
+                  />
+                  <span className="text-sm font-medium">{userInfo.email}</span>
+                  <ChevronDown className="w-4 h-4 text-gray-600 transition-transform duration-200 group-hover:rotate-180" />
+                </div>
+
+                {/* Dropdown Menu */}
+                <div className="absolute right-0 mt-2 w-full bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 border border-gray-100">
+                  <div className="py-1">
+                    <Link
+                      to="/user/profile"
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      <User size={16} />
+                      <span>Thông tin tài khoản</span>
+                    </Link>
+                    <Link
+                      to="/user/orders"
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      <ShoppingBag size={16} />
+                      <span>Đơn đặt hàng</span>
+                    </Link>
+                    <div className="border-t-2 border-gray-200 mx-4"></div>
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-100 w-full text-left"
+                    >
+                      <LogOut size={16} />
+                      <span>Đăng xuất</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </header>

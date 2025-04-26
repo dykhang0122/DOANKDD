@@ -137,7 +137,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-gray-700 mt-8 pt-6 text-center text-sm">
-          <p>© 2023 TechMate. Tất cả quyền được bảo lưu.</p>
+          <p>© 2025 TechMate. Tất cả quyền được bảo lưu.</p>
         </div>
       </div>
     </footer>

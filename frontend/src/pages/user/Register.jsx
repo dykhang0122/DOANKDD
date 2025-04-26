@@ -5,8 +5,13 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import Navbar from "@/components/layout/user/Navbar";
 import Footer from "@/components/layout/user/Footer";
+import { Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
 
 const Register = () => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -61,23 +66,58 @@ const Register = () => {
               </div>
 
               <div className="mb-4">
-                <Label htmlFor="password">Mật khẩu</Label>
+                <Label htmlFor="address">Địa chỉ</Label>
                 <Input
-                  id="password"
-                  type="password"
-                  placeholder="Tạo mật khẩu"
+                  id="address"
+                  placeholder="Nhập địa chỉ của bạn"
                   className="mt-1"
                 />
               </div>
 
+              <div className="mb-4">
+                <Label htmlFor="password">Mật khẩu</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Tạo mật khẩu"
+                    className="mt-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
               <div className="mb-6">
                 <Label htmlFor="confirmPassword">Xác nhận mật khẩu</Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  placeholder="Xác nhận mật khẩu"
-                  className="mt-1"
-                />
+                <div className="relative">
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Xác nhận mật khẩu"
+                    className="mt-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
               </div>
 
               <div className="flex items-center mb-6">
