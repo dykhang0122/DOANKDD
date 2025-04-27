@@ -5,6 +5,7 @@ import Schedule from "@/pages/user/Schedule";
 import AboutUs from "@/pages/user/AboutUs";
 import Login from "@/pages/user/Login";
 import Register from "@/pages/user/Register";
+import SidebarUser from "@/pages/user/ProfileUser";
 
 export const userRoutes = [
   { path: "", element: <Index /> },
@@ -14,4 +15,5 @@ export const userRoutes = [
   { path: "about", element: <AboutUs /> },
   { path: "login", element: <Login /> },
   { path: "register", element: <Register /> },
+  { path: "profile", element: <SidebarUser /> },
 ];
