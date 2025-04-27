@@ -39,6 +39,11 @@ const signupAdmin = async (
   return response.data;
 };
 
+const signupUser = async (formData) => {
+  const response = await axios.post(`${API_URL}/user/register`, formData);
+  return response.data;
+};
+
 const getMe = async () => {
   const token = getAccessToken();
   const response = await axios.get(`${API_URL}/auth/me`, {
@@ -49,4 +54,4 @@ const getMe = async () => {
   return response.data;
 };
 
-export { loginAdmin, getMe, signupAdmin, loginUser };
+export { loginAdmin, getMe, signupAdmin, loginUser, signupUser };

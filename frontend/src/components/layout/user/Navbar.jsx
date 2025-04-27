@@ -6,11 +6,15 @@ import { getMe } from "@/services/authService";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { LogOut, User, ShoppingBag, ChevronDown } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import LogoutConfirmDialog from "@/components/LogoutConfirmDialog";
 
 const Navbar = () => {
   const location = useLocation();
+  const queryClient = useQueryClient();
   const isActive = (path) => location.pathname === path;
   const navigate = useNavigate();
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["userInfo"],
@@ -23,11 +27,6 @@ const Navbar = () => {
       navigate("/user/login");
     },
   });
-
-  const handleLogout = () => {
-    clearAuth();
-    navigate("/user/login");
-  };
 
   const userInfo = data?.data;
 
@@ -119,7 +118,7 @@ const Navbar = () => {
                     </Link>
                     <div className="border-t-2 border-gray-200 mx-4"></div>
                     <button
-                      onClick={handleLogout}
+                      onClick={() => setLogoutDialogOpen(true)}
                       className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-100 w-full text-left"
                     >
                       <LogOut size={16} />
@@ -131,6 +130,15 @@ const Navbar = () => {
             )}
           </div>
         </div>
+        <LogoutConfirmDialog
+          open={logoutDialogOpen}
+          onOpenChange={setLogoutDialogOpen}
+          onConfirm={() => {
+            clearAuth();
+            queryClient.clear();
+            navigate("/user/login");
+          }}
+        />
       </header>
     </>
   );

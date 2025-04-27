@@ -218,6 +218,7 @@ export function Header({ toggleSidebar, collapsed }) {
         onOpenChange={setLogoutDialogOpen}
         onConfirm={() => {
           clearAuth();
+          queryClient.clear();
           navigate("/login");
         }}
       />
