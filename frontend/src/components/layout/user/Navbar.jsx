@@ -91,7 +91,7 @@ const Navbar = () => {
               <div className="relative group">
                 <div className="flex items-center gap-2 px-4 py-2 bg-green-100 rounded-full hover:bg-green-200 cursor-pointer transition-colors duration-200">
                   <img
-                    src={userInfo.avatar || "/default-avatar.png"}
+                    src={userInfo.avatar_url || "/default-avatar.png"}
                     alt="avatar"
                     className="w-8 h-8 rounded-full"
                   />

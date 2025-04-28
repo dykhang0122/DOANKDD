@@ -304,7 +304,7 @@ const Booking = () => {
               <div className="mt-8 text-center">
                 <p className="text-sm text-muted-foreground">
                   Cần hỗ trợ ngay? Gọi ngay số{" "}
-                  <span className="text-tech-blue font-semibold">
+                  <span className="text-blue-400 font-semibold">
                     0123 456 789
                   </span>
                 </p>

@@ -10,10 +10,15 @@ import {
   User,
   Phone,
   Wrench,
+  AlertCircle,
+  Mail,
+  FileText,
+  Image as ImageIcon,
 } from "lucide-react";
 import { deviceTypes } from "./DeviceSelector";
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/use-toast";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const BookingSummary = ({ formData, issueTypes, isSubmitting }) => {
   const { toast } = useToast();
@@ -32,91 +37,170 @@ const BookingSummary = ({ formData, issueTypes, isSubmitting }) => {
     (issue) => issue.value === formData.issueType
   );
 
+  // Check if all required fields are filled
+  const isFormComplete =
+    formData.deviceType &&
+    formData.issueType &&
+    formData.date &&
+    formData.time &&
+    formData.fullName &&
+    formData.phoneNumber;
+
   return (
-    <div className="space-y-6">
-      <h3 className="text-lg font-semibold">Thông tin đặt lịch</h3>
+    <div className="space-y-6 max-w-3xl mx-auto">
+      {!isFormComplete && (
+        <Alert variant="destructive" className="bg-red-50">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="text-sm">
+            Vui lòng điền đầy đủ thông tin
+          </AlertDescription>
+        </Alert>
+      )}
 
-      <div className="bg-tech-gray-light rounded-lg p-6 space-y-4">
-        <div className="flex items-start gap-4">
-          <div className="rounded-full bg-tech-blue/10 p-2">
-            <DeviceIcon className="h-6 w-6 text-tech-blue" />
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">Thiết bị</p>
-            <p className="font-medium">{selectedDevice?.name || "Chưa chọn"}</p>
+      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-8">
+        <div className="space-y-6">
+          <div className="space-y-4">
+            <div className="flex gap-4 items-center">
+              <div className="rounded-full bg-tech-blue/10 p-3">
+                <User className="h-6 w-6 text-tech-blue" />
+              </div>
+              <div className="flex gap-2 flex-1">
+                <p className="min-w-[140px]">Họ và tên:</p>
+                <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                  {formData.fullName || "..................................."}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-4 items-center">
+              <div className="rounded-full bg-tech-blue/10 p-3">
+                <Phone className="h-6 w-6 text-tech-blue" />
+              </div>
+              <div className="flex gap-2 flex-1">
+                <p className="min-w-[140px]">Số điện thoại:</p>
+                <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                  {formData.phoneNumber ||
+                    "..................................."}
+                </p>
+              </div>
+            </div>
+
+            {formData.email && (
+              <div className="flex gap-4 items-center">
+                <div className="rounded-full bg-tech-blue/10 p-3">
+                  <Mail className="h-6 w-6 text-tech-blue" />
+                </div>
+                <div className="flex gap-2 flex-1">
+                  <p className="min-w-[140px]">Email:</p>
+                  <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                    {formData.email}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="flex gap-4 items-center">
+              <div className="rounded-full bg-tech-blue/10 p-3">
+                <DeviceIcon className="h-6 w-6 text-tech-blue" />
+              </div>
+              <div className="flex gap-2 flex-1">
+                <p className="min-w-[140px]">Loại thiết bị:</p>
+                <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                  {selectedDevice?.name ||
+                    "..................................."}
+                </p>
+              </div>
+            </div>
+
+            {selectedIssue && (
+              <div className="flex gap-4 items-center">
+                <div className="rounded-full bg-tech-blue/10 p-3">
+                  <Wrench className="h-6 w-6 text-tech-blue" />
+                </div>
+                <div className="flex gap-2 flex-1">
+                  <p className="min-w-[140px]">Vấn đề cần sửa:</p>
+                  <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                    {selectedIssue.label}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="flex gap-4 items-center">
+              <div className="rounded-full bg-tech-blue/10 p-3">
+                <Calendar className="h-6 w-6 text-tech-blue" />
+              </div>
+              <div className="flex gap-2 flex-1">
+                <p className="min-w-[140px]">Ngày hẹn:</p>
+                <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                  {formData.date
+                    ? format(formData.date, "dd/MM/yyyy")
+                    : "..................................."}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-4 items-center">
+              <div className="rounded-full bg-tech-blue/10 p-3">
+                <Clock className="h-6 w-6 text-tech-blue" />
+              </div>
+              <div className="flex gap-2 flex-1">
+                <p className="min-w-[140px]">Giờ hẹn:</p>
+                <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                  {formData.time || "..................................."}
+                </p>
+              </div>
+            </div>
+
+            {formData.description && (
+              <div className="flex gap-4 items-start pt-2">
+                <div className="rounded-full bg-tech-blue/10 p-3">
+                  <FileText className="h-6 w-6 text-tech-blue" />
+                </div>
+                <div className="flex-1">
+                  <p className="min-w-[140px] mb-2">Mô tả chi tiết:</p>
+                  <div className="bg-gray-50 rounded-lg p-4 text-gray-700 whitespace-pre-wrap">
+                    {formData.description}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {formData.images && formData.images.length > 0 && (
+              <div className="flex gap-4 items-start pt-2">
+                <div className="rounded-full bg-tech-blue/10 p-3">
+                  <ImageIcon className="h-6 w-6 text-tech-blue" />
+                </div>
+                <div className="flex-1">
+                  <p className="min-w-[140px] mb-2">Hình ảnh đính kèm:</p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {formData.images.map((image, index) => (
+                      <div
+                        key={index}
+                        className="relative aspect-square rounded-lg overflow-hidden border border-gray-200"
+                      >
+                        <img
+                          src={image}
+                          alt={`Hình ảnh ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {selectedIssue && (
-          <div className="flex items-start gap-4">
-            <div className="rounded-full bg-tech-blue/10 p-2">
-              <Wrench className="h-6 w-6 text-tech-blue" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Vấn đề</p>
-              <p className="font-medium">{selectedIssue.label}</p>
-            </div>
-          </div>
-        )}
-
-        {formData.date && (
-          <div className="flex items-start gap-4">
-            <div className="rounded-full bg-tech-blue/10 p-2">
-              <Calendar className="h-6 w-6 text-tech-blue" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Ngày</p>
-              <p className="font-medium">
-                {format(formData.date, "dd/MM/yyyy")}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {formData.time && (
-          <div className="flex items-start gap-4">
-            <div className="rounded-full bg-tech-blue/10 p-2">
-              <Clock className="h-6 w-6 text-tech-blue" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Giờ</p>
-              <p className="font-medium">{formData.time}</p>
-            </div>
-          </div>
-        )}
-
-        <div className="flex items-start gap-4">
-          <div className="rounded-full bg-tech-blue/10 p-2">
-            <User className="h-6 w-6 text-tech-blue" />
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">Người đặt lịch</p>
-            <p className="font-medium">{formData.fullName || "Chưa nhập"}</p>
-          </div>
-        </div>
-
-        <div className="flex items-start gap-4">
-          <div className="rounded-full bg-tech-blue/10 p-2">
-            <Phone className="h-6 w-6 text-tech-blue" />
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground">Liên hệ</p>
-            <p className="font-medium">{formData.phoneNumber || "Chưa nhập"}</p>
-            <p className="text-sm text-muted-foreground">
-              {formData.email || ""}
-            </p>
-          </div>
+        <div className="mt-8 p-4 bg-blue-50 rounded-lg">
+          <p className="text-sm text-blue-700 text-center">
+            <AlertCircle className="h-4 w-4 inline-block mr-2" />
+            Vui lòng kiểm tra kỹ thông tin trước khi xác nhận đặt lịch. Thông
+            tin đã nhập sẽ không thể thay đổi sau khi xác nhận.
+          </p>
         </div>
       </div>
-
-      <Button
-        type="submit"
-        className="w-full bg-tech-orange hover:bg-tech-orange/90 text-white"
-        size="lg"
-        disabled={isSubmitting}
-      >
-        {isSubmitting ? "Đang xử lý..." : "Xác nhận đặt lịch"}
-      </Button>
     </div>
   );
 };
