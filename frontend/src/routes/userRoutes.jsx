@@ -1,6 +1,6 @@
 import Index from "@/pages/user/Index";
 import Services from "@/pages/user/Services";
-import Schedule from "@/pages/user/Schedule";
+import Booking from "@/pages/user/Booking";
 // import OrderTracking from "@/pages/user/OrderTracking";
 import AboutUs from "@/pages/user/AboutUs";
 import Login from "@/pages/user/Login";
@@ -10,7 +10,7 @@ import SidebarUser from "@/pages/user/ProfileUser";
 export const userRoutes = [
   { path: "", element: <Index /> },
   { path: "services", element: <Services /> },
-  { path: "schedule", element: <Schedule /> },
+  { path: "booking", element: <Booking /> },
   // { path: "orders", element: <OrderTracking /> },
   { path: "about", element: <AboutUs /> },
   { path: "login", element: <Login /> },

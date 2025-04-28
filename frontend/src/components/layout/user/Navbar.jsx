@@ -49,7 +49,7 @@ const Navbar = () => {
             {[
               { label: "Trang chủ", path: "/" },
               { label: "Dịch vụ", path: "/user/services" },
-              { label: "Đặt lịch", path: "/user/schedule" },
+              { label: "Đặt lịch", path: "/user/booking" },
               { label: "Tra cứu", path: "/user/orders" },
               { label: "Về chúng tôi", path: "/user/about" },
             ].map(({ label, path }) => (
