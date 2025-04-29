@@ -25,7 +25,7 @@ const UpdatingView = () => {
 
         {/* Main Content */}
         <div className="space-y-6">
-          <h1 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-blue-500 animate-scale-in">
+          <h1 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-blue-500 animate-scale-in pb-3">
             Tính Năng Sắp Ra Mắt!
           </h1>
 

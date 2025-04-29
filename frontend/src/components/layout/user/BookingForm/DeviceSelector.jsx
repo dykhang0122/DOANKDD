@@ -15,34 +15,60 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+import deviceTemplateService from "@/services/deviceTemplateService";
+import useEntityList from "@/hooks/useEntityList";
+
+// Hiển thị thông tin cho từng loại
 export const deviceTypes = [
   {
-    id: "phone",
+    id: "Phone",
     name: "Điện thoại",
-    icon: Smartphone,
     description: "Sửa các loại điện thoại di động",
+    icon: Smartphone,
   },
   {
-    id: "laptop",
+    id: "Laptop",
     name: "Máy tính",
-    icon: Laptop,
     description: "Sửa máy tính xách tay và PC",
+    icon: Laptop,
   },
   {
-    id: "tablet",
+    id: "Tablet",
     name: "Máy tính bảng",
-    icon: Tablet,
     description: "Sửa các loại máy tính bảng",
+    icon: Tablet,
   },
   {
-    id: "software",
+    id: "Software",
     name: "Phần mềm",
-    icon: Settings,
     description: "Xử lý lỗi phần mềm và phục hồi dữ liệu",
+    icon: Settings,
   },
 ];
 
 const DeviceSelector = ({ control }) => {
+  const {
+    data: deviceTemplates = [],
+    isLoading,
+    error,
+  } = useEntityList(
+    "deviceTemplates",
+    deviceTemplateService.getAllDeviceTemplates
+  );
+
+  // Lọc các loại duy nhất và nằm trong typeDisplayMap
+  const uniqueTypes = Array.from(
+    new Set(
+      deviceTemplates
+        .map((d) => d.type)
+        .filter((type) => deviceTypes.find((device) => device.id === type))
+    )
+  );
+
+  if (isLoading) return <p>Đang tải thiết bị...</p>;
+  if (error) return <p>Lỗi khi tải thiết bị.</p>;
+  if (uniqueTypes.length === 0) return <p>Không có loại thiết bị phù hợp.</p>;
+
   return (
     <FormField
       control={control}
@@ -58,19 +84,22 @@ const DeviceSelector = ({ control }) => {
               value={field.value}
               className="grid grid-cols-1 md:grid-cols-2 gap-4"
             >
-              {deviceTypes.map((device) => {
-                const Icon = device.icon;
-                const isSelected = field.value === device.id;
+              {uniqueTypes.map((type) => {
+                const deviceInfo = deviceTypes.find(
+                  (device) => device.id === type
+                );
+                const { name, description, icon: Icon } = deviceInfo;
+                const isSelected = field.value === type;
 
                 return (
-                  <div key={device.id} className="group">
+                  <div key={type} className="group">
                     <RadioGroupItem
-                      value={device.id}
-                      id={device.id}
+                      value={type}
+                      id={type}
                       className="peer hidden"
                     />
                     <Label
-                      htmlFor={device.id}
+                      htmlFor={type}
                       className={`relative flex flex-col items-center justify-between rounded-md border-2 bg-white p-4 cursor-pointer 
                         transition-all duration-300 ease-in-out
                         ${
@@ -110,14 +139,14 @@ const DeviceSelector = ({ control }) => {
                             isSelected ? "text-techmate-purple font-bold" : ""
                           }`}
                         >
-                          {device.name}
+                          {name}
                         </p>
                         <p
                           className={`text-sm text-gray-500 transition-colors duration-300 ${
                             isSelected ? "text-techmate-purple/70" : ""
                           }`}
                         >
-                          {device.description}
+                          {description}
                         </p>
                       </div>
                     </Label>

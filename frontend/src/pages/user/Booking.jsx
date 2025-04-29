@@ -11,6 +11,7 @@ import Navbar from "@/components/layout/user/Navbar";
 import Footer from "@/components/layout/user/Footer";
 import DeviceSelector from "@/components/layout/user/BookingForm/DeviceSelector";
 import IssueSelector from "@/components/layout/user/BookingForm/IssueSelector";
+import IssueDetailStep from "@/components/layout/user/BookingForm/IssueDetailStep";
 import DateTimePicker from "@/components/layout/user/BookingForm/DateTimePicker";
 import ContactInfo from "@/components/layout/user/BookingForm/ContactInfo";
 import BookingSummary from "@/components/layout/user/BookingForm/BookingSummary";
@@ -21,52 +22,15 @@ const formSchema = z.object({
   issueType: z.string().min(1, { message: "Vui lòng chọn loại vấn đề" }),
   date: z.date({ required_error: "Vui lòng chọn ngày" }),
   time: z.string().min(1, { message: "Vui lòng chọn giờ" }),
-  fullName: z.string().min(2, { message: "Vui lòng nhập họ tên" }),
+  firstName: z.string().min(2, { message: "Vui lòng nhập tên" }),
+  lastName: z.string().min(2, { message: "Vui lòng nhập họ" }),
   phoneNumber: z
     .string()
     .min(10, { message: "Vui lòng nhập số điện thoại hợp lệ" }),
+  address: z.string().min(5, { message: "Vui lòng nhập địa chỉ" }),
   email: z.string().email({ message: "Email không hợp lệ" }),
   description: z.string().optional(),
 });
-
-const issuesByDeviceType = {
-  phone: [
-    { value: "broken-screen", label: "Màn hình vỡ/hỏng" },
-    { value: "battery", label: "Pin không giữ được điện" },
-    { value: "charging", label: "Sự cố sạc pin" },
-    { value: "water-damage", label: "Hư hỏng do nước" },
-    { value: "slow", label: "Điện thoại chậm" },
-    { value: "software", label: "Lỗi phần mềm" },
-    { value: "camera", label: "Camera không hoạt động" },
-    { value: "other", label: "Vấn đề khác" },
-  ],
-  laptop: [
-    { value: "slow", label: "Máy tính chậm" },
-    { value: "windows", label: "Lỗi Windows" },
-    { value: "virus", label: "Virus/Phần mềm độc hại" },
-    { value: "hardware", label: "Thay thế phần cứng" },
-    { value: "battery", label: "Pin hỏng" },
-    { value: "screen", label: "Màn hình hỏng" },
-    { value: "keyboard", label: "Bàn phím hỏng" },
-    { value: "other", label: "Vấn đề khác" },
-  ],
-  tablet: [
-    { value: "broken-screen", label: "Màn hình vỡ/hỏng" },
-    { value: "battery", label: "Pin không giữ được điện" },
-    { value: "charging", label: "Sự cố sạc pin" },
-    { value: "slow", label: "Máy tính bảng chậm" },
-    { value: "software", label: "Lỗi phần mềm" },
-    { value: "other", label: "Vấn đề khác" },
-  ],
-  software: [
-    { value: "data-recovery", label: "Khôi phục dữ liệu" },
-    { value: "os-install", label: "Cài đặt hệ điều hành" },
-    { value: "virus-removal", label: "Loại bỏ virus" },
-    { value: "software-install", label: "Cài đặt phần mềm" },
-    { value: "backup", label: "Sao lưu dữ liệu" },
-    { value: "other", label: "Vấn đề khác" },
-  ],
-};
 
 const Booking = () => {
   const [currentStep, setCurrentStep] = useState("device");
@@ -78,8 +42,10 @@ const Booking = () => {
     defaultValues: {
       deviceType: "",
       issueType: "",
-      fullName: "",
+      firstName: "",
+      lastName: "",
       phoneNumber: "",
+      address: "",
       email: "",
       description: "",
     },
@@ -115,7 +81,8 @@ const Booking = () => {
       });
     } else if (
       step === "summary" &&
-      (!currentValues.fullName ||
+      (!currentValues.firstName ||
+        !currentValues.lastName ||
         !currentValues.phoneNumber ||
         !currentValues.email)
     ) {
@@ -143,7 +110,7 @@ const Booking = () => {
       // Show success message
       toast({
         title: "Đặt lịch thành công!",
-        description: `Cảm ơn ${data.fullName}, chúng tôi sẽ liên hệ với bạn sớm.`,
+        description: `Cảm ơn ${data.firstName} ${data.lastName}, chúng tôi sẽ liên hệ với bạn sớm.`,
       });
 
       // Reset form after submission
@@ -184,12 +151,18 @@ const Booking = () => {
                       onValueChange={handleStepChange}
                       className="w-full"
                     >
-                      <TabsList className="grid w-full grid-cols-4 mb-8">
+                      <TabsList className="grid w-full grid-cols-5 mb-8">
                         <TabsTrigger
                           value="device"
                           className="data-[state=active]:bg-techmate-purple data-[state=active]:text-white"
                         >
                           Thiết bị
+                        </TabsTrigger>
+                        <TabsTrigger
+                          value="issueDetail"
+                          className="data-[state=active]:bg-techmate-purple data-[state=active]:text-white"
+                        >
+                          Chi tiết lỗi
                         </TabsTrigger>
                         <TabsTrigger
                           value="datetime"
@@ -220,6 +193,27 @@ const Booking = () => {
                         <div className="flex justify-end">
                           <Button
                             type="button"
+                            onClick={() => handleStepChange("issueDetail")}
+                            className="bg-techmate-purple hover:bg-techmate-purple/90"
+                          >
+                            Tiếp tục
+                          </Button>
+                        </div>
+                      </TabsContent>
+
+                      <TabsContent value="issueDetail">
+                        <IssueDetailStep control={form.control} />
+                        <div className="flex justify-between mt-6">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setCurrentStep("device")}
+                            className="border-techmate-purple text-techmate-purple hover:bg-techmate-purple/10"
+                          >
+                            Quay lại
+                          </Button>
+                          <Button
+                            type="button"
                             onClick={() => handleStepChange("datetime")}
                             className="bg-techmate-purple hover:bg-techmate-purple/90"
                           >
@@ -234,7 +228,7 @@ const Booking = () => {
                           <Button
                             type="button"
                             variant="outline"
-                            onClick={() => setCurrentStep("device")}
+                            onClick={() => setCurrentStep("issueDetail")}
                             className="border-techmate-purple text-techmate-purple hover:bg-techmate-purple/10"
                           >
                             Quay lại
@@ -273,7 +267,6 @@ const Booking = () => {
                       <TabsContent value="summary">
                         <BookingSummary
                           formData={form.getValues()}
-                          issueTypes={issuesByDeviceType}
                           isSubmitting={isSubmitting}
                         />
                         <div className="flex justify-between mt-6">
@@ -289,6 +282,7 @@ const Booking = () => {
                             type="submit"
                             className="bg-techmate-purple hover:bg-techmate-purple/90"
                             disabled={isSubmitting}
+                            onClick={() => console.log(form.getValues())}
                           >
                             {isSubmitting
                               ? "Đang xử lý..."

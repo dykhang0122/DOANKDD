@@ -14,14 +14,23 @@ import {
   Mail,
   FileText,
   Image as ImageIcon,
+  MapPin,
 } from "lucide-react";
 import { deviceTypes } from "./DeviceSelector";
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/use-toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import useEntityList from "@/hooks/useEntityList";
+import serviceService from "@/services/serviceService";
 
-const BookingSummary = ({ formData, issueTypes, isSubmitting }) => {
+const BookingSummary = ({ formData, isSubmitting }) => {
   const { toast } = useToast();
+
+  // Fetch services
+  const { data: services = [] } = useEntityList(
+    "services",
+    serviceService.getAllServices
+  );
 
   // Get device information
   const selectedDevice = deviceTypes.find(
@@ -29,12 +38,9 @@ const BookingSummary = ({ formData, issueTypes, isSubmitting }) => {
   );
   const DeviceIcon = selectedDevice ? selectedDevice.icon : Smartphone;
 
-  // Get issue information
-  const issues = formData.deviceType
-    ? issueTypes[formData.deviceType] || []
-    : [];
-  const selectedIssue = issues.find(
-    (issue) => issue.value === formData.issueType
+  // Get selected service
+  const selectedService = services.find(
+    (service) => service._id === formData.issueType
   );
 
   // Check if all required fields are filled
@@ -43,8 +49,15 @@ const BookingSummary = ({ formData, issueTypes, isSubmitting }) => {
     formData.issueType &&
     formData.date &&
     formData.time &&
-    formData.fullName &&
-    formData.phoneNumber;
+    formData.firstName &&
+    formData.lastName &&
+    formData.phoneNumber &&
+    formData.address &&
+    formData.email;
+
+  const isSundayBooking = formData.date
+    ? new Date(formData.date).getDay() === 0
+    : false;
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
@@ -53,6 +66,15 @@ const BookingSummary = ({ formData, issueTypes, isSubmitting }) => {
           <AlertCircle className="h-4 w-4" />
           <AlertDescription className="text-sm">
             Vui lòng điền đầy đủ thông tin
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {isSundayBooking && (
+        <Alert className="bg-yellow-50 border-yellow-400 text-yellow-700">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="text-sm">
+            Lưu ý: Đơn đặt lịch ngày Chủ nhật sẽ được xử lý vào Thứ 2 kế tiếp.
           </AlertDescription>
         </Alert>
       )}
@@ -67,7 +89,9 @@ const BookingSummary = ({ formData, issueTypes, isSubmitting }) => {
               <div className="flex gap-2 flex-1">
                 <p className="min-w-[140px]">Họ và tên:</p>
                 <p className="font-medium flex-1 border-b border-dotted border-gray-400">
-                  {formData.fullName || "..................................."}
+                  {formData.lastName && formData.firstName
+                    ? `${formData.lastName} ${formData.firstName}`
+                    : "..................................."}
                 </p>
               </div>
             </div>
@@ -85,19 +109,29 @@ const BookingSummary = ({ formData, issueTypes, isSubmitting }) => {
               </div>
             </div>
 
-            {formData.email && (
-              <div className="flex gap-4 items-center">
-                <div className="rounded-full bg-tech-blue/10 p-3">
-                  <Mail className="h-6 w-6 text-tech-blue" />
-                </div>
-                <div className="flex gap-2 flex-1">
-                  <p className="min-w-[140px]">Email:</p>
-                  <p className="font-medium flex-1 border-b border-dotted border-gray-400">
-                    {formData.email}
-                  </p>
-                </div>
+            <div className="flex gap-4 items-center">
+              <div className="rounded-full bg-tech-blue/10 p-3">
+                <Mail className="h-6 w-6 text-tech-blue" />
               </div>
-            )}
+              <div className="flex gap-2 flex-1">
+                <p className="min-w-[140px]">Email:</p>
+                <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                  {formData.email || "..................................."}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-4 items-center">
+              <div className="rounded-full bg-tech-blue/10 p-3">
+                <MapPin className="h-6 w-6 text-tech-blue" />
+              </div>
+              <div className="flex gap-2 flex-1">
+                <p className="min-w-[140px]">Địa chỉ:</p>
+                <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                  {formData.address || "..................................."}
+                </p>
+              </div>
+            </div>
 
             <div className="flex gap-4 items-center">
               <div className="rounded-full bg-tech-blue/10 p-3">
@@ -112,19 +146,18 @@ const BookingSummary = ({ formData, issueTypes, isSubmitting }) => {
               </div>
             </div>
 
-            {selectedIssue && (
-              <div className="flex gap-4 items-center">
-                <div className="rounded-full bg-tech-blue/10 p-3">
-                  <Wrench className="h-6 w-6 text-tech-blue" />
-                </div>
-                <div className="flex gap-2 flex-1">
-                  <p className="min-w-[140px]">Vấn đề cần sửa:</p>
-                  <p className="font-medium flex-1 border-b border-dotted border-gray-400">
-                    {selectedIssue.label}
-                  </p>
-                </div>
+            <div className="flex gap-4 items-center">
+              <div className="rounded-full bg-tech-blue/10 p-3">
+                <Wrench className="h-6 w-6 text-tech-blue" />
               </div>
-            )}
+              <div className="flex gap-2 flex-1">
+                <p className="min-w-[140px]">Vấn đề cần sửa:</p>
+                <p className="font-medium flex-1 border-b border-dotted border-gray-400">
+                  {selectedService?.serviceName ||
+                    "..................................."}
+                </p>
+              </div>
+            </div>
 
             <div className="flex gap-4 items-center">
               <div className="rounded-full bg-tech-blue/10 p-3">

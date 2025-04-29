@@ -18,7 +18,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 
-const timeSlots = [
+const fullTimeSlots = [
   { value: "09:00", label: "9:00 AM" },
   { value: "10:00", label: "10:00 AM" },
   { value: "11:00", label: "11:00 AM" },
@@ -26,9 +26,37 @@ const timeSlots = [
   { value: "14:00", label: "2:00 PM" },
   { value: "15:00", label: "3:00 PM" },
   { value: "16:00", label: "4:00 PM" },
+  { value: "17:00", label: "5:00 PM" },
+];
+
+const saturdayTimeSlots = [
+  { value: "09:00", label: "9:00 AM" },
+  { value: "10:00", label: "10:00 AM" },
+  { value: "11:00", label: "11:00 AM" },
+  { value: "13:00", label: "1:00 PM" },
+  { value: "14:00", label: "2:00 PM" },
+  { value: "15:30", label: "3:30 PM" },
+  { value: "16:30", label: "4:30 PM" },
+];
+
+const sundayTimeSlots = [
+  { value: "09:00", label: "9:00 AM" },
+  { value: "10:00", label: "10:00 AM" },
+  { value: "11:00", label: "11:00 AM" },
 ];
 
 const DateTimePicker = ({ control }) => {
+  const selectedDate = control._formValues.date;
+
+  let timeSlotsToRender = fullTimeSlots;
+  const dayOfWeek = selectedDate ? new Date(selectedDate).getDay() : null;
+
+  if (dayOfWeek === 6) {
+    timeSlotsToRender = saturdayTimeSlots;
+  } else if (dayOfWeek === 0) {
+    timeSlotsToRender = sundayTimeSlots;
+  }
+
   return (
     <div className="space-y-8">
       <FormField
@@ -62,11 +90,9 @@ const DateTimePicker = ({ control }) => {
                   selected={field.value}
                   onSelect={field.onChange}
                   disabled={(date) => {
-                    // Disable past dates and weekends
                     const today = new Date();
                     today.setHours(0, 0, 0, 0);
-                    const day = date.getDay();
-                    return date < today || day === 0 || day === 6;
+                    return date < today;
                   }}
                   initialFocus
                   className={cn("p-3 pointer-events-auto")}
@@ -89,7 +115,7 @@ const DateTimePicker = ({ control }) => {
                 value={field.value}
                 className="grid grid-cols-2 md:grid-cols-4 gap-3"
               >
-                {timeSlots.map((slot) => {
+                {timeSlotsToRender.map((slot) => {
                   const isSelected = field.value === slot.value;
                   return (
                     <div key={slot.value} className="group">
@@ -137,6 +163,14 @@ const DateTimePicker = ({ control }) => {
                 })}
               </RadioGroup>
             </FormControl>
+
+            {/* Cảnh báo nếu chọn Chủ nhật */}
+            {dayOfWeek === 0 && (
+              <p className="text-sm text-yellow-600 mt-2">
+                Lưu ý: Đơn đặt lịch ngày Chủ nhật sẽ được xử lý vào Thứ 2 kế
+                tiếp.
+              </p>
+            )}
           </FormItem>
         )}
       />
