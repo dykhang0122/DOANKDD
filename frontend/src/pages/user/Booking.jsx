@@ -15,6 +15,7 @@ import IssueDetailStep from "@/components/layout/user/BookingForm/IssueDetailSte
 import DateTimePicker from "@/components/layout/user/BookingForm/DateTimePicker";
 import ContactInfo from "@/components/layout/user/BookingForm/ContactInfo";
 import BookingSummary from "@/components/layout/user/BookingForm/BookingSummary";
+import DeviceTemplateSelect from "@/components/layout/user/BookingForm/DeviceTemplateSelect";
 import { Button } from "@/components/ui/button";
 
 const formSchema = z.object({
@@ -186,6 +187,10 @@ const Booking = () => {
 
                       <TabsContent value="device" className="space-y-6">
                         <DeviceSelector control={form.control} />
+                        <DeviceTemplateSelect
+                          control={form.control}
+                          selectedDeviceType={watchDeviceType}
+                        />
                         <IssueSelector
                           control={form.control}
                           deviceType={watchDeviceType}

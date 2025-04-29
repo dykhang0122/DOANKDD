@@ -65,7 +65,14 @@ const IssueSelector = ({ control, deviceType }) => {
                     data-[state=checked]:before:hidden
                   "
                   >
-                    {service.serviceName}
+                    <div className="flex items-center justify-between w-full">
+                      <span className="text-sm font-medium pl-4">
+                        {service.serviceName}
+                      </span>
+                      <span className="text-xs text-gray-500 pl-3">
+                        {`(${service.price.toLocaleString()}₫)`}
+                      </span>
+                    </div>
                   </SelectItem>
                 ))}
               </SelectContent>
