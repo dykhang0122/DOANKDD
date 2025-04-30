@@ -31,11 +31,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAccessToken, clearAuth } from "@/lib/authStorage";
 import { getMe } from "@/services/authService";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import LogoutConfirmDialog from "@/components/LogoutConfirmDialog";
 
 export function Header({ toggleSidebar, collapsed }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("profile");
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
 

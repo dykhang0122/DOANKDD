@@ -40,6 +40,7 @@ const formSchema = z.object({
   email: z.string().email({ message: "Email không hợp lệ" }),
   description: z.string().optional(),
   estimatedCost: z.number().optional(),
+  images: z.array(z.string()).optional(),
 });
 
 const Booking = () => {
@@ -79,6 +80,7 @@ const Booking = () => {
       email: "",
       description: "",
       estimatedCost: 0,
+      images: [],
     },
   });
 
@@ -203,7 +205,7 @@ const Booking = () => {
         serviceId: data.issueType,
         appointmentTime,
         description: data.description || "",
-        imageUrl: "",
+        imageUrls: data.images || [],
         estimatedCost: data.estimatedCost || 0,
         status: "pending",
       };

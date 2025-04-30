@@ -47,7 +47,21 @@ const IssueDetailStep = ({ control }) => {
         <h3 className="text-base font-medium mb-2">
           Tải ảnh lên (không bắt buộc)
         </h3>
-        <CustomImageUploader variant="fancy" />
+        <FormField
+          control={control}
+          name="images"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Tải ảnh lên (không bắt buộc)</FormLabel>
+              <CustomImageUploader
+                variant="fancy"
+                value={field.value || []}
+                onChange={field.onChange}
+              />
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       </div>
     </div>
   );

@@ -8,17 +8,28 @@ const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
 export default function CustomImageUploader({
-  onUploadComplete,
+  value, // nếu có thì controlled
+  onChange,
+  onUploadComplete, // nếu không dùng form, vẫn dùng được
   resetTrigger,
-  variant = "simple", // simple hoặc fancy
+  variant = "simple",
 }) {
-  const [previews, setPreviews] = useState([]);
+  const [previews, setPreviews] = useState(value || []);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Khi controlled: sync internal previews với value từ cha
+  useEffect(() => {
+    if (value) {
+      setPreviews(value);
+    }
+  }, [value]);
 
   useEffect(() => {
     if (resetTrigger) {
       setPreviews([]);
+      onChange?.([]);
+      onUploadComplete?.([]);
     }
   }, [resetTrigger]);
 
@@ -28,21 +39,21 @@ export default function CustomImageUploader({
 
   const handleFiles = async (e) => {
     let files = Array.from(e.target.files);
+    const current = value ?? previews;
 
-    if (files.length > 5) {
+    if (files.length + current.length > 5) {
       toast({
         title: "Giới hạn số lượng ảnh",
         description: "Chỉ được chọn tối đa 5 ảnh.",
         variant: "warning",
       });
-      files = files.slice(0, 5);
+      files = files.slice(0, 5 - current.length);
     }
 
     if (files.length === 0) return;
 
     setIsUploading(true);
-    const newPreviews = [];
-    let hasError = false;
+    const newUrls = [];
 
     try {
       for (const file of files) {
@@ -58,34 +69,47 @@ export default function CustomImageUploader({
         if (!res.ok) throw new Error("Upload failed");
 
         const data = await res.json();
-        newPreviews.push(data.secure_url);
+        newUrls.push(data.secure_url);
       }
 
       toast({
         title: "Thành công",
-        description: `Tải lên ${newPreviews.length} ảnh thành công.`,
+        description: `Tải lên ${newUrls.length} ảnh thành công.`,
         variant: "default",
       });
+
+      const updated = [...current, ...newUrls];
+
+      if (value && onChange) {
+        onChange(updated); // controlled
+      } else {
+        setPreviews(updated); // uncontrolled
+        onUploadComplete?.(updated); // notify old style
+      }
     } catch (err) {
-      hasError = true;
       toast({
         title: "Lỗi",
         description: "Tải ảnh thất bại. Vui lòng thử lại.",
         variant: "destructive",
       });
     } finally {
-      const allPreviews = [...previews, ...newPreviews];
-      setPreviews(allPreviews);
       setIsUploading(false);
-      onUploadComplete?.(allPreviews);
     }
   };
 
   const handleRemove = (index) => {
-    const updated = previews.filter((_, i) => i !== index);
-    setPreviews(updated);
-    onUploadComplete?.(updated);
+    const current = value ?? previews;
+    const updated = current.filter((_, i) => i !== index);
+
+    if (value && onChange) {
+      onChange(updated);
+    } else {
+      setPreviews(updated);
+      onUploadComplete?.(updated);
+    }
   };
+
+  const imagesToRender = value ?? previews;
 
   return (
     <div>
@@ -133,7 +157,7 @@ export default function CustomImageUploader({
       )}
 
       <div className="flex gap-3 flex-wrap mt-4">
-        {previews.map((url, idx) => (
+        {imagesToRender.map((url, idx) => (
           <div key={idx} className="relative w-16 h-16">
             <img
               src={url}

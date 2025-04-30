@@ -155,6 +155,12 @@ const AppointmentList = () => {
       label: "Nhân viên tiếp nhận",
       render: (a) => a.employeeId?.fullName || "—",
     },
+    {
+      key: "price",
+      label: "Chi phí",
+      render: (a) =>
+        a.estimatedCost ? `${a.estimatedCost.toLocaleString()}đ` : "—",
+    },
   ];
 
   return (
