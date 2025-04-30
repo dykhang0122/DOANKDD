@@ -24,10 +24,15 @@ const useDeleteEntity = (
         description: "Dữ liệu đã được xoá.",
       });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("❌ Delete error:", error);
+
       toast({
         title: "Lỗi!",
-        description: "Không thể xoá dữ liệu.",
+        description:
+          error?.response?.data?.message ||
+          error.message ||
+          "Không thể xoá dữ liệu.",
         variant: "destructive",
       });
     },

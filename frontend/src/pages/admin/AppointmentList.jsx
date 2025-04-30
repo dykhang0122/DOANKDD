@@ -27,9 +27,10 @@ const AppointmentList = () => {
   } = useEntityList("appointments", appointmentService.getAppointments);
 
   const deleteAppointment = useDeleteEntity(
-    "appointments",
     appointmentService.deleteAppointment,
-    "Lịch hẹn đã được xóa thành công"
+    "appointments",
+    "Lịch hẹn đã được xóa thành công",
+    () => setIsDeleteDialogOpen(false)
   );
 
   const {
@@ -79,8 +80,9 @@ const AppointmentList = () => {
   };
 
   const handleDeleteConfirm = () => {
+    console.log("Xoá:", selectedAppointment);
     if (selectedAppointment) {
-      deleteAppointment.mutate(selectedAppointment.id);
+      deleteAppointment.mutate(selectedAppointment._id);
       setIsDeleteDialogOpen(false);
     }
   };

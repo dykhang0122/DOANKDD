@@ -37,7 +37,10 @@ const formSchema = z.object({
   userId: z.string().min(1, { message: "Vui lòng chọn khách hàng" }),
   deviceTemplateId: z.string().min(1, { message: "Vui lòng chọn thiết bị" }),
   serviceId: z.string().min(1, { message: "Vui lòng chọn dịch vụ" }),
-  employeeId: z.string().optional(),
+  employeeId: z.preprocess(
+    (val) => (val === "" ? null : val),
+    z.string().nullable()
+  ),
   appointmentTime: z.string().min(1, { message: "Chọn thời gian hẹn" }),
   description: z.string().min(5, { message: "Mô tả phải có ít nhất 5 ký tự" }),
   imageUrl: z.string().optional(),

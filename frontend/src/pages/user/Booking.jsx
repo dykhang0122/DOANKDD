@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -18,9 +18,17 @@ import BookingSummary from "@/components/layout/user/BookingForm/BookingSummary"
 import DeviceTemplateSelect from "@/components/layout/user/BookingForm/DeviceTemplateSelect";
 import { Button } from "@/components/ui/button";
 
+import useEntityList from "@/hooks/useEntityList";
+import { signupUser, loginUser } from "@/services/authService";
+import appointmentService from "@/services/appointmentService";
+import { saveTokens } from "@/lib/authStorage";
+import { getMe } from "@/services/authService";
+import { getAccessToken } from "@/lib/authStorage";
+
 const formSchema = z.object({
   deviceType: z.string().min(1, { message: "Vui lòng chọn loại thiết bị" }),
   issueType: z.string().min(1, { message: "Vui lòng chọn loại vấn đề" }),
+  deviceTemplateId: z.string().min(1, { message: "Thiếu thông tin thiết bị" }),
   date: z.date({ required_error: "Vui lòng chọn ngày" }),
   time: z.string().min(1, { message: "Vui lòng chọn giờ" }),
   firstName: z.string().min(2, { message: "Vui lòng nhập tên" }),
@@ -31,6 +39,7 @@ const formSchema = z.object({
   address: z.string().min(5, { message: "Vui lòng nhập địa chỉ" }),
   email: z.string().email({ message: "Email không hợp lệ" }),
   description: z.string().optional(),
+  estimatedCost: z.number().optional(),
 });
 
 const Booking = () => {
@@ -38,17 +47,38 @@ const Booking = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
+  const { data, isLoading } = useEntityList("users", getMe, {
+    enabled: !!getAccessToken(),
+  });
+
+  const user = data?.data;
+
+  useEffect(() => {
+    if (user) {
+      form.reset({
+        ...form.getValues(),
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
+        phoneNumber: user.phoneNumber || "",
+        address: user.address || "",
+      });
+    }
+  }, [user]);
+
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       deviceType: "",
       issueType: "",
+      deviceTemplateId: "",
       firstName: "",
       lastName: "",
       phoneNumber: "",
       address: "",
       email: "",
       description: "",
+      estimatedCost: 0,
     },
   });
 
@@ -103,25 +133,107 @@ const Booking = () => {
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      console.log("Form submitted:", data);
 
-      // Show success message
+    try {
+      let user = null;
+
+      if (getAccessToken()) {
+        try {
+          const res = await getMe();
+          user = res?.data;
+        } catch (err) {
+          console.warn("Token có thể đã hết hạn.");
+        }
+      }
+
+      if (!user) {
+        const userPayload = {
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
+          userName: `${data.firstName}${data.phoneNumber.slice(-4)}`,
+          email: data.email.trim().toLowerCase(),
+          phoneNumber: data.phoneNumber.trim(),
+          address: data.address.trim(),
+          password: "TechMate@123",
+        };
+
+        console.log("🧾 Dữ liệu đăng ký tài khoản:", userPayload);
+
+        try {
+          await signupUser(userPayload);
+
+          const loginRes = await loginUser(
+            userPayload.email,
+            userPayload.password
+          );
+          saveTokens(loginRes.accessToken, loginRes.refreshToken);
+
+          const res = await getMe();
+          user = res?.data;
+        } catch (err) {
+          if (
+            err.response?.data?.message &&
+            err.response.data.message.includes("duplicate key")
+          ) {
+            toast({
+              title: "Email hoặc tên người dùng đã tồn tại!",
+              description:
+                "Tài khoản đã tồn tại. Vui lòng đăng nhập hoặc dùng email khác.",
+              variant: "destructive",
+            });
+          } else {
+            toast({
+              title: "Lỗi đăng ký tài khoản",
+              description: "Không thể tạo tài khoản người dùng mới.",
+              variant: "destructive",
+            });
+          }
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      const appointmentTime = new Date(
+        `${data.date.toISOString().split("T")[0]}T${data.time}`
+      ).toISOString();
+
+      const appointmentPayload = {
+        userId: user?._id || null,
+        deviceTemplateId: data.deviceTemplateId,
+        serviceId: data.issueType,
+        appointmentTime,
+        description: data.description || "",
+        imageUrl: "",
+        estimatedCost: data.estimatedCost || 0,
+        status: "pending",
+      };
+
+      console.log(
+        "🚀 Dữ liệu đặt lịch chuẩn bị gửi lên server:",
+        appointmentPayload
+      );
+
+      await appointmentService.createAppointment(appointmentPayload);
+
       toast({
         title: "Đặt lịch thành công!",
-        description: `Cảm ơn ${data.firstName} ${data.lastName}, chúng tôi sẽ liên hệ với bạn sớm.`,
+        description: `Cảm ơn ${data.lastName}, chúng tôi sẽ liên hệ sớm.`,
       });
 
-      // Reset form after submission
       form.reset();
       setCurrentStep("device");
     } catch (error) {
-      console.error("Submission error:", error);
+      console.error("Lỗi submit:", error);
+
+      // Lấy thông báo lỗi cụ thể từ response của server
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Không thể đặt lịch. Vui lòng thử lại sau.";
+
       toast({
         title: "Có lỗi xảy ra",
-        description: "Không thể đặt lịch. Vui lòng thử lại sau.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
@@ -194,6 +306,7 @@ const Booking = () => {
                         <IssueSelector
                           control={form.control}
                           deviceType={watchDeviceType}
+                          setValue={form.setValue}
                         />
                         <div className="flex justify-end">
                           <Button

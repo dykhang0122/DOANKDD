@@ -16,7 +16,7 @@ import { useMemo } from "react";
 import serviceService from "@/services/serviceService";
 import useEntityList from "@/hooks/useEntityList";
 
-const IssueSelector = ({ control, deviceType }) => {
+const IssueSelector = ({ control, deviceType, setValue }) => {
   const {
     data: services = [],
     isLoading,
@@ -40,7 +40,11 @@ const IssueSelector = ({ control, deviceType }) => {
           <FormLabel className="text-lg font-semibold">Loại vấn đề</FormLabel>
           <FormControl>
             <Select
-              onValueChange={field.onChange}
+              onValueChange={(value) => {
+                field.onChange(value); // cập nhật issueType
+                const selected = services.find((s) => s._id === value);
+                setValue("estimatedCost", selected?.price || 0); // cập nhật estimatedCost
+              }}
               defaultValue={field.value}
               disabled={
                 !deviceType || isLoading || filteredServices.length === 0
