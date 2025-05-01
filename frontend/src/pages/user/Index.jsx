@@ -39,7 +39,7 @@ const Index = () => {
                 size="lg"
                 className="bg-white text-techmate-purple hover:bg-gray-100"
               >
-                <Link to="/schedule">Đặt lịch ngay</Link>
+                <Link to="/user/booking">Đặt lịch ngay</Link>
               </Button>
               <Button
                 asChild
@@ -47,7 +47,7 @@ const Index = () => {
                 size="lg"
                 className="bg-white/10 border-white  hover:text-techmate-purple  "
               >
-                <Link to="/services">Xem dịch vụ</Link>
+                <Link to="/user/services">Xem dịch vụ</Link>
               </Button>
             </div>
           </div>
