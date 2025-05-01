@@ -55,6 +55,28 @@ const appointmentsService = {
     }
     return update;
   },
+
+  async lookupAppointment({ phoneNumber, orderCode }) {
+    const appointment = await Appointment.findOne({ orderCode })
+      .populate("userId")
+      .populate("deviceTemplateId")
+      .populate("serviceId")
+      .populate("employeeId");
+
+    if (!appointment || appointment.userId?.phoneNumber !== phoneNumber) {
+      return null;
+    }
+
+    // Tìm trạng thái sửa chữa liên quan
+    const repairStatus = await repairStatusService.getOne({
+      appointmentId: appointment._id,
+    });
+
+    return {
+      appointment,
+      repairStatus,
+    };
+  },
 };
 
 export default appointmentsService;

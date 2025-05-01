@@ -21,6 +21,33 @@ const appointmentsController = {
     }
   },
   deleteAppointment: base.delete,
+  lookupAppointment: async (req, res) => {
+    try {
+      const { phone, orderCode } = req.query;
+
+      if (!phone || !orderCode) {
+        return res.status(400).json({
+          message: "Thiếu số điện thoại hoặc mã đơn",
+        });
+      }
+
+      const result = await appointmentsService.lookupAppointment({
+        phoneNumber: phone,
+        orderCode,
+      });
+
+      if (!result) {
+        return res.status(404).json({
+          message: "Không tìm thấy đơn phù hợp.",
+        });
+      }
+
+      return res.status(200).json(result);
+    } catch (err) {
+      console.error("Lỗi tra cứu:", err);
+      return res.status(500).json({ message: "Lỗi server." });
+    }
+  },
 };
 
 export default appointmentsController;

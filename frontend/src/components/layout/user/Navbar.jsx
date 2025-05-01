@@ -50,7 +50,7 @@ const Navbar = () => {
               { label: "Trang chủ", path: "/" },
               { label: "Dịch vụ", path: "/user/services" },
               { label: "Đặt lịch", path: "/user/booking" },
-              { label: "Tra cứu", path: "/user/orders" },
+              { label: "Tra cứu", path: "/user/lookup" },
               { label: "Về chúng tôi", path: "/user/about" },
             ].map(({ label, path }) => (
               <Link

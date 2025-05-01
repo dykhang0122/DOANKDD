@@ -57,10 +57,21 @@ const deleteAppointment = async (id) => {
   return response.data;
 };
 
+const lookupAppointment = async (phoneNumber, orderCode) => {
+  const response = await axios.get(`${API_URL}/appointments/lookup`, {
+    params: {
+      phone: phoneNumber,
+      orderCode: orderCode,
+    },
+  });
+  return response.data;
+};
+
 export default {
   createAppointment,
   getAppointments,
   getAppointmentById,
   updateAppointment,
   deleteAppointment,
+  lookupAppointment,
 };

@@ -89,11 +89,25 @@ export default {
             height: "0",
           },
         },
+        pulseGlow: {
+          "0%, 100%": {
+            boxShadow: "0 0 0 0 rgba(168, 85, 247, 0.6)",
+          },
+          "50%": {
+            boxShadow: "0 0 12px 6px rgba(168, 85, 247, 0.4)",
+          },
+        },
+        fillProgress: {
+          "0%": { width: "0%" },
+          "100%": { width: "100%" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "spin-slow": "spin 3s linear infinite",
+        "pulse-glow": "pulseGlow 2s ease-in-out infinite",
+        "fill-progress": "fillProgress 2s linear infinite",
       },
     },
   },

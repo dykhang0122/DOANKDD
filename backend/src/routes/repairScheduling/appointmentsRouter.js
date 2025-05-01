@@ -16,6 +16,9 @@ router.get(
   appointmentsController.getAppointments
 );
 
+// Get Appointment With Phone & OderID
+router.get("/lookup", appointmentsController.lookupAppointment);
+
 // Get an appointment by ID
 router.get("/:id", checkAccessToken, appointmentsController.getAppointmentById);
 

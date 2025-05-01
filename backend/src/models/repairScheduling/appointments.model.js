@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { nanoid } from "nanoid";
 
 const appointmentSchema = new mongoose.Schema(
   {
@@ -34,9 +35,21 @@ const appointmentSchema = new mongoose.Schema(
       enum: ["pending", "confirmed", "cancelled"],
       default: "pending",
     },
+    orderCode: {
+      type: String,
+      unique: true,
+      required: true,
+    },
   },
   { timestamps: true }
 );
+
+appointmentSchema.pre("validate", function (next) {
+  if (!this.orderCode) {
+    this.orderCode = `ORD-${nanoid(6).toUpperCase()}`;
+  }
+  next();
+});
 
 const Appointment = mongoose.model("Appointment", appointmentSchema);
 
