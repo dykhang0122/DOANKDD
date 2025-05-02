@@ -48,6 +48,12 @@ const employees = new mongoose.Schema(
       type: String,
     },
 
+    status: {
+      type: String,
+      enum: ["active", "inactive"],
+      default: "active",
+    },
+
     role: { type: Number, ref: "Permission", default: 2 },
   },
   { timestamps: true }

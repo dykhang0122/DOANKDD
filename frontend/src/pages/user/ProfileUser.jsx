@@ -16,9 +16,9 @@ import Footer from "@/components/layout/user/Footer";
 import "@/styles/profileOverride.scss";
 
 import AccountInfo from "@/components/layout/user/profile/AccountInfo";
-// import UpdateAccount from "@/components/profile/UpdateAccount";
-// import BookingOrders from "@/components/profile/BookingOrders";
-// import BookingHistory from "@/components/profile/BookingHistory";
+import UpdateAccount from "@/components/layout/user/profile/UpdateAccount";
+import BookingOrders from "@/components/layout/user/profile/BookingOders";
+import BookingHistory from "@/components/layout/user/profile/BookingHistory";
 // import ChangePassword from "@/components/profile/ChangePassword";
 
 const Profile = () => {
@@ -37,12 +37,12 @@ const Profile = () => {
     },
     {
       id: "booking-orders",
-      title: "Đơn đặt lịch",
+      title: "Đơn đặt lịch của tôi",
       icon: CalendarDays,
     },
     {
       id: "booking-history",
-      title: "Lịch sử đặt lịch",
+      title: "Lịch sử đặt lịch của tôi",
       icon: History,
     },
     {
@@ -53,21 +53,20 @@ const Profile = () => {
   ];
 
   const renderContent = () => {
-    // switch (activeSection) {
-    //   case "account-info":
-    //     return <AccountInfo />;
-    //   case "update-account":
-    //     return <UpdateAccount />;
-    //   case "booking-orders":
-    //     return <BookingOrders />;
-    //   case "booking-history":
-    //     return <BookingHistory />;
-    //   case "change-password":
-    //     return <ChangePassword />;
-    //   default:
-    //     return <AccountInfo />;
-    // }
-    return <AccountInfo />;
+    switch (activeSection) {
+      case "account-info":
+        return <AccountInfo />;
+      case "update-account":
+        return <UpdateAccount />;
+      case "booking-orders":
+        return <BookingOrders />;
+      case "booking-history":
+        return <BookingHistory />;
+      case "change-password":
+      // return <ChangePassword />;
+      default:
+        return <AccountInfo />;
+    }
   };
 
   return (

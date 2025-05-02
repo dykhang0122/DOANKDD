@@ -57,6 +57,12 @@ const userSchema = new mongoose.Schema(
       type: String,
     },
 
+    status: {
+      type: String,
+      enum: ["active", "inactive"],
+      default: "active",
+    },
+
     role: { type: Number, ref: "Permission", default: 4, immutable: true },
   },
   { timestamps: true }

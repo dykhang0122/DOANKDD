@@ -74,6 +74,7 @@ const userController = {
         "phoneNumber",
         "address",
         "avatar_url",
+        "status",
       ]);
 
       const user = await userService.updateUser(req.params.id, req.body);

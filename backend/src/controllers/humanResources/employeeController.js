@@ -74,6 +74,7 @@ const EmployeeController = {
         "address",
         "role",
         "avatar_url",
+        "status",
       ]);
 
       const employee = await employeesService.updateEmployee(
