@@ -25,6 +25,13 @@ import { userRoutes } from "@/routes/userRoutes";
 
 const queryClient = new QueryClient();
 
+const renderRoutes = (routes) =>
+  routes.map(({ path, element, children }, idx) => (
+    <Route key={idx} path={path} element={element}>
+      {children && renderRoutes(children)}
+    </Route>
+  ));
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -55,9 +62,7 @@ const App = () => (
 
           {/* User Routes */}
           <Route path="/user" element={<UserLayout />}>
-            {userRoutes.map(({ path, element }, idx) => (
-              <Route key={idx} path={path} element={element} />
-            ))}
+            {renderRoutes(userRoutes)}
           </Route>
 
           {/* Catch all */}

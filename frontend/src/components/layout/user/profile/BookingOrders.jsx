@@ -47,7 +47,7 @@ const BookingOrders = () => {
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold">Đơn đặt lịch của tôi</h1>
           <Button asChild>
-            <Link to="/datlich">Đặt lịch mới</Link>
+            <Link to="/user/booking">Đặt lịch mới</Link>
           </Button>
         </div>
 

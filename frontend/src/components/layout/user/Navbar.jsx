@@ -5,7 +5,7 @@ import { getAccessToken, clearAuth } from "@/lib/authStorage";
 import { getMe } from "@/services/authService";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { LogOut, User, ShoppingBag, ChevronDown } from "lucide-react";
+import { LogOut, User, ShoppingBag, History, ChevronDown } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import LogoutConfirmDialog from "@/components/LogoutConfirmDialog";
 
@@ -110,11 +110,18 @@ const Navbar = () => {
                       <span>Thông tin tài khoản</span>
                     </Link>
                     <Link
-                      to="/user/orders"
+                      to="/user/profile/orders"
                       className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     >
                       <ShoppingBag size={16} />
                       <span>Đơn đặt hàng</span>
+                    </Link>
+                    <Link
+                      to="/user/profile/history"
+                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      <History size={16} />
+                      <span>Lịch sử đặt hàng</span>
                     </Link>
                     <div className="border-t-2 border-gray-200 mx-4"></div>
                     <button

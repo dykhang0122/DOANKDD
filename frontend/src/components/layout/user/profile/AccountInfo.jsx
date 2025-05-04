@@ -8,67 +8,71 @@ import {
   Edit,
   User as UserIcon,
   CalendarDays,
+  Handshake,
+  Smile,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { getMe } from "@/services/authService";
+import useEntityList from "@/hooks/useEntityList";
+import { getAccessToken } from "@/lib/authStorage";
+import { formatDate, formatDateTimeFull } from "@/lib/format";
 
 const AccountInfo = () => {
-  const userInfo = {
-    name: "K To Mis",
-    role: "Admin",
-    email: "ktomisAdmin@techmate.com",
-    phone: "0355355953",
-    joinDate: "01/01/2024",
-    avatar: "/lovable-uploads/09628c96-0e5e-407c-bb3e-232443b46607.png",
-    address: "123 Đường Lê Lợi, Phường Bến Thành, Quận 1, TP.Hồ Chí Minh",
-    bio: `Xin chào, K To Mis! Cảm ơn bạn đã đồng hành cùng TechMate.`,
-  };
+  const { data, isLoading } = useEntityList("userInfo", getMe, {
+    enabled: !!getAccessToken(),
+  });
+
+  const userInfo = data?.data;
+
+  if (isLoading || !userInfo) {
+    return <div>Đang tải thông tin tài khoản...</div>;
+  }
 
   return (
-    <div className="container mx-auto py-8 max-w-6xl">
+    <div className="container mx-auto max-w-6xl">
       <h1 className="text-3xl font-bold mb-8">Thông tin tài khoản</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column */}
         <div className="lg:col-span-1">
-          <Card className="shadow-md overflow-hidden">
+          <Card className="shadow-md overflow-hidden min-h-[500px]">
             <div className="p-8 flex flex-col items-center">
               <Avatar className="h-40 w-40 mb-4">
                 <AvatarImage
-                  src={userInfo.avatar}
-                  alt={userInfo.name}
+                  src={userInfo.avatar_url || null}
+                  alt={userInfo.fullName}
                   className="object-cover"
                 />
                 <AvatarFallback className="text-2xl">
-                  {userInfo.name.charAt(0)}
+                  {userInfo.lastName.charAt(0) ?? "U"}
                 </AvatarFallback>
               </Avatar>
-              <h2 className="text-2xl font-bold">{userInfo.name}</h2>
-              <p className="text-gray-500 mb-4">{userInfo.role}</p>
+              <h2 className="text-2xl font-bold">{userInfo.userName}</h2>
+              <p className="text-gray-500 mb-4">{userInfo.fullName}</p>
 
               <div className="w-full space-y-4 mt-2">
                 <div className="flex items-center gap-3">
-                  <Mail className="text-gray-500" size={18} />
+                  <Mail className="text-blue-500" size={18} />
                   <span className="text-sm text-gray-700">
                     {userInfo.email}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Phone className="text-gray-500" size={18} />
+                  <Phone className="text-blue-500" size={18} />
                   <span className="text-sm text-gray-700">
-                    {userInfo.phone}
+                    {userInfo.phoneNumber}
                   </span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <MapPin className="text-gray-500 mt-1" size={18} />
+                  <MapPin className="text-blue-500 mt-1" size={18} />
                   <span className="text-sm text-gray-700">
                     {userInfo.address}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <CalendarDays className="text-gray-500" size={18} />
+                  <CalendarDays className="text-blue-500" size={18} />
                   <span className="text-sm text-gray-700">
-                    Tham gia: {userInfo.joinDate}
+                    Tham gia: {formatDate(userInfo.createdAt)}
                   </span>
                 </div>
               </div>
@@ -79,11 +83,26 @@ const AccountInfo = () => {
         {/* Right Column */}
         <div className="lg:col-span-2">
           <Card className="shadow-md mb-8">
-            <CardContent className="p-6">
+            <CardContent className="p-6 space-y-4">
               <h2 className="text-xl font-semibold mb-4">Giới thiệu</h2>
-              <p className="text-gray-700 whitespace-pre-line">
-                {userInfo.bio}
-              </p>
+
+              <div className="flex items-start gap-3">
+                <Handshake className="text-blue-500 mt-[2px]" size={20} />
+                <p className="text-gray-700">
+                  Chào mừng bạn{" "}
+                  <span className="font-medium">{userInfo.fullName}</span>!
+                </p>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Smile className="text-green-500 mt-[2px]" size={28} />
+                <p className="text-gray-700">
+                  Cảm ơn vì đã đồng hành cùng{" "}
+                  <span className="font-semibold">TechMate</span>. Hãy yên tâm
+                  trải nghiệm — chúng tôi luôn sẵn sàng để mọi rắc rối công nghệ
+                  trở nên nhẹ nhàng và hiệu quả hơn.
+                </p>
+              </div>
             </CardContent>
           </Card>
 
@@ -94,27 +113,27 @@ const AccountInfo = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-6">
                 {/* Họ và tên */}
                 <div className="flex items-center gap-3">
-                  <UserIcon className="text-gray-500" size={18} />
+                  <UserIcon className="text-blue-500" size={18} />
                   <div>
                     <h3 className="text-sm text-gray-500 mb-1">Họ và tên</h3>
-                    <p className="font-medium">{userInfo.name}</p>
+                    <p className="font-medium">{userInfo.fullName}</p>
                   </div>
                 </div>
 
                 {/* Số điện thoại */}
                 <div className="flex items-center gap-3">
-                  <Phone className="text-gray-500" size={18} />
+                  <Phone className="text-blue-500" size={18} />
                   <div>
                     <h3 className="text-sm text-gray-500 mb-1">
                       Số điện thoại
                     </h3>
-                    <p className="font-medium">{userInfo.phone}</p>
+                    <p className="font-medium">{userInfo.phoneNumber}</p>
                   </div>
                 </div>
 
                 {/* Email */}
                 <div className="flex items-center gap-3">
-                  <Mail className="text-gray-500" size={18} />
+                  <Mail className="text-blue-500" size={18} />
                   <div>
                     <h3 className="text-sm text-gray-500 mb-1">Email</h3>
                     <p className="font-medium">{userInfo.email}</p>
@@ -123,18 +142,20 @@ const AccountInfo = () => {
 
                 {/* Ngày tạo tài khoản */}
                 <div className="flex items-center gap-3">
-                  <CalendarDays className="text-gray-500" size={18} />
+                  <CalendarDays className="text-blue-500" size={18} />
                   <div>
                     <h3 className="text-sm text-gray-500 mb-1">
                       Ngày tạo tài khoản
                     </h3>
-                    <p className="font-medium">{userInfo.joinDate}</p>
+                    <p className="font-medium">
+                      {formatDateTimeFull(userInfo.createdAt)}
+                    </p>
                   </div>
                 </div>
 
                 {/* Địa chỉ */}
                 <div className="flex items-start gap-3 md:col-span-2">
-                  <MapPin className="text-gray-500 mt-1" size={18} />
+                  <MapPin className="text-blue-500 mt-1" size={18} />
                   <div>
                     <h3 className="text-sm text-gray-500 mb-1">Địa chỉ</h3>
                     <p className="font-medium">{userInfo.address}</p>

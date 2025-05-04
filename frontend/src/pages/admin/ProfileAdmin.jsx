@@ -154,7 +154,7 @@ const ProfileAdmin = () => {
               <div className="relative mx-auto">
                 <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden mx-auto">
                   <img
-                    src={adminInfo?.avatar_url || "/default-avatar.png"}
+                    src={adminInfo?.avatar_url}
                     alt="Avatar"
                     className="w-full h-full object-cover"
                   />

@@ -137,6 +137,7 @@ export default function CustomImageUploader({
         </div>
       ) : (
         <Button
+          type="button"
           onClick={handleUploadClick}
           className="mb-4 flex gap-2 items-center"
           disabled={isUploading}

@@ -5,7 +5,12 @@ import LookUp from "@/pages/user/LookUp";
 import AboutUs from "@/pages/user/AboutUs";
 import Login from "@/pages/user/Login";
 import Register from "@/pages/user/Register";
-import SidebarUser from "@/pages/user/ProfileUser";
+import ProfileLayout from "@/pages/user/ProfileLayout";
+
+import AccountInfo from "@/components/layout/user/profile/AccountInfo";
+import UpdateAccount from "@/components/layout/user/profile/UpdateAccount";
+import BookingOrders from "@/components/layout/user/profile/BookingOrders";
+import BookingHistory from "@/components/layout/user/profile/BookingHistory";
 
 export const userRoutes = [
   { path: "", element: <Index /> },
@@ -15,5 +20,16 @@ export const userRoutes = [
   { path: "about", element: <AboutUs /> },
   { path: "login", element: <Login /> },
   { path: "register", element: <Register /> },
-  { path: "profile", element: <SidebarUser /> },
+
+  {
+    path: "profile",
+    element: <ProfileLayout />,
+    children: [
+      { path: "", element: <AccountInfo /> },
+      { path: "update", element: <UpdateAccount /> },
+      { path: "orders", element: <BookingOrders /> },
+      { path: "history", element: <BookingHistory /> },
+      { path: "password", element: <div>Chức năng đang phát triển</div> },
+    ],
+  },
 ];
