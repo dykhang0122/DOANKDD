@@ -9,12 +9,7 @@ const router = Router();
 router.post("/", checkAccessToken, appointmentsController.createAppointment);
 
 // Get all appointments
-router.get(
-  "/",
-  checkAccessToken,
-  checkRole("admin"),
-  appointmentsController.getAppointments
-);
+router.get("/", checkAccessToken, appointmentsController.getAppointments);
 
 // Get Appointment With Phone & OderID
 router.get("/lookup", appointmentsController.lookupAppointment);

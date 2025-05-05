@@ -77,6 +77,18 @@ const appointmentsService = {
       repairStatus,
     };
   },
+
+  async findMany(filter = {}) {
+    return Appointment.find(filter).populate([
+      {
+        path: "userId",
+        select: "-password -refreshToken", // loại bỏ thông tin nhạy cảm nếu có
+      },
+      { path: "deviceTemplateId" },
+      { path: "serviceId" },
+      { path: "employeeId" },
+    ]);
+  },
 };
 
 export default appointmentsService;

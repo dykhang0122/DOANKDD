@@ -48,8 +48,13 @@ const EmployeeWorkList = () => {
     setCurrentPage,
     totalPages,
   } = useSearchPagination(
-    employeeWorks,
-    ["employeeId.fullName", "status", "note"],
+    employeeWorks.map((work) => ({
+      ...work,
+      fullName: work.employeeId?.fullName || "",
+      status: work.status || "",
+      note: work.note || "",
+    })),
+    ["fullName", "status", "note"],
     perPage
   );
 
@@ -105,11 +110,18 @@ const EmployeeWorkList = () => {
       render: (work) =>
         work.employeeId ? (
           <div className="flex items-center gap-2">
-            <img
-              src={work.employeeId.avatar_url}
-              alt="avatar"
-              className="w-6 h-6 rounded-full object-cover"
-            />
+            {work.employeeId.avatar_url ? (
+              <img
+                src={work.employeeId.avatar_url}
+                alt="avatar"
+                className="w-6 h-6 rounded-full object-cover"
+              />
+            ) : (
+              <div className="w-6 h-6 rounded-full bg-gray-300 flex items-center justify-center text-xs font-medium text-white">
+                {work.employeeId.lastName?.charAt(0) || "?"}
+              </div>
+            )}
+
             <span>{work.employeeId.fullName}</span>
           </div>
         ) : (

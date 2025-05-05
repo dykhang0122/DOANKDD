@@ -4,7 +4,28 @@ import baseController from "../baseController.js";
 const base = baseController(appointmentsService);
 const appointmentsController = {
   createAppointment: base.create,
-  getAppointments: base.getAll,
+  getAppointments: async (req, res) => {
+    try {
+      const { role, id } = req.user;
+      let filter = {};
+
+      if (role === 2 || role === 3) {
+        filter = { employeeId: id };
+      } else if (role === 4) {
+        filter = { userId: id };
+      }
+
+      console.log(">>> USER INFO:", req.user);
+      console.log(">>> FILTER:", filter);
+
+      const appointments = await appointmentsService.findMany(filter);
+      res.status(200).json({ data: appointments });
+    } catch (error) {
+      console.error("Lỗi khi lấy danh sách lịch hẹn:", error);
+      res.status(500).json({ message: "Lỗi server" });
+    }
+  },
+
   getAppointmentById: base.getById,
   updateAppointment: async (req, res) => {
     try {

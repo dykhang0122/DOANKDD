@@ -131,7 +131,7 @@ export function Sidebar({ collapsed }) {
           <div key={group.title} className="mb-4">
             {!collapsed && (
               <div className="px-4 py-2">
-                <p className="text-xs font-medium text-gray-500">
+                <p className="text-xs font-medium text-muted-foreground">
                   {group.title}
                 </p>
               </div>
@@ -143,16 +143,18 @@ export function Sidebar({ collapsed }) {
                   to={item.href}
                   className={({ isActive }) =>
                     cn(
-                      "flex items-center py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-md mx-2 transition-colors duration-150",
-                      isActive && "bg-blue-50 text-blue-600 font-medium"
+                      "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors mx-2",
+                      isActive
+                        ? "bg-purple-600 text-white font-medium"
+                        : "hover:bg-gray-100 text-gray-600 hover:text-black"
                     )
                   }
                   end={item.href === "/admin"}
                 >
-                  <item.icon
-                    className={cn("h-5 w-5", collapsed ? "mx-auto" : "mr-3")}
-                  />
-                  {!collapsed && <span className="text-sm">{item.title}</span>}
+                  <item.icon className="h-5 w-5" />
+                  {!collapsed && (
+                    <span className="text-sm font-medium">{item.title}</span>
+                  )}
                 </NavLink>
               ))}
             </div>

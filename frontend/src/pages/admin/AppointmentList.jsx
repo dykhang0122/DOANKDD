@@ -21,10 +21,12 @@ const AppointmentList = () => {
   const perPage = 10;
 
   const {
-    data: appointments = [],
+    data: appointmentsRaw = [],
     isLoading,
     refetch,
   } = useEntityList("appointments", appointmentService.getAppointments);
+
+  const appointments = appointmentsRaw?.data ?? [];
 
   const deleteAppointment = useDeleteEntity(
     appointmentService.deleteAppointment,
@@ -41,7 +43,13 @@ const AppointmentList = () => {
     setCurrentPage,
     totalPages,
   } = useSearchPagination(
-    appointments,
+    appointments.map((a) => ({
+      ...a,
+      customerName: a.userId?.fullName || "",
+      phoneNumber: a.userId?.phoneNumber || "",
+      deviceType: a.deviceTemplateId?.type || "",
+      deviceModel: a.deviceTemplateId?.name || "",
+    })),
     ["customerName", "phoneNumber", "deviceType", "deviceModel"],
     perPage
   );
@@ -167,7 +175,7 @@ const AppointmentList = () => {
     <>
       <DataTable
         title="Danh Sách Lịch Hẹn Sửa Chữa"
-        data={appointments}
+        data={paginatedData}
         totalPages={totalPages}
         currentPage={currentPage}
         onPageChange={handlePageChange}

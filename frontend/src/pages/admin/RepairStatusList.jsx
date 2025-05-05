@@ -39,7 +39,19 @@ const RepairStatusList = () => {
     currentPage,
     setCurrentPage,
     totalPages,
-  } = useSearchPagination(repairStatuses, [], perPage);
+  } = useSearchPagination(
+    (repairStatuses || []).map((item) => ({
+      ...item,
+      deviceName: item?.appointmentId?.deviceTemplateId?.name || "",
+      customerName: item?.appointmentId?.userId?.fullName || "",
+      problem: item?.appointmentId?.description || "",
+      serviceName: item?.appointmentId?.serviceId?.serviceName || "",
+      technician: item?.appointmentId?.employeeId?.fullName || "",
+    })),
+    ["deviceName", "customerName", "problem", "serviceName", "technician"],
+    perPage
+  );
+  
 
   const handleSearch = (query) => {
     setSearchQuery(query);
