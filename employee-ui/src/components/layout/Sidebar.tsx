@@ -9,6 +9,7 @@ import {
   Mail,
   LogOut,
   Settings2,
+  ShoppingBag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import LogoutConfirmDialog from "../dialog/LogoutConfirmDialog";
@@ -18,8 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMe } from "@/services/authService";
 import { getAccessToken } from "@/lib/authStorage";
-import { get } from "http";
-import { set } from "date-fns";
+import { getUnresolvedAppointmentsCount } from "@/services/appontmentService";
 
 interface SidebarItemProps {
   icon: React.ElementType;
@@ -56,16 +56,6 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ activeItem, setActiveItem }: SidebarProps) => {
-  const menuItems = [
-    { id: "dashboard", label: "Dashboard", icon: Home },
-    { id: "customers", label: "Customers", icon: Users },
-    { id: "conversations", label: "Conversations", icon: MessageCircle },
-    { id: "calls", label: "Calls", icon: Phone },
-    { id: "emails", label: "Emails", icon: Mail },
-    { id: "analytics", label: "Analytics", icon: BarChart3 },
-    { id: "settings", label: "Settings", icon: Settings },
-    { id: "help", label: "Help", icon: HelpCircle },
-  ];
   const navigate = useNavigate();
   const [isLogoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -75,10 +65,34 @@ const Sidebar = ({ activeItem, setActiveItem }: SidebarProps) => {
     queryFn: getMe,
     enabled: !!getAccessToken(),
   });
-
   const employeeInfo = data?.data;
 
-  console.log(data?.data.fullName);
+  const { data: unresolvedCountData } = useQuery({
+    queryKey: ["unresolvedAppointmentsCount"],
+    queryFn: getUnresolvedAppointmentsCount,
+    refetchInterval: 10000, // cập nhật tự động mỗi 10 giây
+    enabled: !!getAccessToken(),
+  });
+  const unresolvedCount = unresolvedCountData?.count || 0;
+
+  const menuItems = [
+    { id: "dashboard", label: "Trang chủ", icon: Home },
+    {
+      id: "unresolved-orders",
+      label: `Đơn cần xử lý${
+        unresolvedCount > 0 ? ` (${unresolvedCount})` : ""
+      }`,
+      icon: ShoppingBag,
+    },
+
+    { id: "customers", label: "Khách hàng", icon: Users },
+    { id: "conversations", label: "Hội thoại", icon: MessageCircle },
+    { id: "calls", label: "Cuộc gọi", icon: Phone },
+    { id: "emails", label: "Email", icon: Mail },
+    { id: "analytics", label: "Thống kê", icon: BarChart3 },
+    { id: "settings", label: "Cài đặt", icon: Settings },
+    { id: "help", label: "Trợ giúp", icon: HelpCircle },
+  ];
 
   const handleLogout = () => {
     clearAuth();
@@ -89,8 +103,10 @@ const Sidebar = ({ activeItem, setActiveItem }: SidebarProps) => {
   return (
     <div className="w-64 h-full border-r bg-card px-4 py-6 flex flex-col">
       <div className="mb-8 px-3">
-        <h1 className="text-xl font-bold text-primary">TakeCare</h1>
-        <p className="text-sm text-muted-foreground">Customer Support Portal</p>
+        <h1 className="text-xl font-bold text-primary">
+          Take<span className="text-blue-300">Mate</span>
+        </h1>
+        <p className="text-sm text-muted-foreground">Cổng hỗ trợ khách hàng</p>
       </div>
 
       <div className="space-y-1">
@@ -122,9 +138,7 @@ const Sidebar = ({ activeItem, setActiveItem }: SidebarProps) => {
             <p className="text-sm font-medium text-foreground group-hover:text-primary">
               {employeeInfo?.fullName || "Loading..."}
             </p>
-            <p className="text-xs text-muted-foreground text-blue-400">
-              Online
-            </p>
+            <p className="text-xs font-medium text-green-500">Online</p>
           </div>
         </div>
 

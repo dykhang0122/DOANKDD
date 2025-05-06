@@ -5,6 +5,7 @@ import Dashboard from "./Dashboard";
 import Conversations from "@/components/conversations/Conversations";
 import Customers from "@/components/customers/Customers";
 import Calls from "@/components/calls/Calls";
+import Orders from "@/components/orders/Order";
 
 const Index = () => {
   const [activeItem, setActiveItem] = useState("dashboard");
@@ -13,6 +14,8 @@ const Index = () => {
     switch (activeItem) {
       case "dashboard":
         return "Dashboard";
+      case "unresolved-orders":
+        return "Unresolved Orders";
       case "customers":
         return "Customers";
       case "conversations":
@@ -36,6 +39,8 @@ const Index = () => {
     switch (activeItem) {
       case "dashboard":
         return <Dashboard />;
+      case "unresolved-orders":
+        return <Orders />;
       case "customers":
         return <Customers />;
       case "conversations":

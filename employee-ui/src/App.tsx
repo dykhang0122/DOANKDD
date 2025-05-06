@@ -7,6 +7,7 @@ import EmployeeLayout from "@/components/EmployeeLayout";
 import NotFound from "./pages/NotFound";
 import RequireEmployee from "./components/RequireEmployee";
 import Login from "./pages/Login";
+import OrderDetails from "./components/orders/UnresolvedOrders";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,8 @@ const App = () => (
               </RequireEmployee>
             }
           />
+
+          <Route path="/orders/:orderId" element={<OrderDetails />} />
 
           {/* Route mặc định khi không khớp */}
           <Route path="*" element={<NotFound />} />
