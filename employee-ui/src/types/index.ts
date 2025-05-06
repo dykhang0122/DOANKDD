@@ -74,6 +74,7 @@ export interface Appointment {
   orderCode: string;
   createdAt: string;
   updatedAt: string;
+  imageUrl?: string;
 }
 
 // Auth

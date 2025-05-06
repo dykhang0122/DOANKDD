@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import {
+  getAppointmentById,
+  updateAppointment,
+} from "@/services/appontmentService";
 import {
   Card,
   CardContent,
@@ -8,281 +13,345 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
+import { User, Smartphone, Wrench, BadgeDollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { toast } from "sonner";
-import { ArrowLeft, Truck, CheckCircle2, AlertCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, AlertCircle, XCircle } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import ConfirmDialog from "@/components/dialog/ConfirmDialog";
 
-interface OrderItem {
-  id: string;
-  name: string;
-  quantity: number;
-  price: number;
-}
-
-interface Order {
-  id: string;
-  customerId: string;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string;
-  items: OrderItem[];
-  total: number;
-  date: string;
-  status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
-  shippingAddress: {
-    street: string;
-    city: string;
-    state: string;
-    zipCode: string;
-    country: string;
-  };
-  paymentMethod: string;
-}
-
-// Mock order data (in a real app, this would come from an API)
-const getOrderDetails = (orderId: string): Order | undefined => {
-  const orders: Order[] = [
-    {
-      id: "ORD-1001",
-      customerId: "C1001",
-      customerName: "Sarah Johnson",
-      customerEmail: "sarah.johnson@example.com",
-      customerPhone: "+1 (555) 123-4567",
-      items: [
-        { id: "ITEM1", name: "Premium Headphones", quantity: 1, price: 79.99 },
-        { id: "ITEM2", name: "Phone Case (Black)", quantity: 1, price: 19.99 },
-        { id: "ITEM3", name: "Screen Protector", quantity: 1, price: 12.99 },
-      ],
-      total: 129.99,
-      date: "2025-05-04",
-      status: "pending",
-      shippingAddress: {
-        street: "123 Main St",
-        city: "San Francisco",
-        state: "CA",
-        zipCode: "94105",
-        country: "USA",
-      },
-      paymentMethod: "Credit Card (ending in 4567)",
-    },
-    {
-      id: "ORD-1005",
-      customerId: "C1007",
-      customerName: "Lisa Chen",
-      customerEmail: "lisa.chen@example.com",
-      customerPhone: "+1 (555) 789-0123",
-      items: [
-        { id: "ITEM7", name: "Wireless Keyboard", quantity: 1, price: 59.99 },
-        { id: "ITEM8", name: "Wireless Mouse", quantity: 1, price: 39.99 },
-        { id: "ITEM9", name: "USB-C Hub", quantity: 1, price: 49.99 },
-        { id: "ITEM10", name: "Laptop Stand", quantity: 1, price: 29.99 },
-        { id: "ITEM11", name: "Desk Organizer", quantity: 1, price: 19.99 },
-      ],
-      total: 189.75,
-      date: "2025-05-01",
-      status: "pending",
-      shippingAddress: {
-        street: "456 Tech Blvd",
-        city: "San Jose",
-        state: "CA",
-        zipCode: "95123",
-        country: "USA",
-      },
-      paymentMethod: "PayPal",
-    },
-  ];
-
-  return orders.find((order) => order.id === orderId);
-};
-
-const OrderDetails = () => {
-  const { orderId } = useParams<{ orderId: string }>();
-  const navigate = useNavigate();
-  const [order, setOrder] = useState<Order | undefined>(
-    getOrderDetails(orderId as string)
-  );
-  const [confirmationOpen, setConfirmationOpen] = useState(false);
-
-  const handleOrderConfirmation = () => {
-    if (order) {
-      // Update order status
-      setOrder({ ...order, status: "confirmed" });
-      toast.success("Order confirmed successfully!");
-      setConfirmationOpen(false);
+const StatusBadge = ({ status }: { status: string }) => {
+  const getStatusStyles = () => {
+    switch (status) {
+      case "pending":
+        return "border-yellow-500 text-yellow-500";
+      case "confirmed":
+        return "border-blue-500 text-blue-500";
+      case "shipped":
+        return "border-purple-500 text-purple-500";
+      case "delivered":
+        return "border-green-500 text-green-500";
+      case "cancelled":
+        return "border-red-500 text-red-500";
+      default:
+        return "border-gray-500 text-gray-500";
     }
   };
 
-  if (!order) {
+  return (
+    <Badge variant="outline" className={getStatusStyles()}>
+      {status}
+    </Badge>
+  );
+};
+
+const OrderDetail = () => {
+  const { orderId } = useParams<{ orderId: string }>();
+  const navigate = useNavigate();
+  const [confirmationOpen, setConfirmationOpen] = useState(false);
+  const [confirmationType, setConfirmationType] = useState<
+    "confirm" | "cancel"
+  >("confirm");
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  const {
+    data: appointment,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["appointment", orderId],
+    queryFn: () => getAppointmentById(orderId!),
+    enabled: !!orderId,
+  });
+
+  const handleUpdateStatus = async (newStatus: "pending" | "confirmed") => {
+    if (!appointment) return;
+    try {
+      await updateAppointment(appointment._id, { status: newStatus });
+      await refetch();
+      toast({
+        title: "Thành công",
+        description:
+          newStatus === "confirmed"
+            ? "Đã xác nhận đơn hàng!"
+            : "Đã hủy xác nhận đơn hàng!",
+      });
+      setConfirmationOpen(false);
+    } catch (error) {
+      console.error("Lỗi cập nhật trạng thái:", error);
+      toast({
+        title: "Lỗi",
+        description: "Không thể cập nhật trạng thái đơn hàng.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  if (isLoading) return <div className="p-6">Đang tải đơn hàng...</div>;
+
+  if (isError || !appointment) {
     return (
       <div className="p-6 bg-slate-50 h-full flex flex-col items-center justify-center">
         <AlertCircle className="h-12 w-12 text-muted-foreground mb-4" />
-        <h2 className="text-xl font-semibold mb-2">Order Not Found</h2>
+        <h2 className="text-xl font-semibold mb-2">Không tìm thấy đơn hàng</h2>
         <p className="text-muted-foreground mb-4">
-          The order you're looking for doesn't exist or has been removed.
+          Đơn hàng bạn tìm không tồn tại hoặc đã bị xóa.
         </p>
         <Button onClick={() => navigate("/orders")}>
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Orders
+          Quay lại danh sách
         </Button>
       </div>
     );
   }
 
-  const StatusBadge = ({ status }: { status: Order["status"] }) => {
-    const getStatusStyles = () => {
-      switch (status) {
-        case "pending":
-          return "border-yellow-500 text-yellow-500";
-        case "confirmed":
-          return "border-blue-500 text-blue-500";
-        case "shipped":
-          return "border-purple-500 text-purple-500";
-        case "delivered":
-          return "border-green-500 text-green-500";
-        case "cancelled":
-          return "border-red-500 text-red-500";
-        default:
-          return "border-gray-500 text-gray-500";
-      }
-    };
+  const customer = appointment.userId;
+  const service = appointment.serviceId;
+  const employee = appointment.employeeId;
+  const device = appointment.deviceTemplateId;
+
+  // Xử lý imageUrls từ API mới
+  const images = appointment.imageUrls || [];
+  if (appointment.imageUrl && !images.includes(appointment.imageUrl)) {
+    images.push(appointment.imageUrl);
+  }
+
+  const ImageWithFallback = ({ src, alt }: { src: string; alt: string }) => {
+    const [error, setError] = useState(false);
+
+    if (error) {
+      return (
+        <p className="text-sm text-gray-500 italic text-center">
+          Ảnh bị lỗi hoặc không tồn tại
+        </p>
+      );
+    }
 
     return (
-      <Badge variant="outline" className={getStatusStyles()}>
-        {status}
-      </Badge>
+      <img
+        src={src}
+        alt={alt}
+        className="max-h-[500px] w-auto object-contain"
+        onError={() => setError(true)}
+      />
     );
   };
 
   return (
-    <div className="p-6 bg-slate-50 h-full space-y-6">
-      <div className="flex items-center justify-between">
-        <Button onClick={() => navigate("/")} variant="outline">
+    <div className="p-6 bg-slate-50 min-h-screen">
+      {/* Navigation and Actions Bar */}
+      <div className="flex items-center justify-between mb-6">
+        <Button
+          onClick={() => navigate("/")}
+          variant="outline"
+          className="hover:bg-slate-100"
+        >
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Orders
+          Quay lại danh sách
         </Button>
 
-        {order.status === "pending" && (
-          <Drawer open={confirmationOpen} onOpenChange={setConfirmationOpen}>
-            <DrawerTrigger asChild>
-              <Button>
-                <CheckCircle2 className="h-4 w-4 mr-2" />
-                Confirm Order
-              </Button>
-            </DrawerTrigger>
-            <DrawerContent>
-              <DrawerHeader>
-                <DrawerTitle>Confirm Order</DrawerTitle>
-                <DrawerDescription>
-                  You are about to confirm order {order.id} for{" "}
-                  {order.customerName}. This will update the order status.
-                </DrawerDescription>
-              </DrawerHeader>
-              <DrawerFooter className="pt-2">
-                <Button onClick={handleOrderConfirmation}>Confirm Order</Button>
-                <DrawerClose asChild>
-                  <Button variant="outline">Cancel</Button>
-                </DrawerClose>
-              </DrawerFooter>
-            </DrawerContent>
-          </Drawer>
-        )}
-
-        {order.status === "confirmed" && (
-          <Button>
-            <Truck className="h-4 w-4 mr-2" />
-            Mark as Shipped
+        {appointment.status === "pending" ? (
+          <Button
+            onClick={() => {
+              setConfirmationType("confirm");
+              setConfirmationOpen(true);
+            }}
+          >
+            <CheckCircle2 className="h-4 w-4 mr-2" />
+            Xác nhận đơn
           </Button>
-        )}
+        ) : appointment.status === "confirmed" ? (
+          <Button
+            variant="destructive"
+            onClick={() => {
+              setConfirmationType("cancel");
+              setConfirmationOpen(true);
+            }}
+          >
+            <XCircle className="h-4 w-4 mr-2" />
+            Hủy xác nhận
+          </Button>
+        ) : null}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex justify-between items-center">
-              <span>Order {order.id}</span>
-              <StatusBadge status={order.status} />
-            </CardTitle>
-            <CardDescription>Placed on {order.date}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-1">
-                  Customer Information
-                </h3>
-                <p className="font-medium">{order.customerName}</p>
-                <p className="text-sm">{order.customerEmail}</p>
-                <p className="text-sm">{order.customerPhone}</p>
-              </div>
+      {/* Main Content - YouTube-like Layout */}
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Left Column (2/3) - Image and Description */}
+        <div className="w-[748px] shrink-0 space-y-6">
+          {/* Images with gallery if available */}
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center pt-4">
+              <div className="relative w-full max-w-2xl h-[350px] flex items-center justify-center border rounded overflow-hidden bg-white">
+                {images.length > 0 ? (
+                  <ImageWithFallback
+                    src={images[currentImageIndex]}
+                    alt={`Ảnh ${currentImageIndex + 1}`}
+                  />
+                ) : (
+                  <p className="text-sm text-gray-500 italic text-center">
+                    Người dùng không cung cấp ảnh
+                  </p>
+                )}
 
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-1">
-                  Shipping Address
-                </h3>
-                <p className="text-sm">{order.shippingAddress.street}</p>
-                <p className="text-sm">
-                  {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
-                  {order.shippingAddress.zipCode}
-                </p>
-                <p className="text-sm">{order.shippingAddress.country}</p>
-              </div>
+                {/* Điều hướng trái */}
+                {images.length > 1 && (
+                  <button
+                    onClick={() =>
+                      setCurrentImageIndex(
+                        (currentImageIndex - 1 + images.length) % images.length
+                      )
+                    }
+                    className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-black rounded-full w-8 h-8 flex items-center justify-center shadow"
+                  >
+                    ‹
+                  </button>
+                )}
 
-              <div>
-                <h3 className="text-sm font-medium text-muted-foreground mb-1">
-                  Payment Method
-                </h3>
-                <p className="text-sm">{order.paymentMethod}</p>
+                {/* Điều hướng phải */}
+                {images.length > 1 && (
+                  <button
+                    onClick={() =>
+                      setCurrentImageIndex(
+                        (currentImageIndex + 1) % images.length
+                      )
+                    }
+                    className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-black rounded-full w-8 h-8 flex items-center justify-center shadow"
+                  >
+                    ›
+                  </button>
+                )}
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Order Items</CardTitle>
-            <CardDescription>
-              {order.items.length} items in this order
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {order.items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex justify-between pb-3 border-b last:border-0 last:pb-0"
-                >
-                  <div>
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      Quantity: {item.quantity}
-                    </p>
-                  </div>
-                  <p className="font-medium">${item.price.toFixed(2)}</p>
+          {/* Order Details */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex justify-between items-center">
+                <span>
+                  Đơn hàng #{appointment.orderCode || appointment._id}
+                </span>
+                <StatusBadge status={appointment.status} />
+              </CardTitle>
+              <CardDescription>
+                Ngày đặt:{" "}
+                {new Date(appointment.appointmentTime).toLocaleDateString()}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div>
+                <h3 className="text-sm font-medium text-muted-foreground mb-2">
+                  Mô tả lỗi
+                </h3>
+                <div className="p-4 bg-muted rounded-md">
+                  <p>{appointment.description}</p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-          <Separator />
-          <CardFooter className="flex justify-between pt-6">
-            <p className="font-medium">Total</p>
-            <p className="text-xl font-bold">${order.total.toFixed(2)}</p>
-          </CardFooter>
-        </Card>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right Column (1/3) - Order Metadata */}
+        <div className="flex-1 space-y-6">
+          {/* Customer Information */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">
+                Thông tin chi tiết đơn hàng
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6 text-sm">
+              {/* Khách hàng */}
+              <div>
+                <div className="flex items-center gap-2 text-muted-foreground mb-1">
+                  <User className="w-4 h-4" />
+                  <span className="font-semibold">Thông tin khách hàng</span>
+                </div>
+                <div className="space-y-1 pl-6">
+                  <p className="font-medium">{customer.fullName}</p>
+                  <p>{customer.email}</p>
+                  <p>{customer.phoneNumber}</p>
+                  <p>{customer.address}</p>
+                </div>
+              </div>
+
+              {/* Thiết bị & Dịch vụ */}
+              <div>
+                <div className="flex items-center gap-2 text-muted-foreground mb-1">
+                  <Smartphone className="w-4 h-4" />
+                  <span className="font-semibold">Thiết bị & Dịch vụ</span>
+                </div>
+                <div className="space-y-1 pl-6">
+                  <p className="font-medium">
+                    Thiết bị: {device.brand} {device.name}
+                  </p>
+                  <p className="font-medium">Dịch vụ: {service.serviceName}</p>
+                  <p className="text-muted-foreground">{service.description}</p>
+                  <p>Thời gian dự kiến: {service.estimatedDuration} phút</p>
+                </div>
+              </div>
+
+              {/* Kỹ thuật viên */}
+              {employee && (
+                <div>
+                  <div className="flex items-center gap-2 text-muted-foreground mb-1">
+                    <Wrench className="w-4 h-4" />
+                    <span className="font-semibold">
+                      Kỹ thuật viên phụ trách
+                    </span>
+                  </div>
+                  <div className="space-y-1 pl-6">
+                    <p className="font-medium">{employee.fullName}</p>
+                    <p>{employee.email}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Chi phí */}
+              <div>
+                <div className="flex items-center gap-2 text-muted-foreground mb-1">
+                  <BadgeDollarSign className="w-4 h-4" />
+                  <span className="font-semibold">Chi phí dự kiến</span>
+                </div>
+                <div className="pl-6">
+                  <p className="font-medium text-green-600 text-xl">
+                    ₫{appointment.estimatedCost.toLocaleString("vi-VN")}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
+
+      {/* Confirmation Dialogs */}
+      <ConfirmDialog
+        open={confirmationOpen}
+        onOpenChange={setConfirmationOpen}
+        title={
+          confirmationType === "confirm"
+            ? "Xác nhận đơn hàng"
+            : "Hủy xác nhận đơn hàng"
+        }
+        description={
+          confirmationType === "confirm"
+            ? `Bạn có chắc muốn xác nhận đơn của khách hàng ${customer.fullName}?`
+            : `Bạn có chắc muốn hủy xác nhận đơn của khách hàng ${customer.fullName}?`
+        }
+        confirmText={
+          confirmationType === "confirm" ? "Xác nhận" : "Hủy xác nhận"
+        }
+        cancelText="Đóng"
+        onConfirm={() =>
+          handleUpdateStatus(
+            confirmationType === "confirm" ? "confirmed" : "pending"
+          )
+        }
+      />
     </div>
   );
 };
 
-export default OrderDetails;
+export default OrderDetail;
