@@ -28,6 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import employeeWorkService from "@/services/employeeWorkService";
 import employeeService from "@/services/employeeService";
 import { useQuery } from "@tanstack/react-query";
+import { toLocalDatetimeString } from "@/lib/changeUTC";
 
 const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
   const { toast } = useToast();
@@ -42,12 +43,8 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
   const form = useForm({
     defaultValues: {
       employeeId: work?.employeeId?._id || "",
-      startTime: work?.startTime
-        ? new Date(work.startTime).toISOString().slice(0, 16)
-        : "",
-      endTime: work?.endTime
-        ? new Date(work.endTime).toISOString().slice(0, 16)
-        : "",
+      startTime: work?.startTime ? toLocalDatetimeString(work.startTime) : "",
+      endTime: work?.endTime ? toLocalDatetimeString(work.endTime) : "",
       status: work?.status || "Đang trực",
       note: work?.note || "",
     },
@@ -57,8 +54,8 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
     if (work) {
       form.reset({
         employeeId: work.employeeId?._id,
-        startTime: new Date(work.startTime).toISOString().slice(0, 16),
-        endTime: new Date(work.endTime).toISOString().slice(0, 16),
+        startTime: toLocalDatetimeString(work.startTime),
+        endTime: toLocalDatetimeString(work.endTime),
         status: work.status,
         note: work.note,
       });
@@ -78,7 +75,10 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
     } catch (error) {
       toast({
         title: "Lỗi",
-        description: "Có lỗi xảy ra khi lưu thông tin lịch làm việc.",
+        description:
+          error?.response?.data?.message ||
+          error?.message ||
+          "Có lỗi xảy ra khi lưu thông tin lịch làm việc.",
         variant: "destructive",
       });
     } finally {

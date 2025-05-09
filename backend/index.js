@@ -22,6 +22,7 @@ import deviceUserRouter from "./src/routes/deviceService/deviceUserRouter.js";
 import appointmentsRouter from "./src/routes/repairScheduling/appointmentsRouter.js";
 import employeeWorkRoute from "./src/routes/repairScheduling/employeeWorkRouter.js";
 import repairStatusRouter from "./src/routes/repairScheduling/repairStatusRouter.js";
+import availableTimeRouter from "./src/routes/repairScheduling/availableTimeRouter.js";
 
 dotenv.config();
 
@@ -90,6 +91,9 @@ app.use("/v1/part", partRouter);
 
 // API Parts Inventory
 app.use("/v1/parts-inventory", partsInventoryRouter);
+
+/* Personal Schedule API */
+app.use("/v1/available-time", availableTimeRouter);
 
 app.listen(port, () => {
   console.log(`>> Server is running on port http://localhost:${port}/`);
