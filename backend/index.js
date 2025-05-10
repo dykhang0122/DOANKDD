@@ -8,6 +8,10 @@ import dotenv from "dotenv";
 const app = express();
 const port = process.env.PORT || 8000;
 
+// Cron Job
+import generateTodaySchedules from "./src/scripts/scheduleAutoService.js";
+import "./src/cron/scheduleWorkJob.js";
+
 // API declaration
 import adminRoute from "./src/routes/humanResources/adminRouter.js";
 import userRoute from "./src/routes/humanResources/userRouter.js";
@@ -48,6 +52,12 @@ mongoose.connection.on("error", (err) => {
 mongoose.connection.on("disconnected", () => {
   console.warn("⚠️ MongoDB disconnected. Trying to reconnect...");
 });
+
+// Cron Job
+(async () => {
+  console.log("⏰ [CRON] Đang tạo lịch làm việc hôm nay...");
+  await generateTodaySchedules();
+})();
 
 // API Auth Check Token
 app.use("/v1/auth", authJwtRouter);
