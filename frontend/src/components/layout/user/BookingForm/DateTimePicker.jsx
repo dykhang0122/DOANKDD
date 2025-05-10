@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { getAvailableTime } from "@/services/calendarService";
+import useEntityList from "@/hooks/useEntityList";
 
 const fullTimeSlots = [
   { value: "09:00", label: "9:00 AM" },
@@ -47,6 +49,11 @@ const sundayTimeSlots = [
 
 const DateTimePicker = ({ control }) => {
   const selectedDate = control._formValues.date;
+
+  const { data: slotList = [], isLoading } = useEntityList(
+    "slotList",
+    getAvailableTime
+  );
 
   let timeSlotsToRender = fullTimeSlots;
   const dayOfWeek = selectedDate ? new Date(selectedDate).getDay() : null;

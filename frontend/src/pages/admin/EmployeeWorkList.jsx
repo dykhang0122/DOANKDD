@@ -139,6 +139,11 @@ const EmployeeWorkList = () => {
       },
     },
     {
+      key: "date",
+      label: "Ngày",
+      render: (work) => formatDate(work.startTime),
+    },
+    {
       key: "startTime",
       label: "Thời gian bắt đầu",
       render: (work) => formatTime(work.startTime),

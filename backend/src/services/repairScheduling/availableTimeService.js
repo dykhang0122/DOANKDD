@@ -1,15 +1,9 @@
-// availableTimeService.js
-
 import Appointment from "../../models/repairScheduling/appointments.model.js";
 import Service from "../../models/deviceService/service.model.js";
 import EmployeeWorkSchedule from "../../models/repairScheduling/employeeWork.model.js";
 
 const availableTimeService = {
   async getAvailableTime(dateStr) {
-    // Hàm chuyển UTC → múi giờ Việt Nam (+7)
-    const toVNDate = (utcDate) =>
-      new Date(new Date(utcDate).getTime() + 7 * 60 * 60 * 1000);
-
     // Tạo mốc đầu – cuối ngày
     const date = new Date(dateStr);
     const startOfDay = new Date(date.setHours(0, 0, 0, 0));
@@ -45,10 +39,12 @@ const availableTimeService = {
 
     for (const shift of shifts) {
       const techName = shift.employeeId?.fullName || "Kỹ thuật viên";
-      const shiftStart = toVNDate(shift.startTime);
-      const shiftEnd = toVNDate(shift.endTime);
+      const shiftStart = shift.startTime;
+      const shiftEnd = shift.endTime;
 
       for (const slot of slotList) {
+        // ⛔ Dùng new Date(...) sẽ sai nếu deploy server ở UTC hoặc các múi giờ khác
+        // ✅ Khi cần đa múi giờ: đổi thành dayjs.tz(..., "Asia/Ho_Chi_Minh").toDate()
         const slotDate = new Date(`${dateStr}T${slot}:00`);
 
         // Bỏ qua slot nếu ngoài ca làm
@@ -56,7 +52,7 @@ const availableTimeService = {
 
         const appointments = shift.appointmentId || [];
         const isBusy = appointments.some((appt) => {
-          const apptStart = toVNDate(appt.appointmentTime);
+          const apptStart = appt.appointmentTime;
           const duration = appt.serviceId?.estimatedDuration || 60;
           const apptEnd = new Date(apptStart.getTime() + duration * 60000);
           return slotDate >= apptStart && slotDate < apptEnd;

@@ -29,6 +29,7 @@ import employeeWorkService from "@/services/employeeWorkService";
 import employeeService from "@/services/employeeService";
 import { useQuery } from "@tanstack/react-query";
 import { toLocalDatetimeString } from "@/lib/changeUTC";
+import { Calendar } from "@/components/ui/calendar";
 
 const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
   const { toast } = useToast();
@@ -40,11 +41,19 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
     queryFn: employeeService.getAllEmployees,
   });
 
+  const [selectedDate, setSelectedDate] = useState(() =>
+    work?.startTime ? new Date(work.startTime) : new Date()
+  );
+
   const form = useForm({
     defaultValues: {
       employeeId: work?.employeeId?._id || "",
-      startTime: work?.startTime ? toLocalDatetimeString(work.startTime) : "",
-      endTime: work?.endTime ? toLocalDatetimeString(work.endTime) : "",
+      startTime: work?.startTime
+        ? toLocalDatetimeString(work.startTime).slice(11, 16)
+        : "",
+      endTime: work?.endTime
+        ? toLocalDatetimeString(work.endTime).slice(11, 16)
+        : "",
       status: work?.status || "Đang trực",
       note: work?.note || "",
     },
@@ -52,10 +61,11 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
 
   useEffect(() => {
     if (work) {
+      setSelectedDate(new Date(work.startTime));
       form.reset({
         employeeId: work.employeeId?._id,
-        startTime: toLocalDatetimeString(work.startTime),
-        endTime: toLocalDatetimeString(work.endTime),
+        startTime: toLocalDatetimeString(work.startTime).slice(11, 16),
+        endTime: toLocalDatetimeString(work.endTime).slice(11, 16),
         status: work.status,
         note: work.note,
       });
@@ -65,10 +75,18 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
   const onSubmit = async (data) => {
     try {
       setIsSubmitting(true);
+      const dateStr = selectedDate.toISOString().split("T")[0];
+      const startTime = `${dateStr}T${data.startTime}`;
+      const endTime = `${dateStr}T${data.endTime}`;
+      const payload = {
+        ...data,
+        startTime,
+        endTime,
+      };
       if (work) {
-        await employeeWorkService.updateEmployeeWork(work._id, data);
+        await employeeWorkService.updateEmployeeWork(work._id, payload);
       } else {
-        await employeeWorkService.createEmployeeWork(data);
+        await employeeWorkService.createEmployeeWork(payload);
       }
       onSave();
       onOpenChange(false);
@@ -88,129 +106,153 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
           <DialogTitle>
             {work ? "Chỉnh sửa lịch làm việc" : "Thêm lịch làm việc mới"}
           </DialogTitle>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="employeeId"
-              rules={{ required: "Vui lòng chọn nhân viên" }}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nhân viên</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Chọn nhân viên" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {employees.map((employee) => (
-                        <SelectItem key={employee._id} value={employee._id}>
-                          {employee.fullName ||
-                            `${employee.firstName} ${employee.lastName}`}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
+        <div className="flex flex-col md:flex-row gap-0">
+          <div className="md:w-1/2 flex justify-center items-start py-6">
+            <Calendar
+              mode="single"
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+              className="rounded-lg border shadow-lg p-6 w-[440px] bg-white"
+              classNames={{
+                table: "w-full border-separate border-spacing-0",
+                head_row: "",
+                head_cell:
+                  "text-muted-foreground w-[70px] h-[70px] font-bold text-base text-center border-b border-r border-gray-200 bg-gray-50",
+                row: "",
+                cell: "w-[70px] h-[70px] p-0 border-b border-r border-gray-200 bg-white relative",
+                day: "w-full h-full flex items-center justify-center rounded-md font-medium cursor-pointer transition-colors duration-100 hover:bg-primary/20 aria-selected:bg-primary aria-selected:text-primary-foreground aria-selected:font-bold border border-transparent aria-selected:border-primary",
+                caption_label: "text-lg font-semibold mb-2 text-center",
+              }}
             />
-
-            <FormField
-              control={form.control}
-              name="startTime"
-              rules={{ required: "Vui lòng chọn thời gian bắt đầu" }}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Thời gian bắt đầu</FormLabel>
-                  <FormControl>
-                    <Input type="datetime-local" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="endTime"
-              rules={{ required: "Vui lòng chọn thời gian kết thúc" }}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Thời gian kết thúc</FormLabel>
-                  <FormControl>
-                    <Input type="datetime-local" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="status"
-              rules={{ required: "Vui lòng chọn trạng thái" }}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Trạng thái</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Chọn trạng thái" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Đang trực">Đang trực</SelectItem>
-                      <SelectItem value="Bận">Bận</SelectItem>
-                      <SelectItem value="Nghỉ">Nghỉ</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="note"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Ghi chú</FormLabel>
-                  <FormControl>
-                    <Textarea {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="flex justify-end space-x-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
+          </div>
+          <div
+            className="hidden md:block border-l mx-6"
+            style={{ height: "auto", minHeight: 400 }}
+          />
+          <div className="md:w-1/2 py-6">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4"
               >
-                Hủy
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Đang lưu..." : "Lưu"}
-              </Button>
-            </div>
-          </form>
-        </Form>
+                <FormField
+                  control={form.control}
+                  name="employeeId"
+                  rules={{ required: "Vui lòng chọn nhân viên" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nhân viên</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Chọn nhân viên" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {employees.map((employee) => (
+                            <SelectItem key={employee._id} value={employee._id}>
+                              {employee.fullName ||
+                                `${employee.firstName} ${employee.lastName}`}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="startTime"
+                  rules={{ required: "Vui lòng chọn thời gian bắt đầu" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Thời gian bắt đầu</FormLabel>
+                      <FormControl>
+                        <Input type="time" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="endTime"
+                  rules={{ required: "Vui lòng chọn thời gian kết thúc" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Thời gian kết thúc</FormLabel>
+                      <FormControl>
+                        <Input type="time" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="status"
+                  rules={{ required: "Vui lòng chọn trạng thái" }}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Trạng thái</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Chọn trạng thái" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Đang trực">Đang trực</SelectItem>
+                          <SelectItem value="Bận">Bận</SelectItem>
+                          <SelectItem value="Nghỉ">Nghỉ</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="note"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Ghi chú</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex justify-end space-x-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => onOpenChange(false)}
+                  >
+                    Hủy
+                  </Button>
+                  <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Đang lưu..." : "Lưu"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

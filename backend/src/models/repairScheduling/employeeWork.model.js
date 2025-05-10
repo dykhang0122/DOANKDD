@@ -9,6 +9,10 @@ const employeeWorkScheduleSchema = new mongoose.Schema(
     },
     startTime: { type: Date, required: true },
     endTime: { type: Date, required: true },
+    startHour: { type: String },
+    endHour: { type: String },
+
+    excludedDates: [{ type: Date }],
     appointmentId: [
       {
         type: mongoose.Schema.Types.ObjectId,
