@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
 import {
   Dialog,
@@ -27,15 +28,14 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import employeeWorkService from "@/services/employeeWorkService";
 import employeeService from "@/services/employeeService";
-import { useQuery } from "@tanstack/react-query";
 import { toLocalDatetimeString } from "@/lib/changeUTC";
-import { Calendar } from "@/components/ui/calendar";
+import ScheduleCalendar from "@/components/calendar/ScheduleCalendar";
 
 const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch employees for the select dropdown
+  // ✅ Đúng: Dùng useQuery để fetch nhân viên
   const { data: employees = [] } = useQuery({
     queryKey: ["employees"],
     queryFn: employeeService.getAllEmployees,
@@ -61,7 +61,8 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
 
   useEffect(() => {
     if (work) {
-      setSelectedDate(new Date(work.startTime));
+      const start = new Date(work.startTime);
+      setSelectedDate(start);
       form.reset({
         employeeId: work.employeeId?._id,
         startTime: toLocalDatetimeString(work.startTime).slice(11, 16),
@@ -114,21 +115,10 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
         </DialogHeader>
         <div className="flex flex-col md:flex-row gap-0">
           <div className="md:w-1/2 flex justify-center items-start py-6">
-            <Calendar
-              mode="single"
-              selected={selectedDate}
+            <ScheduleCalendar
+              employeeId={form.watch("employeeId")}
+              selectedDate={selectedDate}
               onSelect={setSelectedDate}
-              className="rounded-lg border shadow-lg p-6 w-[440px] bg-white"
-              classNames={{
-                table: "w-full border-separate border-spacing-0",
-                head_row: "",
-                head_cell:
-                  "text-muted-foreground w-[70px] h-[70px] font-bold text-base text-center border-b border-r border-gray-200 bg-gray-50",
-                row: "",
-                cell: "w-[70px] h-[70px] p-0 border-b border-r border-gray-200 bg-white relative",
-                day: "w-full h-full flex items-center justify-center rounded-md font-medium cursor-pointer transition-colors duration-100 hover:bg-primary/20 aria-selected:bg-primary aria-selected:text-primary-foreground aria-selected:font-bold border border-transparent aria-selected:border-primary",
-                caption_label: "text-lg font-semibold mb-2 text-center",
-              }}
             />
           </div>
           <div
@@ -150,6 +140,7 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
                       <FormLabel>Nhân viên</FormLabel>
                       <Select
                         onValueChange={field.onChange}
+                        value={field.value}
                         defaultValue={field.value}
                       >
                         <FormControl>
