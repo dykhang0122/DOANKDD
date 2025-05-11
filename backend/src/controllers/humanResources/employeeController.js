@@ -90,11 +90,11 @@ const EmployeeController = {
   // Delete Employee
   deleteEmployee: async (req, res) => {
     try {
-      const employee = await employeesService.delete(req.params.id);
+      const employee = await employeesService.deleteEmployee(req.params.id);
       res.status(200).json({
         message: "Employee deleted",
-        id: employee._id,
-        email: employee.email,
+        id: req.params.id,
+        result: employee,
       });
     } catch (error) {
       res.status(500).json({ message: error.message });
