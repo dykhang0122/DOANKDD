@@ -1,9 +1,7 @@
 import Employees from "../../models/humanResources/employees.model.js";
 import baseService from "../baseService.js";
-import EmployeeWorkRule from "../../models/repairScheduling/employeeWorkRule.model.js";
 import EmployeeWorkSchedule from "../../models/repairScheduling/employeeWork.model.js";
 import Appointment from "../../models/repairScheduling/appointments.model.js";
-import generateTodaySchedules from "../../scripts/scheduleAutoService.js";
 import { hashPassword } from "../../utils/passwordHash.js";
 import mongoose from "mongoose";
 
@@ -15,25 +13,17 @@ const employeesService = {
 
   createEmployee: async (employeeData) => {
     employeeData.password = await hashPassword(employeeData.password);
-
     const employee = await base.create(employeeData);
-    await EmployeeWorkRule.create({
+    await EmployeeWorkSchedule.create({
       employeeId: employee._id,
-      repeatWeekly: true,
-      daysOfWeek: [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
-      ],
+      startTime: new Date(),
+      endTime: new Date(),
       startHour: "08:00",
       endHour: "17:00",
-      excludedDates: [],
+      status: "Đang trực",
+      note: "Chào mừng bạn đã đến với công ty",
     });
-    await generateTodaySchedules();
+
     return employee;
   },
 
@@ -61,7 +51,6 @@ const employeesService = {
     console.log("🔄 XÓA NHÂN VIÊN:", id);
     console.log("👉 ObjectId ép kiểu:", objectId);
 
-    const relatedRules = await EmployeeWorkRule.find({ employeeId: objectId });
     const relatedSchedules = await EmployeeWorkSchedule.find({
       employeeId: objectId,
     });
@@ -69,13 +58,9 @@ const employeesService = {
       employeeId: objectId,
     });
 
-    console.log(`📋 Rule tìm được: ${relatedRules.length}`);
     console.log(`📋 Schedule tìm được: ${relatedSchedules.length}`);
     console.log(`📋 Appointment tìm được: ${relatedAppointments.length}`);
 
-    const ruleDeleteResult = await EmployeeWorkRule.deleteMany({
-      employeeId: objectId,
-    });
     const scheduleDeleteResult = await EmployeeWorkSchedule.deleteMany({
       employeeId: objectId,
     });
@@ -86,7 +71,6 @@ const employeesService = {
 
     const employeeDeleteResult = await base.delete(id); // Không truyền session
 
-    console.log(`✅ Đã xóa ${ruleDeleteResult.deletedCount} rule`);
     console.log(`✅ Đã xóa ${scheduleDeleteResult.deletedCount} schedule`);
     console.log(
       `✅ Đã gỡ liên kết khỏi ${appointmentUpdateResult.modifiedCount} appointments`

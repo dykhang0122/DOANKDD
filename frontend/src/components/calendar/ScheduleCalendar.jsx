@@ -49,8 +49,23 @@ const ScheduleCalendar = ({
     const item = scheduleData.find((d) => d.date === dateStr);
     const count = item?.appointmentCount || 0;
 
+    const handleRightClick = (e) => {
+      e.preventDefault();
+
+      const confirm = window.confirm(
+        `Bạn có muốn đánh dấu ${dateStr} là ngày nghỉ?`
+      );
+      if (confirm) {
+        console.log("✅ Ngày được chọn để nghỉ:", dateStr);
+        // TODO: Gọi API setDayOff(employeeId, dateStr) ở đây sau
+      }
+    };
+
     return (
-      <div className="flex flex-col items-center justify-center h-full">
+      <div
+        onContextMenu={handleRightClick}
+        className="flex flex-col items-center justify-center h-full w-full"
+      >
         <span className="text-sm">{date.getDate()}</span>
         {count > 0 && (
           <span

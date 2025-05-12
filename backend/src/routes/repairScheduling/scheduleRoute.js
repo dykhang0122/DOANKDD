@@ -9,4 +9,10 @@ router.get("/available-time", scheduleController.getAvailableTime);
 // Get Month Schedule
 router.get("/monthly-status", scheduleController.getMonthSchedule);
 
+// Set Day Off
+router.post("/set-day-off", scheduleController.setDayOff);
+
+// Remove Day Off
+router.post("/remove-day-off", scheduleController.removeDayOff);
+
 export default router;

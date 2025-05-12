@@ -195,7 +195,7 @@ const EmployeeWorkList = () => {
   return (
     <>
       <DataTable
-        title="Danh Sách Lịch Làm Việc"
+        title="Danh Sách Lịch Làm Việc Hôm Nay"
         data={paginatedWorks}
         totalPages={totalPages}
         currentPage={currentPage}

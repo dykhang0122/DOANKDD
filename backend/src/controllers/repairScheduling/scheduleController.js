@@ -26,6 +26,32 @@ const scheduleController = {
       });
     }
   },
+
+  setDayOff: async (req, res) => {
+    try {
+      const { employeeId, date } = req.body;
+      const result = await scheduleService.setDayOff(employeeId, date);
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        message: "Lỗi khi thiết lập ngày nghỉ.",
+        error: error.message,
+      });
+    }
+  },
+
+  removeDayOff: async (req, res) => {
+    try {
+      const { employeeId, date } = req.body;
+      const result = await scheduleService.removeDayOff(employeeId, date);
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        message: "Lỗi khi xóa ngày nghỉ.",
+        error: error.message,
+      });
+    }
+  },
 };
 
 export default scheduleController;

@@ -6,9 +6,6 @@ import { checkRole } from "../../middleware/checkRoleMiddleware.js";
 const router = Router();
 
 // Create a new employee work schedule
-router.post("/generate-today", employeeWorkController.generateTodaySchedules);
-
-// Create a new employee work schedule
 router.post(
   "/",
   checkAccessToken,
