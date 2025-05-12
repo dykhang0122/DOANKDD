@@ -16,7 +16,25 @@ const getMonthSchedule = async (employeeId, monthStr) => {
   return response.data;
 };
 
+const setDayOff = async (employeeId, dateStr) => {
+  const response = await axios.post(`${API_URL}/schedule/set-day-off`, {
+    employeeId,
+    dateStr,
+  });
+  return response.data;
+};
+
+const removeDayOff = async (employeeId, dateStr) => {
+  const response = await axios.post(`${API_URL}/schedule/remove-day-off`, {
+    employeeId,
+    dateStr,
+  });
+  return response.data;
+};
+
 export default {
   getAvailableTime,
   getMonthSchedule,
+  setDayOff,
+  removeDayOff,
 };

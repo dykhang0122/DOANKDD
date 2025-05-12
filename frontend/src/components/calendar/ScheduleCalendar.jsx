@@ -49,7 +49,7 @@ const ScheduleCalendar = ({
     const item = scheduleData.find((d) => d.date === dateStr);
     const count = item?.appointmentCount || 0;
 
-    const handleRightClick = (e) => {
+    const handleRightClick = async (e) => {
       e.preventDefault();
 
       const confirm = window.confirm(
@@ -57,6 +57,11 @@ const ScheduleCalendar = ({
       );
       if (confirm) {
         console.log("✅ Ngày được chọn để nghỉ:", dateStr);
+        console.log("Id của nhân viên:", employeeId);
+        console.log("Ngày được chọn:", dateStr);
+
+        const setDayOff = await scheduleService.setDayOff(employeeId, dateStr);
+        console.log(setDayOff);
         // TODO: Gọi API setDayOff(employeeId, dateStr) ở đây sau
       }
     };

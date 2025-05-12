@@ -29,8 +29,8 @@ const scheduleController = {
 
   setDayOff: async (req, res) => {
     try {
-      const { employeeId, date } = req.body;
-      const result = await scheduleService.setDayOff(employeeId, date);
+      const { employeeId, dateStr } = req.body;
+      const result = await scheduleService.setDayOff(employeeId, dateStr);
       res.status(200).json(result);
     } catch (error) {
       res.status(500).json({
@@ -42,8 +42,8 @@ const scheduleController = {
 
   removeDayOff: async (req, res) => {
     try {
-      const { employeeId, date } = req.body;
-      const result = await scheduleService.removeDayOff(employeeId, date);
+      const { employeeId, dateStr } = req.body;
+      const result = await scheduleService.removeDayOff(employeeId, dateStr);
       res.status(200).json(result);
     } catch (error) {
       res.status(500).json({
