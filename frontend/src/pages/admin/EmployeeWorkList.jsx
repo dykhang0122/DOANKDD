@@ -141,7 +141,10 @@ const EmployeeWorkList = () => {
     {
       key: "date",
       label: "Ngày",
-      render: (work) => formatDate(work.startTime),
+      render: () => {
+        const today = new Date();
+        return today.toLocaleDateString("vi-VN");
+      },
     },
     {
       key: "startTime",
@@ -183,7 +186,18 @@ const EmployeeWorkList = () => {
     {
       key: "appointmentId",
       label: "Số cuộc hẹn",
-      render: (work) => work.appointmentId?.length || 0,
+      render: (work) => {
+        if (!work.appointmentId || !Array.isArray(work.appointmentId)) return 0;
+        const todayStr = new Date().toISOString().split("T")[0];
+        const countToday = work.appointmentId.filter((app) => {
+          if (!app.appointmentTime) return false;
+          const appDate = new Date(app.appointmentTime)
+            .toISOString()
+            .split("T")[0];
+          return appDate === todayStr;
+        }).length;
+        return countToday;
+      },
     },
     {
       key: "note",

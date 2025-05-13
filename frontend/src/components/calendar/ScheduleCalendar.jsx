@@ -3,18 +3,25 @@ import { Calendar } from "@/components/ui/calendar";
 import { useQuery } from "@tanstack/react-query";
 import scheduleService from "@/services/scheduleService";
 import dayjs from "dayjs";
+import CalendarContextMenu from "./CalendarContextMenu";
 
 const ScheduleCalendar = ({
   employeeId,
   selectedDate,
   onSelect,
   className,
+  allowDayOffAction = false,
 }) => {
   const [displayedMonth, setDisplayedMonth] = useState(
     selectedDate || new Date()
   );
+  const [openMenuDate, setOpenMenuDate] = useState(null);
 
-  const { data: scheduleResponse, isLoading } = useQuery({
+  const {
+    data: scheduleResponse,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: [
       "schedule",
       displayedMonth.getMonth(),
@@ -44,45 +51,95 @@ const ScheduleCalendar = ({
       .map((item) => new Date(item.date)),
   };
 
+  const handleSetDayOff = async (dateStr) => {
+    try {
+      const response = await scheduleService.setDayOff(employeeId, dateStr);
+      console.log("Đặt ngày nghỉ thành công:", response);
+      setOpenMenuDate(null);
+      refetch();
+    } catch (error) {
+      console.error("Lỗi khi đặt ngày nghỉ:", error);
+    }
+  };
+
+  const handleRemoveDayOff = async (dateStr) => {
+    try {
+      const response = await scheduleService.removeDayOff(employeeId, dateStr);
+      console.log("Xóa ngày nghỉ thành công:", response);
+      setOpenMenuDate(null);
+      refetch();
+    } catch (error) {
+      console.error("Lỗi khi xóa ngày nghỉ:", error);
+    }
+  };
+
   const DayContent = ({ date }) => {
     const dateStr = dayjs(date).format("YYYY-MM-DD");
     const item = scheduleData.find((d) => d.date === dateStr);
     const count = item?.appointmentCount || 0;
 
-    const handleRightClick = async (e) => {
+    const handleRightClick = (e) => {
+      if (!allowDayOffAction) return;
       e.preventDefault();
-
-      const confirm = window.confirm(
-        `Bạn có muốn đánh dấu ${dateStr} là ngày nghỉ?`
-      );
-      if (confirm) {
-        console.log("✅ Ngày được chọn để nghỉ:", dateStr);
-        console.log("Id của nhân viên:", employeeId);
-        console.log("Ngày được chọn:", dateStr);
-
-        const setDayOff = await scheduleService.setDayOff(employeeId, dateStr);
-        console.log(setDayOff);
-        // TODO: Gọi API setDayOff(employeeId, dateStr) ở đây sau
-      }
+      setOpenMenuDate(dateStr);
     };
 
     return (
       <div
-        onContextMenu={handleRightClick}
-        className="flex flex-col items-center justify-center h-full w-full"
+        onContextMenu={allowDayOffAction ? handleRightClick : undefined}
+        className="w-full h-full"
+        style={{ height: "100%", width: "100%" }}
       >
-        <span className="text-sm">{date.getDate()}</span>
-        {count > 0 && (
-          <span
-            className="text-[13px] text-gray-600 mt-0.5"
-            title={`${count} đơn cần xử lý`}
+        {allowDayOffAction ? (
+          <CalendarContextMenu
+            open={openMenuDate === dateStr}
+            onClose={() => setOpenMenuDate(null)}
+            dateStr={dateStr}
+            onSetDayOff={handleSetDayOff}
+            onRemoveDayOff={handleRemoveDayOff}
+            isOff={item?.status === "off"}
           >
-            ({count})
-          </span>
+            <div
+              className="relative flex flex-col items-center justify-center h-full w-full"
+              style={{ minHeight: 60 }}
+            >
+              <span className="text-sm">{date.getDate()}</span>
+              {count > 0 && (
+                <span
+                  className="text-[13px] text-gray-600 mt-0.5"
+                  title={`${count} đơn cần xử lý`}
+                >
+                  ({count})
+                </span>
+              )}
+            </div>
+          </CalendarContextMenu>
+        ) : (
+          <div
+            className="relative flex flex-col items-center justify-center h-full w-full"
+            style={{ minHeight: 60 }}
+          >
+            <span className="text-sm">{date.getDate()}</span>
+            {count > 0 && (
+              <span
+                className="text-[13px] text-gray-600 mt-0.5"
+                title={`${count} đơn cần xử lý`}
+              >
+                ({count})
+              </span>
+            )}
+          </div>
         )}
       </div>
     );
   };
+
+  // Đóng context menu khi click ra ngoài
+  React.useEffect(() => {
+    const handleClick = () => setOpenMenuDate(null);
+    document.addEventListener("click", handleClick);
+    return () => document.removeEventListener("click", handleClick);
+  }, []);
 
   if (isLoading) {
     return (
@@ -93,7 +150,7 @@ const ScheduleCalendar = ({
   }
 
   return (
-    <div>
+    <div className="relative">
       <Calendar
         mode="single"
         selected={selectedDate}

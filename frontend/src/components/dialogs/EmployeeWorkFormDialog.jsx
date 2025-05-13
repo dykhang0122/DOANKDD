@@ -41,9 +41,7 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
     queryFn: employeeService.getAllEmployees,
   });
 
-  const [selectedDate, setSelectedDate] = useState(() =>
-    work?.startTime ? new Date(work.startTime) : new Date()
-  );
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
 
   const form = useForm({
     defaultValues: {
@@ -61,8 +59,7 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
 
   useEffect(() => {
     if (work) {
-      const start = new Date(work.startTime);
-      setSelectedDate(start);
+      setSelectedDate(new Date());
       form.reset({
         employeeId: work.employeeId?._id,
         startTime: toLocalDatetimeString(work.startTime).slice(11, 16),
@@ -119,6 +116,7 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
               employeeId={form.watch("employeeId")}
               selectedDate={selectedDate}
               onSelect={setSelectedDate}
+              allowDayOffAction={true}
             />
           </div>
           <div
@@ -142,15 +140,20 @@ const EmployeeWorkFormDialog = ({ open, onOpenChange, onSave, work }) => {
                         onValueChange={field.onChange}
                         value={field.value}
                         defaultValue={field.value}
+                        disabled={!!work}
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger disabled={!!work}>
                             <SelectValue placeholder="Chọn nhân viên" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {employees.map((employee) => (
-                            <SelectItem key={employee._id} value={employee._id}>
+                            <SelectItem
+                              key={employee._id}
+                              value={employee._id}
+                              disabled={!!work}
+                            >
                               {employee.fullName ||
                                 `${employee.firstName} ${employee.lastName}`}
                             </SelectItem>
