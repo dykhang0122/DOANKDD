@@ -11,6 +11,20 @@ const scheduleController = {
       res.status(500).json({ message: error.message });
     }
   },
+
+  getAnAvailableTime: async (req, res) => {
+    try {
+      const { employeeWorkScheduleId, date } = req.query;
+      const availableTime = await scheduleService.getAnAvailableTime(
+        employeeWorkScheduleId,
+        date
+      );
+      res.status(200).json(availableTime);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
   getMonthSchedule: async (req, res) => {
     try {
       const { employeeId, month: monthStr } = req.query;

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import scheduleService from "@/services/scheduleService";
 import dayjs from "dayjs";
 import CalendarContextMenu from "./CalendarContextMenu";
+import { X } from "lucide-react";
 
 const ScheduleCalendar = ({
   employeeId,
@@ -53,6 +54,7 @@ const ScheduleCalendar = ({
 
   const handleSetDayOff = async (dateStr) => {
     try {
+      console.log("[SetDayOff] Ngày gửi lên backend:", dateStr, typeof dateStr);
       const response = await scheduleService.setDayOff(employeeId, dateStr);
       console.log("Đặt ngày nghỉ thành công:", response);
       setOpenMenuDate(null);
@@ -103,7 +105,13 @@ const ScheduleCalendar = ({
               className="relative flex flex-col items-center justify-center h-full w-full"
               style={{ minHeight: 60 }}
             >
-              <span className="text-sm">{date.getDate()}</span>
+              <span className="text-sm relative">
+                {date.getDate()}
+                {item?.status === "off" && (
+                  <X className="absolute w-6 h-6 text-red-600 pointer-events-none top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
+                )}
+              </span>
+
               {count > 0 && (
                 <span
                   className="text-[13px] text-gray-600 mt-0.5"

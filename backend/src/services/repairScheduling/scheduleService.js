@@ -11,6 +11,14 @@ const scheduleService = {
     return availableTime;
   },
 
+  getAnAvailableTime: async (employeeWorkScheduleId, dateStr) => {
+    const availableTime = await availableTimeService.getAnAvailableTime(
+      employeeWorkScheduleId,
+      dateStr
+    );
+    return availableTime;
+  },
+
   getMonthSchedule: async (employeeId, monthStr) => {
     const startOfMonth = dayjs(`${monthStr}-01`).startOf("month").toDate();
     const endOfMonth = dayjs(`${monthStr}-01`).endOf("month").toDate();

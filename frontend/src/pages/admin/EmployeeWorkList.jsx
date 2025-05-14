@@ -32,12 +32,23 @@ const EmployeeWorkList = () => {
     isError,
   } = useEntityList("employee-works", employeeWorkService.getAllEmployeeWorks);
 
-  // Mutation: Delete employee work
-  const deleteMutation = useDeleteEntity(
-    employeeWorkService.deleteEmployeeWork,
-    "employee-works",
-    "Lịch làm việc đã được xóa thành công"
-  );
+  // So sánh ngày theo UTC string để tránh lệch múi giờ
+  const getUTCDateString = (date) => {
+    return date.toISOString().split("T")[0];
+  };
+
+  const todayUTCStr = getUTCDateString(new Date());
+
+  const filteredWorks = employeeWorks.filter((work) => {
+    if (!work.excludedDates || !Array.isArray(work.excludedDates)) return true;
+
+    const hasDayOff = work.excludedDates.some((dateStr) => {
+      const excludedDateUTC = dateStr.split("T")[0];
+      return excludedDateUTC === todayUTCStr;
+    });
+
+    return !hasDayOff;
+  });
 
   // Filtering + pagination
   const {
@@ -48,7 +59,7 @@ const EmployeeWorkList = () => {
     setCurrentPage,
     totalPages,
   } = useSearchPagination(
-    employeeWorks.map((work) => ({
+    filteredWorks.map((work) => ({
       ...work,
       fullName: work.employeeId?.fullName || "",
       status: work.status || "",
@@ -56,6 +67,13 @@ const EmployeeWorkList = () => {
     })),
     ["fullName", "status", "note"],
     perPage
+  );
+
+  // Mutation: Delete employee work
+  const deleteMutation = useDeleteEntity(
+    employeeWorkService.deleteEmployeeWork,
+    "employee-works",
+    "Lịch làm việc đã được xóa thành công"
   );
 
   // UI handlers

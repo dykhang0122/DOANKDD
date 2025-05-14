@@ -6,6 +6,12 @@ const router = Router();
 // Get Available Time
 router.get("/available-time", scheduleController.getAvailableTime);
 
+// Get An Available Time
+router.get(
+  "/available-time/employee-work-schedule",
+  scheduleController.getAnAvailableTime
+);
+
 // Get Month Schedule
 router.get("/monthly-status", scheduleController.getMonthSchedule);
 
