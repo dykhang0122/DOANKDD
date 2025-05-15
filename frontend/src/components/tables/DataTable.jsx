@@ -43,6 +43,7 @@ const DataTable = ({
   formDialog,
   deleteDialog,
   isLoading = false,
+  rowClassName,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
@@ -173,7 +174,12 @@ const DataTable = ({
                 </TableRow>
               ) : data.length > 0 ? (
                 data.map((item, index) => (
-                  <TableRow key={item.id} className="hover:bg-gray-50">
+                  <TableRow
+                    key={item.id}
+                    className={`${
+                      rowClassName ? rowClassName(item) : ""
+                    } hover:bg-gray-50`}
+                  >
                     <TableCell className="font-medium text-center">
                       {(currentPage - 1) * 10 + index + 1}
                     </TableCell>

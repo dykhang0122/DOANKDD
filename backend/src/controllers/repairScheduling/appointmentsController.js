@@ -3,7 +3,16 @@ import baseController from "../baseController.js";
 
 const base = baseController(appointmentsService);
 const appointmentsController = {
-  createAppointment: base.create,
+  createAppointment: async (req, res) => {
+    try {
+      const appointment = await appointmentsService.create(req.body);
+      res.status(201).json(appointment);
+    } catch (error) {
+      res.status(400).json({
+        message: error.message || "Không thể tạo lịch hẹn",
+      });
+    }
+  },
   getAppointments: async (req, res) => {
     try {
       const { role, id } = req.user;
@@ -36,8 +45,8 @@ const appointmentsController = {
         );
       res.status(200).json(appointment);
     } catch (error) {
-      res.status(500).json({
-        message: error.message,
+      res.status(400).json({
+        message: error.message || "Không thể cập nhật lịch hẹn",
       });
     }
   },

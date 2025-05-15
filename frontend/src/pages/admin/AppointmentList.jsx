@@ -28,6 +28,14 @@ const AppointmentList = () => {
 
   const appointments = appointmentsRaw?.data ?? [];
 
+  // Sắp xếp: Đơn chưa có nhân viên tiếp nhận lên đầu
+  const sortedAppointments = [...appointments].sort((a, b) => {
+    const aNoStaff = !a.employeeId;
+    const bNoStaff = !b.employeeId;
+    if (aNoStaff === bNoStaff) return 0;
+    return aNoStaff ? -1 : 1;
+  });
+
   const deleteAppointment = useDeleteEntity(
     appointmentService.deleteAppointment,
     "appointments",
@@ -43,7 +51,7 @@ const AppointmentList = () => {
     setCurrentPage,
     totalPages,
   } = useSearchPagination(
-    appointments.map((a) => ({
+    sortedAppointments.map((a) => ({
       ...a,
       customerName: a.userId?.fullName || "",
       phoneNumber: a.userId?.phoneNumber || "",
@@ -171,11 +179,16 @@ const AppointmentList = () => {
     },
   ];
 
+  // Custom row class: đỏ nếu chưa có nhân viên tiếp nhận
+  const getRowClassName = (a) => (!a.employeeId ? "bg-red-200" : "");
+
   return (
     <>
       <DataTable
         title="Danh Sách Lịch Hẹn Sửa Chữa"
-        data={paginatedData}
+        data={paginatedData.map(
+          (item) => sortedAppointments.find((a) => a._id === item._id) || item
+        )}
         totalPages={totalPages}
         currentPage={currentPage}
         onPageChange={handlePageChange}
@@ -186,6 +199,7 @@ const AppointmentList = () => {
         columns={columns}
         searchPlaceholder="Tìm kiếm theo tên khách hàng, số điện thoại, thiết bị..."
         addButtonText="Thêm Lịch Hẹn"
+        rowClassName={getRowClassName}
         formDialog={
           <>
             {isAddDialogOpen && (

@@ -3,6 +3,8 @@ import Appointment from "../../models/repairScheduling/appointments.model.js";
 import repairStatusService from "./repairStatusService.js";
 import Service from "../../models/deviceService/service.model.js";
 import EmployeeWork from "../../models/repairScheduling/employeeWork.model.js";
+import availableTimeService from "./availableTimeService.js";
+import dayjs from "dayjs";
 
 const base = baseService(Appointment, {
   populateFields: ["userId", "deviceTemplateId", "serviceId", "employeeId"],
@@ -10,7 +12,88 @@ const base = baseService(Appointment, {
 
 const appointmentsService = {
   ...base,
+  async checkEmployeeAvailability(
+    employeeId,
+    appointmentTime,
+    appointmentId = null
+  ) {
+    if (!employeeId || !appointmentTime) return false;
+
+    // Convert appointmentTime to a Date object if it's a string
+    const appointmentDate = new Date(appointmentTime);
+
+    // Format date for availability check
+    const dateStr = dayjs(appointmentDate).format("YYYY-MM-DD");
+    const timeHour = dayjs(appointmentDate).format("HH:00"); // Round to hour for slot check
+
+    // Find employee work schedule
+    const employeeWorkSchedule = await EmployeeWork.findOne({ employeeId });
+    if (!employeeWorkSchedule) return false;
+
+    // Get available times for this employee on this date
+    const { availableTimes, busySlots } =
+      await availableTimeService.getAnAvailableTime(
+        employeeWorkSchedule._id,
+        dateStr
+      );
+
+    console.log("Requested time:", timeHour);
+    console.log("Available times:", availableTimes);
+
+    // If this is an update to an existing appointment, we need to exclude it from the busy checks
+    if (appointmentId) {
+      // Get the current appointment to check if it's the same time
+      const currentAppointment = await Appointment.findById(appointmentId);
+      if (currentAppointment) {
+        const sameTime =
+          dayjs(currentAppointment.appointmentTime).format("HH:00") ===
+          timeHour;
+        const sameEmployee =
+          currentAppointment.employeeId?.toString() === employeeId.toString();
+
+        // If updating the same appointment to the same time slot with the same employee,
+        // we should allow it even if that time is "busy" (because it's busy with THIS appointment)
+        if (sameTime && sameEmployee) {
+          return true;
+        }
+      }
+    }
+
+    // Check if the requested time hour is in the available times list
+    return availableTimes.includes(timeHour);
+  },
+
   async updateAppointmentAutoRepairStatus(id, data) {
+    // If updating employee and appointment time, check availability first
+    if (data.employeeId) {
+      // If appointment time is being updated
+      if (data.appointmentTime) {
+        const isAvailable = await this.checkEmployeeAvailability(
+          data.employeeId,
+          data.appointmentTime,
+          id
+        );
+
+        if (!isAvailable) {
+          throw new Error("Nhân viên không có sẵn vào thời gian này");
+        }
+      } else {
+        // If appointment time is not changing, still check availability with the existing time
+        const existingAppointment = await Appointment.findById(id);
+        if (existingAppointment && existingAppointment.appointmentTime) {
+          const isAvailable = await this.checkEmployeeAvailability(
+            data.employeeId,
+            existingAppointment.appointmentTime,
+            id
+          );
+
+          if (!isAvailable) {
+            throw new Error("Nhân viên không có sẵn vào thời gian đã đặt");
+          }
+        }
+      }
+    }
+
     const previousAppointment = await Appointment.findById(id);
     const update = await base.update(id, data);
     if (update && data.status === "confirmed") {
@@ -54,6 +137,23 @@ const appointmentsService = {
       );
     }
     return update;
+  },
+
+  async create(data) {
+    // Check employee availability before creating appointment
+    if (data.employeeId && data.appointmentTime) {
+      const isAvailable = await this.checkEmployeeAvailability(
+        data.employeeId,
+        data.appointmentTime
+      );
+
+      if (!isAvailable) {
+        throw new Error("Nhân viên không có sẵn vào thời gian này");
+      }
+    }
+
+    // If no employee is assigned yet or employee is available, proceed with creation
+    return await base.create(data);
   },
 
   async lookupAppointment({ phoneNumber, orderCode }) {

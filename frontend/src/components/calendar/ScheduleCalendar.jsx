@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import scheduleService from "@/services/scheduleService";
 import dayjs from "dayjs";
 import CalendarContextMenu from "./CalendarContextMenu";
-import { X } from "lucide-react";
+import { X, AlertCircle, TriangleAlert } from "lucide-react";
 
 const ScheduleCalendar = ({
   employeeId,
@@ -95,9 +95,12 @@ const ScheduleCalendar = ({
     return (
       <div
         onContextMenu={allowDayOffAction ? handleRightClick : undefined}
-        className="w-full h-full"
+        className="w-full h-full relative"
         style={{ height: "100%", width: "100%" }}
       >
+        {item?.status === "full" && (
+          <TriangleAlert className="absolute w-4 h-4 text-gray-900 pointer-events-none top-1 right-1 z-10" />
+        )}
         {allowDayOffAction ? (
           <CalendarContextMenu
             open={openMenuDate === dateStr}
@@ -117,7 +120,6 @@ const ScheduleCalendar = ({
                   <X className="absolute w-6 h-6 text-red-600 pointer-events-none top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
                 )}
               </span>
-
               {count > 0 && (
                 <span
                   className="text-[13px] text-gray-600 mt-0.5"
