@@ -41,11 +41,17 @@ const ScheduleCalendar = ({
   const scheduleData = scheduleResponse?.data || [];
 
   const modifiers = {
-    working: scheduleData
-      .filter((item) => item.status === "working")
+    available: scheduleData
+      .filter((item) => item.status === "available")
       .map((item) => new Date(item.date)),
-    busy: scheduleData
-      .filter((item) => item.status === "busy")
+    semi_busy: scheduleData
+      .filter((item) => item.status === "semi_busy")
+      .map((item) => new Date(item.date)),
+    light_busy: scheduleData
+      .filter((item) => item.status === "light_busy")
+      .map((item) => new Date(item.date)),
+    full: scheduleData
+      .filter((item) => item.status === "full")
       .map((item) => new Date(item.date)),
     off: scheduleData
       .filter((item) => item.status === "off")
@@ -168,9 +174,11 @@ const ScheduleCalendar = ({
         className={`rounded-lg border shadow p-4 bg-white ${className || ""}`}
         modifiers={modifiers}
         modifiersClassNames={{
-          working: "bg-green-200 text-green-800",
-          busy: "bg-yellow-200 text-yellow-800",
-          off: "bg-red-200 text-red-800",
+          available: "bg-emerald-300 text-emerald-900",
+          light_busy: "bg-lime-300 text-lime-900",
+          semi_busy: "bg-amber-300 text-amber-900",
+          full: "bg-orange-400 text-orange-900",
+          off: "bg-rose-400 text-rose-900",
         }}
         components={{ DayContent }}
         classNames={{
@@ -188,15 +196,23 @@ const ScheduleCalendar = ({
       {/* ✅ Legend */}
       <div className="mt-4 flex gap-4 text-sm text-gray-600 px-4">
         <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-sm bg-green-200 border border-green-600" />
-          Làm việc
+          <span className="w-3 h-3 rounded-sm bg-emerald-300 border border-emerald-600" />
+          Có thể đặt lịch
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-sm bg-yellow-200 border border-yellow-600" />
-          Có lịch hẹn
+          <span className="w-3 h-3 rounded-sm bg-lime-300 border border-lime-600" />
+          Khung giờ còn nhiều
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-sm bg-red-200 border border-red-600" />
+          <span className="w-3 h-3 rounded-sm bg-amber-300 border border-amber-600" />
+          Khung giờ còn ít
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-3 h-3 rounded-sm bg-orange-400 border border-orange-600" />
+          Full lịch
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-3 h-3 rounded-sm bg-rose-400 border border-rose-600" />
           Nghỉ
         </div>
       </div>

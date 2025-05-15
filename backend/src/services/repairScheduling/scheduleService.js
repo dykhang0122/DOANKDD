@@ -42,19 +42,7 @@ const scheduleService = {
     for (let day = 1; day <= totalDays; day++) {
       const dateStr = `${monthStr}-${String(day).padStart(2, "0")}`;
       const currentDateStr = dayjs(dateStr).format("YYYY-MM-DD");
-
-      // Lấy tất cả work trong ngày
-      const workInDay = schedules.filter(
-        (w) => dayjs(w.startTime).format("YYYY-MM-DD") === currentDateStr
-      );
-
-      // Tính số lượng cuộc hẹn theo ngày
-      const appointmentCount = schedules
-        .flatMap((w) => w.appointmentId || [])
-        .filter(
-          (appt) =>
-            dayjs(appt.appointmentTime).format("YYYY-MM-DD") === currentDateStr
-        ).length;
+      const currentDate = dayjs(currentDateStr).toDate();
 
       // Kiểm tra nếu ngày nằm trong excludedDates của bất kỳ lịch nào
       const isDayOff = schedules.some((w) =>
@@ -63,14 +51,55 @@ const scheduleService = {
         )
       );
 
-      let status = "working";
+      // Nếu là ngày nghỉ, không cần kiểm tra thêm
       if (isDayOff) {
-        status = "off";
-      } else if (appointmentCount > 0) {
-        status = "busy";
+        result.push({
+          date: currentDateStr,
+          status: "off",
+          appointmentCount: 0,
+          availableTimesCount: 0,
+        });
+        continue;
       }
 
-      result.push({ date: currentDateStr, status, appointmentCount });
+      // Lấy thông tin khung giờ trống từ availableTimeService
+      const availableTime = await availableTimeService.getAnAvailableTime(
+        schedules[0]?._id,
+        currentDateStr
+      );
+
+      // Tổng số khung giờ làm việc trong một ngày (8:00 đến 17:00)
+      const totalTimeSlots = 9;
+      // Số khung giờ bận
+      const busySlots = availableTime.busySlots?.length || 0;
+      // Tính số khung giờ còn trống
+      const availableTimesCount = totalTimeSlots - busySlots;
+
+      // Tính số lượng cuộc hẹn theo ngày
+      const appointmentCount = schedules
+        .flatMap((w) => w.appointmentId || [])
+        .filter(
+          (appt) =>
+            appt &&
+            dayjs(appt.appointmentTime).format("YYYY-MM-DD") === currentDateStr
+        ).length;
+
+      // Xác định trạng thái dựa trên số lượng khung giờ trống
+      let status = "available";
+      if (availableTimesCount === 0) {
+        status = "full";
+      } else if (availableTimesCount <= 4) {
+        status = "semi_busy";
+      } else if (availableTimesCount > 4 && availableTimesCount <= 8) {
+        status = "light_busy";
+      }
+
+      result.push({
+        date: currentDateStr,
+        status,
+        appointmentCount,
+        availableTimesCount,
+      });
     }
 
     return result;
