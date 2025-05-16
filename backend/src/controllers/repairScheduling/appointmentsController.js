@@ -5,7 +5,7 @@ const base = baseController(appointmentsService);
 const appointmentsController = {
   createAppointment: async (req, res) => {
     try {
-      const appointment = await appointmentsService.create(req.body);
+      const appointment = await appointmentsService.createAppointment(req.body);
       res.status(201).json(appointment);
     } catch (error) {
       res.status(400).json({

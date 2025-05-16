@@ -2,6 +2,7 @@ import EmployeeWorkSchedule from "../../models/repairScheduling/employeeWork.mod
 import availableTimeService from "./availableTimeService.js";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
+import Appointment from "../../models/repairScheduling/appointments.model.js";
 
 dayjs.extend(utc);
 
@@ -115,12 +116,15 @@ const scheduleService = {
   },
 
   setDayOff: async (employeeId, dateStr) => {
-    const targetDate = dayjs(dateStr, "YYYY-MM-DD")
-      .utc()
-      .startOf("day")
-      .toDate();
+    console.log("[setDayOff] Nhận yêu cầu nghỉ:", { employeeId, dateStr });
+    const targetDate = dayjs(dateStr, "YYYY-MM-DD").startOf("day").toDate();
+    console.log("[setDayOff] targetDate:", targetDate);
 
     const schedule = await EmployeeWorkSchedule.findOne({ employeeId });
+    console.log(
+      "[setDayOff] schedule:",
+      schedule ? "Tìm thấy" : "Không tìm thấy"
+    );
 
     if (!schedule) {
       return {
@@ -132,16 +136,61 @@ const scheduleService = {
     const alreadyExists = (schedule.excludedDates || []).some((d) =>
       dayjs(d).isSame(targetDate, "day")
     );
+    console.log("[setDayOff] alreadyExists:", alreadyExists);
 
     if (!alreadyExists) {
+      // Đảm bảo excludedDates là mảng
+      if (!Array.isArray(schedule.excludedDates)) {
+        schedule.excludedDates = [];
+      }
       schedule.excludedDates.push(targetDate);
       schedule.markModified("excludedDates"); // rất quan trọng
       await schedule.save();
+
+      // Cập nhật các đơn hàng trong ngày nghỉ
+      const startOfDay = dayjs(dateStr).startOf("day").toDate();
+      const endOfDay = dayjs(dateStr).endOf("day").toDate();
+      console.log("[setDayOff] startOfDay:", startOfDay, "endOfDay:", endOfDay);
+
+      // Log điều kiện tìm kiếm
+      console.log("[setDayOff] Điều kiện tìm kiếm:", {
+        employeeId,
+        appointmentTime: { $gte: startOfDay, $lte: endOfDay },
+      });
+
+      const affectedAppointments = await Appointment.find({
+        employeeId,
+        appointmentTime: {
+          $gte: startOfDay,
+          $lte: endOfDay,
+        },
+      });
+      console.log(
+        "[setDayOff] Các appointment tìm được:",
+        affectedAppointments.map((a) => a._id.toString())
+      );
+
+      const result = await Appointment.updateMany(
+        {
+          employeeId,
+          appointmentTime: {
+            $gte: startOfDay,
+            $lte: endOfDay,
+          },
+        },
+        {
+          $unset: { employeeId: "" },
+        }
+      );
+      console.log(
+        "[setDayOff] Số lượng appointment bị xóa employeeId:",
+        result.modifiedCount
+      );
     }
 
     return {
       success: true,
-      message: `Đã thêm ngày nghỉ ${dateStr} vào excludedDates.`,
+      message: `Đã thêm ngày nghỉ ${dateStr} vào excludedDates và cập nhật các đơn hàng.`,
     };
   },
 

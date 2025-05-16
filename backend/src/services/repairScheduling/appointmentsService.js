@@ -159,7 +159,7 @@ const appointmentsService = {
     return update;
   },
 
-  async create(data) {
+  async createAppointment(data) {
     // Check employee availability before creating appointment
     if (data.employeeId && data.appointmentTime) {
       try {

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import scheduleService from "@/services/scheduleService";
 import dayjs from "dayjs";
 import CalendarContextMenu from "./CalendarContextMenu";
+import LeaveRequestDialog from "./LeaveRequestDialog";
 import { X, AlertCircle, TriangleAlert } from "lucide-react";
 
 const ScheduleCalendar = ({
@@ -17,6 +18,7 @@ const ScheduleCalendar = ({
     selectedDate || new Date()
   );
   const [openMenuDate, setOpenMenuDate] = useState(null);
+  const [leaveDialogDate, setLeaveDialogDate] = useState(null);
 
   const {
     data: scheduleResponse,
@@ -59,6 +61,13 @@ const ScheduleCalendar = ({
   };
 
   const handleSetDayOff = async (dateStr) => {
+    const item = scheduleData.find((d) => d.date === dateStr);
+    if (item?.appointmentCount > 0) {
+      setLeaveDialogDate(dateStr);
+      setOpenMenuDate(null);
+      return;
+    }
+
     try {
       console.log("[SetDayOff] Ngày gửi lên backend:", dateStr, typeof dateStr);
       const response = await scheduleService.setDayOff(employeeId, dateStr);
@@ -67,6 +76,17 @@ const ScheduleCalendar = ({
       refetch();
     } catch (error) {
       console.error("Lỗi khi đặt ngày nghỉ:", error);
+    }
+  };
+
+  const handleLeaveRequestConfirm = async () => {
+    if (!leaveDialogDate) return;
+    try {
+      await scheduleService.setDayOff(employeeId, leaveDialogDate);
+      setLeaveDialogDate(null);
+      refetch();
+    } catch (error) {
+      console.error("Lỗi khi xử lý yêu cầu nghỉ:", error);
     }
   };
 
@@ -218,6 +238,17 @@ const ScheduleCalendar = ({
           Nghỉ
         </div>
       </div>
+
+      <LeaveRequestDialog
+        isOpen={!!leaveDialogDate}
+        onClose={() => setLeaveDialogDate(null)}
+        onConfirm={handleLeaveRequestConfirm}
+        date={leaveDialogDate}
+        appointmentCount={
+          scheduleData.find((d) => d.date === leaveDialogDate)
+            ?.appointmentCount || 0
+        }
+      />
     </div>
   );
 };

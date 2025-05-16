@@ -7,7 +7,7 @@ import {
   User,
   Edit,
   Eye,
-  BookOpen,
+  Calendar,
   CreditCard,
   LogOut,
   RefreshCcw,
@@ -119,7 +119,7 @@ export function Header({ toggleSidebar, collapsed }) {
                 </Avatar>
                 <div className="flex-1">
                   {isLoading ? (
-                    <span className="text-sm font-medium">Loading...</span>
+                    <span className="text-sm font-medium">Đang tải...</span>
                   ) : (
                     <>
                       <h3 className="font-medium">{adminInfo.fullName}</h3>
@@ -127,7 +127,15 @@ export function Header({ toggleSidebar, collapsed }) {
                     </>
                   )}
                 </div>
-                <Button variant="ghost" size="icon" className="text-gray-500">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-gray-500"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.location.reload();
+                  }}
+                >
                   <RefreshCcw className="h-4 w-4" />
                 </Button>
               </div>
@@ -143,7 +151,7 @@ export function Header({ toggleSidebar, collapsed }) {
                   onClick={() => setActiveTab("profile")}
                 >
                   <User className="h-4 w-4" />
-                  Profile
+                  Hồ sơ
                 </button>
                 <button
                   className={cn(
@@ -169,7 +177,7 @@ export function Header({ toggleSidebar, collapsed }) {
                     <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
                     <circle cx="12" cy="12" r="3"></circle>
                   </svg>
-                  Setting
+                  Cài đặt
                 </button>
               </div>
 
@@ -179,35 +187,35 @@ export function Header({ toggleSidebar, collapsed }) {
                   onClick={() => navigate("/admin/profile/edit")}
                 >
                   <Edit className="h-4 w-4 mr-3" />
-                  Edit Profile
+                  Chỉnh sửa hồ sơ
                 </button>
                 <button
                   className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   onClick={() => navigate("/admin/profile/view")}
                 >
                   <Eye className="h-4 w-4 mr-3" />
-                  View Profile
+                  Xem hồ sơ
                 </button>
                 <button
                   className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   onClick={() => navigate("/admin/profile/social")}
                 >
-                  <BookOpen className="h-4 w-4 mr-3" />
-                  Social Profile
+                  <Calendar className="h-4 w-4 mr-3" />
+                  Lịch cá nhân
                 </button>
                 <button
                   className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   onClick={() => navigate("/admin/billing")}
                 >
                   <CreditCard className="h-4 w-4 mr-3" />
-                  Billing
+                  Thanh toán
                 </button>
                 <button
                   className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   onClick={() => setLogoutDialogOpen(true)}
                 >
                   <LogOut className="h-4 w-4 mr-3" />
-                  Logout
+                  Đăng xuất
                 </button>
               </div>
             </PopoverContent>

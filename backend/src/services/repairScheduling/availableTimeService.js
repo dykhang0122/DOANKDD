@@ -163,6 +163,13 @@ const availableTimeService = {
     };
   },
 
+  // Lấy thời gian khả dụng cho việc tư vấn
+  /* 
+    lưu ý: hàm đang đang gặp nhiều vấn đề và đăng ở bản thử nghiệm chưa được chạy
+    cần sửa lại để phù hợp với yêu cầu
+    cẩn sửa chữa lại logic cũng như cách tính toán thời gian khả dụng
+    tương lai sẽ được sửa lại và cập nhật lại
+   */
   async getAvailableConsultantTimes(employeeWorkScheduleId, dateStr) {
     const MAX_APPOINTMENTS_PER_SLOT = 5; // Tối đa 5 lịch hẹn cho mỗi slot 30 phút
 
