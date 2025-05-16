@@ -162,6 +162,90 @@ const availableTimeService = {
       busySlots,
     };
   },
+
+  async getAvailableConsultantTimes(employeeWorkScheduleId, dateStr) {
+    const MAX_APPOINTMENTS_PER_SLOT = 5; // Tối đa 5 lịch hẹn cho mỗi slot 30 phút
+
+    const date = dayjs(dateStr);
+    const formattedDate = date.format("YYYY-MM-DD");
+    const startOfDay = date.startOf("day").toDate();
+
+    // Lấy ca làm việc
+    const shift = await EmployeeWorkSchedule.findOne({
+      _id: employeeWorkScheduleId,
+      status: "Đang trực",
+      excludedDates: { $nin: [startOfDay] },
+    })
+      .populate("employeeId")
+      .populate({
+        path: "appointmentId",
+        populate: { path: "serviceId" },
+      });
+
+    if (!shift) {
+      return {
+        availableTimes: [],
+        shift: null,
+        busySlots: [],
+        message: "Nhân viên không có lịch trực trong ngày này",
+      };
+    }
+
+    // Tạo danh sách slot 30 phút trong ca làm việc
+    const slotList = [];
+    const shiftStartHour = parseInt((shift.startHour || "08:00").split(":")[0]);
+    const shiftEndHour = parseInt((shift.endHour || "17:00").split(":")[0]);
+    for (let hour = shiftStartHour; hour < shiftEndHour; hour++) {
+      slotList.push(`${hour.toString().padStart(2, "0")}:00`);
+      slotList.push(`${hour.toString().padStart(2, "0")}:30`);
+    }
+
+    // Tạo shiftStart, shiftEnd dạng local time
+    const shiftStart = dayjs(
+      `${dateStr}T${shift.startHour || "08:00"}`
+    ).toDate();
+    const shiftEnd = dayjs(`${dateStr}T${shift.endHour || "17:00"}`).toDate();
+
+    // Đếm số lượng appointment trong từng slot 30 phút
+    const slotCounts = {};
+    if (shift.appointmentId && shift.appointmentId.length > 0) {
+      for (const appt of shift.appointmentId) {
+        if (!appt || !appt.appointmentTime) continue;
+        const apptTime = dayjs(appt.appointmentTime);
+        const apptDate = apptTime.format("YYYY-MM-DD");
+        if (apptDate !== formattedDate) continue;
+        const hours = apptTime.hour();
+        const minutes = apptTime.minute();
+        const slot = `${hours.toString().padStart(2, "0")}:${
+          minutes < 30 ? "00" : "30"
+        }`;
+        slotCounts[slot] = (slotCounts[slot] || 0) + 1;
+      }
+    }
+
+    // Xác định slot đã đầy (>= 5 đơn)
+    const busySlots = Object.entries(slotCounts)
+      .filter(([_, count]) => count >= MAX_APPOINTMENTS_PER_SLOT)
+      .map(([slot]) => slot);
+
+    // Lọc ra các slot còn trống, nằm trong ca làm việc và chưa đủ 5 đơn
+    const availableTimes = slotList.filter((slot) => {
+      const slotTime = dayjs(`${dateStr}T${slot}:00`).toDate();
+      const count = slotCounts[slot] || 0;
+      return (
+        slotTime >= shiftStart &&
+        slotTime < shiftEnd &&
+        count < MAX_APPOINTMENTS_PER_SLOT
+      );
+    });
+
+    return {
+      availableTimes,
+      shift,
+      busySlots,
+      slotCounts, // Thêm thông tin số lượng cuộc hẹn mỗi slot để dễ debug
+    };
+  },
 };
 
 export default availableTimeService;

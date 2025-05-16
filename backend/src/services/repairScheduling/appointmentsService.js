@@ -5,6 +5,7 @@ import Service from "../../models/deviceService/service.model.js";
 import EmployeeWork from "../../models/repairScheduling/employeeWork.model.js";
 import availableTimeService from "./availableTimeService.js";
 import dayjs from "dayjs";
+import Employees from "../../models/humanResources/employees.model.js";
 
 const base = baseService(Appointment, {
   populateFields: ["userId", "deviceTemplateId", "serviceId", "employeeId"],
@@ -19,6 +20,17 @@ const appointmentsService = {
   ) {
     if (!employeeId || !appointmentTime) return false;
 
+    // Kiểm tra xem nhân viên có role là 2 không
+    const employee = await Employees.findById(employeeId);
+    if (!employee) {
+      throw new Error("Không tìm thấy thông tin nhân viên");
+    }
+
+    if (employee.role !== 2) {
+      // Nếu không phải nhân viên role 2, không cần kiểm tra trùng lịch
+      return true;
+    }
+
     // Convert appointmentTime to a Date object if it's a string
     const appointmentDate = new Date(appointmentTime);
 
@@ -28,7 +40,11 @@ const appointmentsService = {
 
     // Find employee work schedule
     const employeeWorkSchedule = await EmployeeWork.findOne({ employeeId });
-    if (!employeeWorkSchedule) return false;
+    if (!employeeWorkSchedule) {
+      throw new Error(
+        `Nhân viên ${employee.fullName} chưa có lịch làm việc được thiết lập`
+      );
+    }
 
     // Get available times for this employee on this date
     const { availableTimes, busySlots } =
@@ -60,37 +76,41 @@ const appointmentsService = {
     }
 
     // Check if the requested time hour is in the available times list
-    return availableTimes.includes(timeHour);
+    if (!availableTimes.includes(timeHour)) {
+      const formattedDate = dayjs(appointmentDate).format("DD/MM/YYYY");
+      throw new Error(
+        `Nhân viên ${employee.fullName} không có lịch trực vào lúc ${timeHour} ngày ${formattedDate}. ` +
+          `Các khung giờ có sẵn: ${availableTimes.join(", ")}`
+      );
+    }
+
+    return true;
   },
 
   async updateAppointmentAutoRepairStatus(id, data) {
     // If updating employee and appointment time, check availability first
     if (data.employeeId) {
-      // If appointment time is being updated
-      if (data.appointmentTime) {
-        const isAvailable = await this.checkEmployeeAvailability(
-          data.employeeId,
-          data.appointmentTime,
-          id
-        );
-
-        if (!isAvailable) {
-          throw new Error("Nhân viên không có sẵn vào thời gian này");
-        }
-      } else {
-        // If appointment time is not changing, still check availability with the existing time
-        const existingAppointment = await Appointment.findById(id);
-        if (existingAppointment && existingAppointment.appointmentTime) {
-          const isAvailable = await this.checkEmployeeAvailability(
+      try {
+        // If appointment time is being updated
+        if (data.appointmentTime) {
+          await this.checkEmployeeAvailability(
             data.employeeId,
-            existingAppointment.appointmentTime,
+            data.appointmentTime,
             id
           );
-
-          if (!isAvailable) {
-            throw new Error("Nhân viên không có sẵn vào thời gian đã đặt");
+        } else {
+          // If appointment time is not changing, still check availability with the existing time
+          const existingAppointment = await Appointment.findById(id);
+          if (existingAppointment && existingAppointment.appointmentTime) {
+            await this.checkEmployeeAvailability(
+              data.employeeId,
+              existingAppointment.appointmentTime,
+              id
+            );
           }
         }
+      } catch (error) {
+        throw new Error(`Không thể cập nhật lịch hẹn: ${error.message}`);
       }
     }
 
@@ -142,13 +162,13 @@ const appointmentsService = {
   async create(data) {
     // Check employee availability before creating appointment
     if (data.employeeId && data.appointmentTime) {
-      const isAvailable = await this.checkEmployeeAvailability(
-        data.employeeId,
-        data.appointmentTime
-      );
-
-      if (!isAvailable) {
-        throw new Error("Nhân viên không có sẵn vào thời gian này");
+      try {
+        await this.checkEmployeeAvailability(
+          data.employeeId,
+          data.appointmentTime
+        );
+      } catch (error) {
+        throw new Error(`Không thể tạo lịch hẹn: ${error.message}`);
       }
     }
 

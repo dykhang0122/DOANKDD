@@ -12,6 +12,12 @@ router.get(
   scheduleController.getAnAvailableTime
 );
 
+// Get Available Consultant Times
+router.get(
+  "/available-consultant-times",
+  scheduleController.getAvailableConsultantTimes
+);
+
 // Get Month Schedule
 router.get("/monthly-status", scheduleController.getMonthSchedule);
 

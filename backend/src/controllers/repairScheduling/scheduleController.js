@@ -41,6 +41,19 @@ const scheduleController = {
     }
   },
 
+  getAvailableConsultantTimes: async (req, res) => {
+    try {
+      const { employeeWorkScheduleId, date } = req.query;
+      const availableTime = await scheduleService.getAvailableConsultantTimes(
+        employeeWorkScheduleId,
+        date
+      );
+      res.status(200).json(availableTime);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
   setDayOff: async (req, res) => {
     try {
       const { employeeId, dateStr } = req.body;
