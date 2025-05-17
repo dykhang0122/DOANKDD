@@ -4,122 +4,105 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatTime, formatDate } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Clock, FileText } from "lucide-react";
+import ScheduleBoard from "@/components/calendar/ScheduleBoard";
+import ScheduleCalendar from "@/components/calendar/ScheduleCalendar";
+import scheduleService from "@/services/scheduleService";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 const ViewDialogEmployee = ({ open, onOpenChange, work }) => {
+  const [selectedDate, setSelectedDate] = useState(new Date(work?.startTime));
+
   if (!work) return null;
+
+  const formattedDate = selectedDate.toLocaleDateString("en-CA");
+
+  const { data: availableTimes = [], isLoading } = useQuery({
+    queryKey: ["availableTimes", work._id, formattedDate],
+    queryFn: () => scheduleService.getAnAvailableTime(work._id, formattedDate),
+  });
+
+  console.log("Ngày được chọn: >> ", formattedDate);
+  console.log("ID làm việc nhân viên được chọn: >> ", work._id);
+  console.log("Dư liệu lịch làm viên trong ngày hôm đó : >> ", availableTimes);
+
+  const scheduleItems =
+    work.appointmentId?.map((appointment) => ({
+      id: appointment._id,
+      timeSlot: appointment.appointmentTime,
+      task: appointment.serviceId?.serviceName || "N/A",
+      content: appointment.note || "",
+      customer: appointment.userId?.fullName || "Khách hàng",
+      device: appointment.deviceId?.deviceName || "N/A",
+      status: appointment.status,
+    })) || [];
+
+  const employeeId =
+    work.employeeId?._id || work.employeeId?.id || work.employeeId;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px]">
+      <DialogContent className="sm:max-w-[1400px] w-full">
         <DialogHeader>
-          <DialogTitle>Chi tiết lịch làm việc</DialogTitle>
+          <DialogTitle className="text-xl font-semibold">
+            Chi tiết lịch làm việc
+          </DialogTitle>
         </DialogHeader>
 
-        <div className="grid grid-cols-2 gap-6">
-          {/* Cột trái - Thông tin nhân viên */}
-          <div className="space-y-6">
-            <div className="flex flex-col items-center space-y-3">
-              <div className="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
-                {work.employeeId?.avatar_url ? (
-                  <img
-                    src={work.employeeId.avatar_url}
-                    alt="avatar"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-gray-400">avatar</span>
-                )}
-              </div>
-              <h3 className="text-lg font-medium">
-                {work.employeeId?.fullName || "N/A"}
-              </h3>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          {/* Thông tin nhân viên - chiếm ít diện tích */}
+          <div className="col-span-12 md:col-span-2 flex flex-col items-center justify-start space-y-3">
+            <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
+              {work.employeeId?.avatar_url ? (
+                <img
+                  src={work.employeeId.avatar_url}
+                  alt="avatar"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-gray-400 text-sm">avatar</span>
+              )}
             </div>
-
-            <div className="space-y-4 bg-gray-50 p-4 rounded-lg">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-gray-600">
-                  <Clock className="w-4 h-4" />
-                  <span>Thời gian làm việc</span>
-                </div>
-                <div className="font-medium">
-                  {formatTime(work.startTime)} - {formatTime(work.endTime)}
-                </div>
+            <h3 className="text-base font-semibold text-center break-words">
+              {work.employeeId?.fullName || "N/A"}
+            </h3>
+            <div>
+              <Badge
+                variant="secondary"
+                className="bg-yellow-50 text-xs px-2 py-1"
+              >
+                {work.status}
+              </Badge>
+            </div>
+            {work.note && (
+              <div className="text-xs text-gray-700 text-center mt-2">
+                {work.note}
               </div>
+            )}
+          </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-gray-600">
-                  <FileText className="w-4 h-4" />
-                  <span>Ngày</span>
-                </div>
-                <div className="font-medium">{formatDate(work.startTime)}</div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-gray-600">
-                  <FileText className="w-4 h-4" />
-                  <span>Trạng thái</span>
-                </div>
-                <div>
-                  <Badge variant="secondary" className="bg-yellow-50">
-                    {work.status}
-                  </Badge>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-gray-600">
-                  <FileText className="w-4 h-4" />
-                  <span>Ghi chú</span>
-                </div>
-                <div className="text-sm text-gray-700">
-                  {work.note || "Không có ghi chú"}
-                </div>
-              </div>
+          {/* Lịch calendar - chiếm vừa phải */}
+          <div className="col-span-12 md:col-span-4 flex flex-col items-center justify-start">
+            <div className="bg-white rounded-lg border p-4 w-full flex justify-center">
+              <ScheduleCalendar
+                employeeId={employeeId}
+                selectedDate={selectedDate}
+                onSelect={setSelectedDate}
+                className="rounded-md"
+                allowDayOffAction={true}
+              />
             </div>
           </div>
 
-          {/* Cột phải - Danh sách cuộc hẹn */}
-          <div>
-            <h4 className="font-medium mb-4">
-              Danh sách cuộc hẹn ({work.appointmentId?.length || 0})
-            </h4>
-            <ScrollArea className="h-[300px]">
-              {work.appointmentId && work.appointmentId.length > 0 ? (
-                <div className="space-y-3">
-                  {work.appointmentId.map((appointment) => (
-                    <div
-                      key={appointment._id}
-                      className="bg-white p-3 rounded-lg border"
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <h5 className="font-medium">
-                          {appointment.userId?.fullName || "Khách hàng"}
-                        </h5>
-                        <Badge variant="outline">
-                          {appointment.status || "pending"}
-                        </Badge>
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        <Clock className="w-4 h-4 inline mr-2" />
-                        {formatTime(appointment.appointmentTime)}
-                      </div>
-                      <div className="text-sm text-gray-600 mt-1">
-                        <FileText className="w-4 h-4 inline mr-2" />
-                        Dịch vụ: {appointment.serviceId?.serviceName || "N/A"}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center text-gray-500 py-4">
-                  Không có cuộc hẹn nào
-                </div>
-              )}
-            </ScrollArea>
+          {/* Lịch làm việc trong ngày - chiếm nhiều diện tích nhất */}
+          <div className="col-span-12 md:col-span-6 bg-white rounded-lg border p-2 overflow-x-auto">
+            <div className="min-w-[600px]">
+              <ScheduleBoard
+                date={selectedDate}
+                scheduleItems={scheduleItems}
+              />
+            </div>
           </div>
         </div>
       </DialogContent>

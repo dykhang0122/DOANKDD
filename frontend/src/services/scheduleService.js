@@ -9,6 +9,13 @@ const getAvailableTime = async (dateStr) => {
   return response.data;
 };
 
+const getAnAvailableTime = async (employeeWorkScheduleId, dateStr) => {
+  const response = await axios.get(
+    `${API_URL}/schedule/available-time/employee-work-schedule?employeeWorkScheduleId=${employeeWorkScheduleId}&date=${dateStr}`
+  );
+  return response.data;
+};
+
 const getMonthSchedule = async (employeeId, monthStr) => {
   const response = await axios.get(
     `${API_URL}/schedule/monthly-status?employeeId=${employeeId}&month=${monthStr}`
@@ -34,6 +41,7 @@ const removeDayOff = async (employeeId, dateStr) => {
 
 export default {
   getAvailableTime,
+  getAnAvailableTime,
   getMonthSchedule,
   setDayOff,
   removeDayOff,

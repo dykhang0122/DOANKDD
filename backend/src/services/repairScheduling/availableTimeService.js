@@ -156,10 +156,17 @@ const availableTimeService = {
       );
     });
 
+    // Lấy tất cả lịch hẹn trong ngày
+    const appointmentToday = (shift.appointmentId || []).filter((appt) => {
+      const apptDate = dayjs(appt.appointmentTime).format("YYYY-MM-DD");
+      return apptDate === dateStr;
+    });
+
     return {
       availableTimes,
       shift,
       busySlots,
+      appointmentToday,
     };
   },
 
