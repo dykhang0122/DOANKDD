@@ -103,7 +103,7 @@ const availableTimeService = {
       .populate("employeeId")
       .populate({
         path: "appointmentId",
-        populate: { path: "serviceId" },
+        populate: [{ path: "userId" }, { path: "serviceId" }],
       });
 
     if (!shift) {

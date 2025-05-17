@@ -13,30 +13,34 @@ import {
 import TimeSlot from "./TimeSlot";
 
 const ScheduleBoard = ({ date, scheduleItems }) => {
-  // Format the date for display - showing full date in Vietnamese locale
   const formattedDate = format(date, "dd 'tháng' M, yyyy", { locale: vi });
 
-  // Create an object mapping timeSlots to their respective items
+  // Nhóm các lịch theo giờ
   const scheduleMap = scheduleItems.reduce((acc, item) => {
-    acc[item.timeSlot] = item;
+    const localDate = new Date(item.timeSlot);
+    const hours = localDate.getHours().toString().padStart(2, "0");
+    const minutes = localDate.getMinutes().toString().padStart(2, "0");
+    const timeKey = `${hours}:${minutes}`;
+
+    if (!acc[timeKey]) {
+      acc[timeKey] = [];
+    }
+    acc[timeKey].push(item);
     return acc;
   }, {});
 
-  // Generate all hourly time slots from 8:00 to 17:00
+  // Tạo danh sách khung giờ từ 08:00 đến 17:00
   const allTimeSlots = Array.from({ length: 10 }, (_, i) => {
     const hour = i + 8;
-    const timeSlot = `${hour}:00 - ${hour + 1}:00`;
+    const timeKey = `${hour.toString().padStart(2, "0")}:00`;
+    const displayTime = `${timeKey} - ${String(hour + 1).padStart(2, "0")}:00`;
+
+    const scheduleItemsAtSlot = scheduleMap[timeKey] || [];
+
     return {
-      timeSlot,
-      scheduleItem: scheduleMap[timeSlot] || {
-        id: `empty-${hour}`,
-        timeSlot,
-        task: "",
-        content: "",
-        customer: "",
-        device: "",
-        status: "",
-      },
+      timeKey,
+      displayTime,
+      scheduleItems: scheduleItemsAtSlot,
     };
   });
 
@@ -51,7 +55,7 @@ const ScheduleBoard = ({ date, scheduleItems }) => {
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50">
@@ -65,7 +69,7 @@ const ScheduleBoard = ({ date, scheduleItems }) => {
                   Khách hàng
                 </TableHead>
                 <TableHead className="py-3 px-4 text-left font-semibold text-gray-600">
-                  Nội dung
+                  Ghi chú
                 </TableHead>
                 <TableHead className="py-3 px-4 text-center font-semibold text-gray-600">
                   Trạng thái
@@ -73,17 +77,35 @@ const ScheduleBoard = ({ date, scheduleItems }) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {allTimeSlots.map(({ timeSlot, scheduleItem }, index) => (
-                <TimeSlot
-                  key={scheduleItem.id}
-                  timeSlot={timeSlot}
-                  task={scheduleItem.task}
-                  content={scheduleItem.content}
-                  customer={scheduleItem.customer}
-                  status={scheduleItem.status}
-                  isEven={index % 2 === 0}
-                />
-              ))}
+              {allTimeSlots.map(({ displayTime, scheduleItems }, index) =>
+                scheduleItems.length > 0 ? (
+                  scheduleItems.map((item, idx) => (
+                    <TimeSlot
+                      key={item.id}
+                      timeSlot={displayTime}
+                      showTimeSlot={idx === 0}
+                      task={item.task}
+                      content={item.content}
+                      customer={item.customer}
+                      description={item.description}
+                      status={item.status}
+                      isEven={(index + idx) % 2 === 0}
+                    />
+                  ))
+                ) : (
+                  <TimeSlot
+                    key={`empty-${displayTime}`}
+                    timeSlot={displayTime}
+                    showTimeSlot={true}
+                    task=""
+                    content=""
+                    customer=""
+                    description=""
+                    status=""
+                    isEven={index % 2 === 0}
+                  />
+                )
+              )}
             </TableBody>
           </Table>
         </div>
