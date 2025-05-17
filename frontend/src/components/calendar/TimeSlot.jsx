@@ -10,7 +10,8 @@ import {
 const TimeSlot = ({
   timeSlot,
   showTimeSlot = true,
-  task,
+  serviceName,
+  phoneNumber,
   content,
   customer = "",
   description = "",
@@ -31,10 +32,10 @@ const TimeSlot = ({
         {showTimeSlot ? timeSlot : "."}
       </TableCell>
       <TableCell className="py-3 px-4 font-medium border-r border-schedule-border">
-        {task}
+        {serviceName}
       </TableCell>
       <TableCell className="py-3 px-4 border-r border-schedule-border">
-        {customer}
+        {customer} - {phoneNumber}
       </TableCell>
       <TableCell className="py-3 px-4 border-r border-schedule-border max-w-[240px] truncate">
         <TooltipProvider>
@@ -47,7 +48,7 @@ const TimeSlot = ({
             <TooltipContent
               side="top"
               align="start"
-              className="max-w-sm whitespace-pre-wrap break-words text-sm"
+              className="max-w-sm whitespace-pre-wrap break-words text-sm border-t border-gray-500"
             >
               {description || "Không có ghi chú"}
             </TooltipContent>
@@ -59,9 +60,9 @@ const TimeSlot = ({
           <Badge
             variant="outline"
             className={`px-3 py-1 rounded-full ${
-              status === "Đã xác nhận"
-                ? "bg-blue-100 text-blue-600 border-blue-200"
-                : "bg-gray-100 text-gray-600 border-gray-200"
+              status === "confirmed"
+                ? "bg-green-100 text-green-700 border-green-200"
+                : "bg-yellow-100 text-yellow-700 border-yellow-200"
             }`}
           >
             {status}

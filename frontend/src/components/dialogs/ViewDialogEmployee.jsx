@@ -34,7 +34,8 @@ const ViewDialogEmployee = ({ open, onOpenChange, work }) => {
     ? availableTimes.appointmentToday.map((item) => ({
         id: item._id,
         timeSlot: item.appointmentTime, // Truyền thẳng, để ScheduleBoard xử lý
-        task: item.serviceId?.serviceName || "N/A",
+        serviceName: item.serviceId?.serviceName || "N/A",
+        phoneNumber: item.userId?.phoneNumber || "N/A",
         content: item.description || "",
         customer: item.userId?.fullName || "Khách hàng",
         description: item.description || "N/A",
@@ -86,7 +87,9 @@ const ViewDialogEmployee = ({ open, onOpenChange, work }) => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="text-gray-400 text-2xl">✚</span>
+                  <span className="text-gray-400 text-2xl">
+                    {work.employeeId?.lastName?.charAt(0) || "?"}
+                  </span>
                 )}
               </div>
               <div className="text-base font-bold text-center mb-1">

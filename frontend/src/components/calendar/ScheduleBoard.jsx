@@ -84,7 +84,8 @@ const ScheduleBoard = ({ date, scheduleItems }) => {
                       key={item.id}
                       timeSlot={displayTime}
                       showTimeSlot={idx === 0}
-                      task={item.task}
+                      serviceName={item.serviceName}
+                      phoneNumber={item.phoneNumber}
                       content={item.content}
                       customer={item.customer}
                       description={item.description}
@@ -97,7 +98,8 @@ const ScheduleBoard = ({ date, scheduleItems }) => {
                     key={`empty-${displayTime}`}
                     timeSlot={displayTime}
                     showTimeSlot={true}
-                    task=""
+                    serviceName=""
+                    phoneNumber=""
                     content=""
                     customer=""
                     description=""
