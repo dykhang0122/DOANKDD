@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,7 @@ import Navbar from "@/components/layout/user/Navbar";
 import Footer from "@/components/layout/user/Footer";
 import appointmentService from "@/services/appointmentService";
 import OrderTracking from "@/components/layout/user/profile/OrderTracking";
+import { useSearchParams } from "react-router-dom";
 
 const LookUp = () => {
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -25,23 +26,15 @@ const LookUp = () => {
   const [searchResult, setSearchResult] = useState(null);
   const [error, setError] = useState("");
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
+  // 🔍 Tách phần gọi API thành hàm riêng
+  const doLookup = async (phone, code) => {
     setError("");
     setSearchResult(null);
-
-    if (!phoneNumber.trim() || !orderCode.trim()) {
-      setError("Vui lòng nhập đủ thông tin số điện thoại và mã tra cứu");
-      return;
-    }
-
     setIsSearching(true);
     try {
-      const result = await appointmentService.lookupAppointment(
-        phoneNumber,
-        orderCode
-      );
+      const result = await appointmentService.lookupAppointment(phone, code);
       if (result && result.appointment) {
         setSearchResult(result);
       } else {
@@ -53,6 +46,25 @@ const LookUp = () => {
       setIsSearching(false);
     }
   };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (!phoneNumber.trim() || !orderCode.trim()) {
+      setError("Vui lòng nhập đủ thông tin số điện thoại và mã tra cứu");
+      return;
+    }
+    doLookup(phoneNumber, orderCode);
+  };
+
+  useEffect(() => {
+    const phone = searchParams.get("phone");
+    const code = searchParams.get("code");
+    if (phone) setPhoneNumber(phone);
+    if (code) setOrderCode(code);
+    if (phone && code) {
+      doLookup(phone, code); // ✅ Tự động tra cứu nếu có param
+    }
+  }, [searchParams]);
 
   return (
     <>
@@ -116,7 +128,6 @@ const LookUp = () => {
                     </h2>
 
                     <div className="grid md:grid-cols-3 gap-6 text-sm">
-                      {/* Thiết bị */}
                       <div className="flex items-start gap-3">
                         <Laptop className="text-purple-500 mt-1" size={20} />
                         <div>
@@ -127,7 +138,6 @@ const LookUp = () => {
                         </div>
                       </div>
 
-                      {/* Dịch vụ */}
                       <div className="flex items-start gap-3">
                         <Wrench className="text-purple-500 mt-1" size={20} />
                         <div>
@@ -138,16 +148,16 @@ const LookUp = () => {
                         </div>
                       </div>
 
-                      {/* Trạng thái */}
                       <div className="flex items-start gap-3">
                         <Loader className="text-purple-500 mt-1" size={20} />
                         <div>
                           <p className="text-gray-400">Trạng thái</p>
-                          <p className="font-medium">{repairStatus?.status}</p>
+                          <p className="font-medium">
+                            {repairStatus?.status || "Đang xử lý"}
+                          </p>
                         </div>
                       </div>
 
-                      {/* Ngày đặt */}
                       <div className="flex items-start gap-3">
                         <Calendar className="text-purple-500 mt-1" size={20} />
                         <div>
@@ -160,26 +170,27 @@ const LookUp = () => {
                         </div>
                       </div>
 
-                      {/* Hoàn thành */}
                       <div className="flex items-start gap-3">
                         <Clock className="text-purple-500 mt-1" size={20} />
                         <div>
                           <p className="text-gray-400">Hoàn thành</p>
                           <p className="font-medium">
-                            {new Date(
-                              repairStatus?.estimatedCompletionTime
-                            ).toLocaleString("vi-VN")}
+                            {repairStatus?.estimatedCompletionTime
+                              ? new Date(
+                                  repairStatus.estimatedCompletionTime
+                                ).toLocaleString("vi-VN")
+                              : "Chưa có"}
                           </p>
                         </div>
                       </div>
 
-                      {/* Kỹ thuật viên */}
                       <div className="flex items-start gap-3">
                         <User className="text-purple-500 mt-1" size={20} />
                         <div>
                           <p className="text-gray-400">Kỹ thuật viên</p>
                           <p className="font-medium">
-                            {appointment.employeeId?.fullName}
+                            {appointment.employeeId?.fullName ||
+                              "Chưa phân công"}
                           </p>
                         </div>
                       </div>
@@ -194,7 +205,7 @@ const LookUp = () => {
               );
             })()}
 
-          {!searchResult && (
+          {!searchResult && !isSearching && (
             <div className="mt-8 text-center text-sm text-gray-600">
               <p>Vui lòng nhập đầy đủ thông tin để tra cứu đơn hàng của bạn</p>
             </div>
