@@ -2,12 +2,19 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+} from "react-router-dom";
 import EmployeeLayout from "@/components/EmployeeLayout";
 import NotFound from "./pages/NotFound";
 import RequireEmployee from "./components/RequireEmployee";
 import Login from "./pages/Login";
 import UnresolvedOrders from "./components/orders/UnresolvedOrders";
+import EmployeeRouter from "@/routers/EmployeeRouter";
 
 const queryClient = new QueryClient();
 
@@ -28,10 +35,20 @@ const App = () => (
                 <EmployeeLayout />
               </RequireEmployee>
             }
-          />
-
+          >
+            <Route path="dashboard" element={<EmployeeRouter />} />
+            <Route path="unresolved-orders" element={<EmployeeRouter />} />
+            <Route path="customers" element={<EmployeeRouter />} />
+            <Route path="conversations" element={<EmployeeRouter />} />
+            <Route path="calls" element={<EmployeeRouter />} />
+            <Route path="emails" element={<EmployeeRouter />} />
+            <Route path="personal-calendar" element={<EmployeeRouter />} />
+            <Route path="analytics" element={<EmployeeRouter />} />
+            <Route path="settings" element={<EmployeeRouter />} />
+            <Route path="help" element={<EmployeeRouter />} />
+            <Route index element={<Navigate to="dashboard" replace />} />
+          </Route>
           <Route path="/orders/:orderId" element={<UnresolvedOrders />} />
-
           {/* Route mặc định khi không khớp */}
           <Route path="*" element={<NotFound />} />
         </Routes>

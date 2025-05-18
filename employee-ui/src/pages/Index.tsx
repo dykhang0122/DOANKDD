@@ -1,88 +1,36 @@
-import { useState } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
-import Dashboard from "./Dashboard";
-import Conversations from "@/components/conversations/Conversations";
-import Customers from "@/components/customers/Customers";
-import Calls from "@/components/calls/Calls";
-import Orders from "@/components/orders/Order";
+import EmployeeRouter from "@/routers/EmployeeRouter";
+import { useLocation } from "react-router-dom";
+import { useState } from "react";
+
+const TITLES: Record<string, string> = {
+  dashboard: "Dashboard",
+  "unresolved-orders": "Unresolved Orders",
+  customers: "Customers",
+  conversations: "Conversations",
+  calls: "Calls",
+  emails: "Emails",
+  analytics: "Analytics",
+  settings: "Settings",
+  help: "Help & Support",
+};
 
 const Index = () => {
-  const [activeItem, setActiveItem] = useState("dashboard");
-
-  const getTitle = () => {
-    switch (activeItem) {
-      case "dashboard":
-        return "Dashboard";
-      case "unresolved-orders":
-        return "Unresolved Orders";
-      case "customers":
-        return "Customers";
-      case "conversations":
-        return "Conversations";
-      case "calls":
-        return "Calls";
-      case "emails":
-        return "Emails";
-      case "analytics":
-        return "Analytics";
-      case "settings":
-        return "Settings";
-      case "help":
-        return "Help & Support";
-      default:
-        return "Dashboard";
-    }
-  };
-
-  const renderContent = () => {
-    switch (activeItem) {
-      case "dashboard":
-        return <Dashboard />;
-      case "unresolved-orders":
-        return <Orders />;
-      case "customers":
-        return <Customers />;
-      case "conversations":
-        return <Conversations />;
-      case "calls":
-        return <Calls />;
-      case "emails":
-        return (
-          <div className="flex items-center justify-center h-64 text-muted-foreground">
-            Email management coming soon
-          </div>
-        );
-      case "analytics":
-        return (
-          <div className="flex items-center justify-center h-64 text-muted-foreground">
-            Analytics dashboard coming soon
-          </div>
-        );
-      case "settings":
-        return (
-          <div className="flex items-center justify-center h-64 text-muted-foreground">
-            Settings panel coming soon
-          </div>
-        );
-      case "help":
-        return (
-          <div className="flex items-center justify-center h-64 text-muted-foreground">
-            Help documentation coming soon
-          </div>
-        );
-      default:
-        return <Dashboard />;
-    }
-  };
+  const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
+  // Lấy phần sau cùng của path để xác định tiêu đề
+  const path =
+    location.pathname.split("/").filter(Boolean).pop() || "dashboard";
+  const title = TITLES[path] || "Dashboard";
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <Sidebar activeItem={activeItem} setActiveItem={setActiveItem} />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header title={getTitle()} />
+      <Sidebar collapsed={collapsed} />
+      <div className="flex-1 flex flex-col overflow-hidden transition-all duration-200">
+        <Header title={title} onToggleSidebar={() => setCollapsed((c) => !c)} />
         <main className="flex-1 overflow-y-auto p-6 bg-slate-50">
-          {renderContent()}
+          <EmployeeRouter />
         </main>
       </div>
     </div>

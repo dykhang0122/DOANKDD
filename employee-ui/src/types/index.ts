@@ -92,3 +92,22 @@ export interface ApiResponse<T> {
   status: string;
   data: T;
 }
+
+export interface Shift {
+  _id: string;
+  employeeId: User;
+  startTime: string;
+  endTime: string;
+  startHour: string;
+  endHour: string;
+  excludedDates: string[];
+  appointmentId: Appointment[];
+  status: string;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+export * from "./schedule";
+export * from "./calendar";

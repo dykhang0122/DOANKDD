@@ -21,6 +21,9 @@ router.get(
   employeeWorkController.getEmployeeWork
 );
 
+// Get my employee work schedule
+router.get("/my", checkAccessToken, employeeWorkController.getMyEmployeeWork);
+
 // Get a specific employee work schedule by ID
 router.get("/:id", employeeWorkController.getEmployeeWorkById);
 

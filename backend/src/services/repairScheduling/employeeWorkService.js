@@ -6,6 +6,22 @@ const base = baseService(EmployeeWorkSchedule, {
 });
 const employeeWorkService = {
   ...base,
+  async findMany(filter = {}) {
+    return EmployeeWorkSchedule.find(filter).populate([
+      {
+        path: "employeeId",
+        select: "-password -refreshToken",
+      },
+      {
+        path: "appointmentId",
+        populate: [
+          { path: "userId", select: "-password -refreshToken" },
+          { path: "deviceTemplateId" },
+          { path: "serviceId" },
+        ],
+      },
+    ]);
+  },
 };
 
 export default employeeWorkService;
