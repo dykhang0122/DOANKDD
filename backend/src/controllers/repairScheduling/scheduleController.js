@@ -1,11 +1,23 @@
 import scheduleService from "../../services/repairScheduling/scheduleService.js";
 
 const scheduleController = {
-  getAvailableTime: async (req, res) => {
+  getAvailableTimeByDate: async (req, res) => {
     try {
       const { date } = req.query;
-      const availableTime = await scheduleService.getAvailableTime(date);
+      const availableTime = await scheduleService.getAvailableTimeByDate(date);
       console.log(availableTime);
+      res.status(200).json(availableTime);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  getAvailableTimeByMonth: async (req, res) => {
+    try {
+      const { month } = req.query;
+      const availableTime = await scheduleService.getAvailableTimeByMonth(
+        month
+      );
       res.status(200).json(availableTime);
     } catch (error) {
       res.status(500).json({ message: error.message });

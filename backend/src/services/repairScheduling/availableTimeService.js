@@ -1,9 +1,14 @@
 import dayjs from "dayjs";
 import Appointment from "../../models/repairScheduling/appointments.model.js";
 import EmployeeWorkSchedule from "../../models/repairScheduling/employeeWork.model.js";
+import isSameOrAfter from "dayjs/plugin/isSameOrAfter.js";
+import isSameOrBefore from "dayjs/plugin/isSameOrBefore.js";
+
+dayjs.extend(isSameOrAfter);
+dayjs.extend(isSameOrBefore);
 
 const availableTimeService = {
-  async getAvailableTime(dateStr) {
+  async getAvailableTimeByDate(dateStr) {
     const date = dayjs(dateStr);
     const startOfDay = date.startOf("day").toDate();
     const endOfDay = date.endOf("day").toDate();
@@ -67,6 +72,117 @@ const availableTimeService = {
       shifts,
       fullSlots: busySlotMap,
     };
+  },
+
+  async getAvailableTimeByMonth(monthStr) {
+    const date = dayjs(monthStr);
+    const daysInMonth = date.daysInMonth();
+    const result = {};
+
+    // Khung giờ làm việc mặc định mỗi ngày
+    const slotList = [];
+    for (let hour = 8; hour < 17; hour++) {
+      slotList.push(`${hour.toString().padStart(2, "0")}:00`);
+    }
+
+    // Lấy tất cả lịch trực đang hoạt động trong tháng của kỹ thuật viên (role == 2)
+    const shifts = await EmployeeWorkSchedule.find({
+      status: "Đang trực",
+    })
+      .populate({
+        path: "employeeId",
+        match: { role: 2 },
+        select: "fullName role",
+      })
+      .populate({
+        path: "appointmentId",
+        populate: { path: "serviceId" },
+      });
+
+    // Lọc bỏ các ca làm việc không có employeeId (do không match với role == 2)
+    const validShifts = shifts.filter((shift) => shift.employeeId);
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const currentDate = date.date(day);
+      const dateStr = currentDate.format("YYYY-MM-DD");
+      const startOfDay = currentDate.startOf("day").toDate();
+
+      // Lọc các ca làm việc không bị exclude trong ngày
+      const dailyShifts = validShifts.filter(
+        (shift) =>
+          !shift.excludedDates?.some((excludedDate) =>
+            dayjs(excludedDate).isSame(startOfDay, "day")
+          )
+      );
+
+      const busySlotMap = {};
+
+      for (const shift of dailyShifts) {
+        const techName = shift.employeeId?.fullName || "Kỹ thuật viên";
+        const shiftStart = new Date(
+          `${dateStr}T${shift.startHour || "08:00"}:00`
+        );
+        const shiftEnd = new Date(`${dateStr}T${shift.endHour || "17:00"}:00`);
+
+        for (const slot of slotList) {
+          const slotTime = new Date(`${dateStr}T${slot}:00`);
+
+          if (slotTime < shiftStart || slotTime >= shiftEnd) continue;
+
+          const isBusy = (shift.appointmentId || []).some((appt) => {
+            const bufferTime = 15;
+            const apptStart = appt.appointmentTime;
+            const duration =
+              (appt.serviceId?.estimatedDuration || 60) + bufferTime;
+            const apptEnd = new Date(apptStart.getTime() + duration * 60000);
+            return slotTime >= apptStart && slotTime < apptEnd;
+          });
+
+          if (isBusy) {
+            if (!busySlotMap[slot]) busySlotMap[slot] = [];
+            busySlotMap[slot].push(techName);
+          }
+        }
+      }
+
+      // Tìm các khung giờ còn ít nhất 1 người rảnh
+      const availableTimes = slotList.filter((slot) => {
+        const busyCount = busySlotMap[slot]?.length || 0;
+        return busyCount < dailyShifts.length;
+      });
+
+      // Tính toán trạng thái của ngày
+      let status = "off";
+      if (availableTimes.length > 0) {
+        status =
+          availableTimes.length <= 4
+            ? "semi_busy"
+            : availableTimes.length <= 7
+            ? "light_busy"
+            : "available";
+      }
+
+      // Đếm số lượng lịch hẹn trong ngày
+      const appointmentCount = dailyShifts.reduce((count, shift) => {
+        return (
+          count +
+          (shift.appointmentId || []).filter((appt) =>
+            dayjs(appt.appointmentTime).isSame(currentDate, "day")
+          ).length
+        );
+      }, 0);
+
+      result[dateStr] = {
+        status,
+        availableTimesCount: availableTimes.length,
+        appointmentCount,
+        totalTechs: dailyShifts.length,
+        slots: availableTimes,
+        fullSlots: busySlotMap,
+      };
+    }
+
+    return { days: result };
   },
 
   async getAnAvailableTime(employeeWorkScheduleId, dateStr) {

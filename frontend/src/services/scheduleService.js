@@ -2,9 +2,16 @@ import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const getAvailableTime = async (dateStr) => {
+const getAvailableTimeByDate = async (dateStr) => {
   const response = await axios.get(
-    `${API_URL}/schedule/available-time?date=${dateStr}`
+    `${API_URL}/schedule/available-time/by-date?date=${dateStr}`
+  );
+  return response.data;
+};
+
+const getAvailableTimeByMonth = async (monthStr) => {
+  const response = await axios.get(
+    `${API_URL}/schedule/available-time/by-month?month=${monthStr}`
   );
   return response.data;
 };
@@ -40,7 +47,8 @@ const removeDayOff = async (employeeId, dateStr) => {
 };
 
 export default {
-  getAvailableTime,
+  getAvailableTimeByDate,
+  getAvailableTimeByMonth,
   getAnAvailableTime,
   getMonthSchedule,
   setDayOff,

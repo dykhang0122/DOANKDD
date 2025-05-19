@@ -7,8 +7,17 @@ import Appointment from "../../models/repairScheduling/appointments.model.js";
 dayjs.extend(utc);
 
 const scheduleService = {
-  getAvailableTime: async (dateStr) => {
-    const availableTime = await availableTimeService.getAvailableTime(dateStr);
+  getAvailableTimeByDate: async (dateStr) => {
+    const availableTime = await availableTimeService.getAvailableTimeByDate(
+      dateStr
+    );
+    return availableTime;
+  },
+
+  getAvailableTimeByMonth: async (monthStr) => {
+    const availableTime = await availableTimeService.getAvailableTimeByMonth(
+      monthStr
+    );
     return availableTime;
   },
 

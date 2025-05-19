@@ -3,8 +3,17 @@ import { Router } from "express";
 
 const router = Router();
 
-// Get Available Time
-router.get("/available-time", scheduleController.getAvailableTime);
+// Get Available Time By Date
+router.get(
+  "/available-time/by-date",
+  scheduleController.getAvailableTimeByDate
+);
+
+// Get Available Time By Month
+router.get(
+  "/available-time/by-month",
+  scheduleController.getAvailableTimeByMonth
+);
 
 // Get An Available Time
 router.get(
