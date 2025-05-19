@@ -65,7 +65,7 @@ export interface Appointment {
   userId: User;
   deviceTemplateId: DeviceTemplate;
   serviceId: Service;
-  employeeId?: Employee;
+  employeeId?: string | Employee;
   appointmentTime: string;
   description: string;
   imageUrls: string[];
@@ -107,6 +107,10 @@ export interface Shift {
   createdAt: string;
   updatedAt: string;
   __v: number;
+}
+export interface AvailableTimeData {
+  timeSlots: string[];
+  appointmentToday?: Appointment[];
 }
 
 export * from "./schedule";

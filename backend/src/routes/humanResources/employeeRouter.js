@@ -20,12 +20,7 @@ router.post("/login", EmployeeController.loginEmployee);
 router.get("/:id", checkAccessToken, EmployeeController.getEmployee);
 
 // Get All Employees
-router.get(
-  "/",
-  checkAccessToken,
-  checkRole("admin"),
-  EmployeeController.getAllEmployees
-);
+router.get("/", checkAccessToken, EmployeeController.getAllEmployees);
 
 // Update Employee
 router.put("/:id", checkAccessToken, EmployeeController.updateEmployee);

@@ -20,6 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, CheckCircle2, AlertCircle, XCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import ConfirmDialog from "@/components/dialog/ConfirmDialog";
+import ConfirmOrderDialog from "@/components/orders/ConfirmOrderDialog";
 
 const StatusBadge = ({ status }: { status: string }) => {
   const getStatusStyles = () => {
@@ -54,6 +55,7 @@ const OrderDetail = () => {
     "confirm" | "cancel"
   >("confirm");
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
 
   const {
     data: appointment,
@@ -78,9 +80,30 @@ const OrderDetail = () => {
             ? "Đã xác nhận đơn hàng!"
             : "Đã hủy xác nhận đơn hàng!",
       });
-      setConfirmationOpen(false);
     } catch (error) {
       console.error("Lỗi cập nhật trạng thái:", error);
+      toast({
+        title: "Lỗi",
+        description: "Không thể cập nhật trạng thái đơn hàng.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleConfirmWithEmployee = async (employeeId: string) => {
+    if (!appointment) return;
+    try {
+      await updateAppointment(appointment._id, {
+        status: "confirmed",
+        employeeId: employeeId,
+      });
+      await refetch();
+      toast({
+        title: "Thành công",
+        description: "Đã xác nhận đơn hàng!",
+      });
+      setConfirmDialogOpen(false);
+    } catch (error) {
       toast({
         title: "Lỗi",
         description: "Không thể cập nhật trạng thái đơn hàng.",
@@ -99,7 +122,7 @@ const OrderDetail = () => {
         <p className="text-muted-foreground mb-4">
           Đơn hàng bạn tìm không tồn tại hoặc đã bị xóa.
         </p>
-        <Button onClick={() => navigate("/orders")}>
+        <Button onClick={() => navigate("/unresolved-orders")}>
           <ArrowLeft className="h-4 w-4 mr-2" />
           Quay lại danh sách
         </Button>
@@ -153,22 +176,14 @@ const OrderDetail = () => {
         </Button>
 
         {appointment.status === "pending" ? (
-          <Button
-            onClick={() => {
-              setConfirmationType("confirm");
-              setConfirmationOpen(true);
-            }}
-          >
+          <Button onClick={() => setConfirmDialogOpen(true)}>
             <CheckCircle2 className="h-4 w-4 mr-2" />
             Xác nhận đơn
           </Button>
         ) : appointment.status === "confirmed" ? (
           <Button
             variant="destructive"
-            onClick={() => {
-              setConfirmationType("cancel");
-              setConfirmationOpen(true);
-            }}
+            onClick={() => handleUpdateStatus("pending")}
           >
             <XCircle className="h-4 w-4 mr-2" />
             Hủy xác nhận
@@ -294,7 +309,7 @@ const OrderDetail = () => {
               </div>
 
               {/* Kỹ thuật viên */}
-              {employee && (
+              {employee && typeof employee !== "string" && (
                 <div>
                   <div className="flex items-center gap-2 text-muted-foreground mb-1">
                     <Wrench className="w-4 h-4" />
@@ -326,29 +341,12 @@ const OrderDetail = () => {
         </div>
       </div>
 
-      {/* Confirmation Dialogs */}
-      <ConfirmDialog
-        open={confirmationOpen}
-        onOpenChange={setConfirmationOpen}
-        title={
-          confirmationType === "confirm"
-            ? "Xác nhận đơn hàng"
-            : "Hủy xác nhận đơn hàng"
-        }
-        description={
-          confirmationType === "confirm"
-            ? `Bạn có chắc muốn xác nhận đơn của khách hàng ${customer.fullName}?`
-            : `Bạn có chắc muốn hủy xác nhận đơn của khách hàng ${customer.fullName}?`
-        }
-        confirmText={
-          confirmationType === "confirm" ? "Xác nhận" : "Hủy xác nhận"
-        }
-        cancelText="Đóng"
-        onConfirm={() =>
-          handleUpdateStatus(
-            confirmationType === "confirm" ? "confirmed" : "pending"
-          )
-        }
+      {/* Dialog chọn nhân viên xác nhận */}
+      <ConfirmOrderDialog
+        open={confirmDialogOpen}
+        onClose={() => setConfirmDialogOpen(false)}
+        onConfirm={handleConfirmWithEmployee}
+        order={appointment}
       />
     </div>
   );
