@@ -14,12 +14,7 @@ router.post(
 );
 
 // Get all employee work schedules
-router.get(
-  "/",
-  checkAccessToken,
-  checkRole("admin"),
-  employeeWorkController.getEmployeeWork
-);
+router.get("/", checkAccessToken, employeeWorkController.getEmployeeWork);
 
 // Get my employee work schedule
 router.get("/my", checkAccessToken, employeeWorkController.getMyEmployeeWork);

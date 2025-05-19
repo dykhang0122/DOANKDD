@@ -19,10 +19,13 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, CheckCircle2, AlertCircle, XCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import ConfirmDialog from "@/components/dialog/ConfirmDialog";
 import ConfirmOrderDialog from "@/components/orders/ConfirmOrderDialog";
 
-const StatusBadge = ({ status }: { status: string }) => {
+interface StatusBadgeProps {
+  status: string;
+}
+
+const StatusBadge = ({ status }: StatusBadgeProps) => {
   const getStatusStyles = () => {
     switch (status) {
       case "pending":
@@ -104,9 +107,15 @@ const OrderDetail = () => {
       });
       setConfirmDialogOpen(false);
     } catch (error) {
+      let errorMsg = "Không thể cập nhật trạng thái đơn hàng.";
+      if (error?.response?.data?.message) {
+        errorMsg = error.response.data.message;
+      } else if (error?.message) {
+        errorMsg = error.message;
+      }
       toast({
         title: "Lỗi",
-        description: "Không thể cập nhật trạng thái đơn hàng.",
+        description: errorMsg,
         variant: "destructive",
       });
     }

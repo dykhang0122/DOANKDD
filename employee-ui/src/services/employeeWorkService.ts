@@ -11,6 +11,14 @@ const createEmployeeWork = async (employeeWork) => {
   return response.data;
 };
 
+const getAllEmployeeWorks = async () => {
+  const token = getAccessToken();
+  const response = await axios.get(`${API_URL}/employee-work`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return response.data;
+};
+
 const getMyEmployeeWorks = async () => {
   const token = getAccessToken();
   const response = await axios.get(`${API_URL}/employee-work/my`, {
@@ -50,6 +58,7 @@ const getEmployeeWorkById = async (id) => {
 export default {
   createEmployeeWork,
   getMyEmployeeWorks,
+  getAllEmployeeWorks,
   updateEmployeeWork,
   deleteEmployeeWork,
   getEmployeeWorkById,

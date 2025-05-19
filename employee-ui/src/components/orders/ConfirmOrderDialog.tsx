@@ -22,6 +22,14 @@ import ScheduleBoard from "@/components/calendar/ScheduleBoard";
 import dayjs from "dayjs";
 import { useQuery } from "@tanstack/react-query";
 import { Appointment, AvailableTimeData } from "@/types";
+import {
+  User,
+  Hash,
+  Wrench,
+  Calendar,
+  Info,
+  BadgeDollarSign,
+} from "lucide-react";
 
 interface Employee {
   _id: string;
@@ -31,6 +39,7 @@ interface Employee {
   phone?: string;
   address?: string;
   avatar_url?: string;
+  role: number;
 }
 
 interface ConfirmOrderDialogProps {
@@ -50,6 +59,8 @@ const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
   const [selectedEmployee, setSelectedEmployee] = useState<string>("");
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [displayedMonth, setDisplayedMonth] = useState<Date>(new Date());
+  const [employeeWorkScheduleId, setEmployeeWorkScheduleId] =
+    useState<string>("");
 
   // Lấy danh sách nhân viên
   useEffect(() => {
@@ -57,6 +68,14 @@ const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
       employeeService.getEmployees().then(setEmployees);
     }
   }, [open]);
+
+  useEffect(() => {
+    if (open && order?.appointmentTime) {
+      const orderDate = new Date(order.appointmentTime);
+      setSelectedDate(orderDate);
+      setDisplayedMonth(orderDate);
+    }
+  }, [open, order]);
 
   const selectedEmp = employees.find((e) => e._id === selectedEmployee);
 
@@ -77,10 +96,22 @@ const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
     enabled: !!selectedEmployee,
   });
 
-  const employeeWorkScheduleId = employeeWork?.data?.[0]?._id;
+  useEffect(() => {
+    if (selectedEmployee) {
+      employeeWorkService.getAllEmployeeWorks().then((data) => {
+        const work = Array.isArray(data)
+          ? data.find(
+              (w) => w.employeeId && w.employeeId._id === selectedEmployee
+            )
+          : undefined;
+        setEmployeeWorkScheduleId(work?._id || "");
+      });
+    } else {
+      setEmployeeWorkScheduleId("");
+    }
+  }, [selectedEmployee]);
 
   console.log(">> employeeWorkScheduleId", employeeWorkScheduleId);
-
   // Lấy lịch ngày
   const { data: availableTimes } = useQuery<AvailableTimeData>({
     queryKey: ["availableTimes", employeeWorkScheduleId, formattedDate],
@@ -111,16 +142,18 @@ const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
     setSelectedDate(date);
   };
 
+  const totalTasks = scheduleItemsForBoard.length;
+  const pendingTasks = scheduleItemsForBoard.filter(
+    (item) => item.status === "pending"
+  ).length;
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[1400px] w-full min-h-[500px] max-h-[100vh]">
+      <DialogContent className="sm:max-w-[1400px] w-full min-h-[500px] max-h-[100vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Chọn nhân viên xác nhận đơn</DialogTitle>
         </DialogHeader>
-        <div
-          className="grid grid-cols-1 md:grid-cols-12 gap-6 overflow-y-auto"
-          style={{ maxHeight: "80vh" }}
-        >
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
           {/* Bên trái: Thông tin đơn hàng đơn giản */}
           <div className="col-span-12 md:col-span-3 flex flex-col items-center justify-start">
             <div className="bg-white rounded-xl border p-4 w-full flex flex-col items-center">
@@ -128,29 +161,35 @@ const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
                 Thông tin đơn hàng
               </div>
               <div className="w-full text-left space-y-2 text-base">
-                <div>
+                <div className="flex items-center gap-2">
+                  <Hash className="w-4 h-4" />
                   <span className="font-semibold">Mã đơn:</span>{" "}
                   {order?.orderCode || order?._id}
                 </div>
-                <div>
+                <div className="flex items-center gap-2">
+                  <User className="w-4 h-4" />
                   <span className="font-semibold">Khách hàng:</span>{" "}
                   {order?.userId?.fullName}
                 </div>
-                <div>
-                  <span className="font-semibold">Dịch vụ:</span>{" "}
-                  {order?.serviceId?.serviceName}
+                <div className="flex items-center gap-2">
+                  <Wrench className="w-4 h-4" />
+                  <span className="font-semibold">Thiết bị:</span>{" "}
+                  {order?.deviceTemplateId?.name}
                 </div>
-                <div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
                   <span className="font-semibold">Ngày đặt:</span>{" "}
                   {order?.appointmentTime
                     ? new Date(order.appointmentTime).toLocaleDateString()
                     : ""}
                 </div>
-                <div>
+                <div className="flex items-center gap-2">
+                  <Info className="w-4 h-4" />
                   <span className="font-semibold">Trạng thái:</span>{" "}
                   {order?.status}
                 </div>
-                <div>
+                <div className="flex items-center gap-2">
+                  <BadgeDollarSign className="w-4 h-4" />
                   <span className="font-semibold">Chi phí:</span> ₫
                   {order?.estimatedCost?.toLocaleString("vi-VN")}
                 </div>
@@ -168,11 +207,18 @@ const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
                     <SelectValue placeholder="Chọn nhân viên" />
                   </SelectTrigger>
                   <SelectContent>
-                    {employees.map((emp) => (
-                      <SelectItem key={emp._id} value={emp._id}>
-                        {emp.fullName}
-                      </SelectItem>
-                    ))}
+                    {employees
+                      .filter((emp) => emp.role && emp.role._id === 2)
+                      .map((emp) => (
+                        <SelectItem
+                          key={emp._id}
+                          value={emp._id}
+                          className="flex items-center gap-2"
+                        >
+                          <User className="w-4 h-4 mr-2 inline-block" />
+                          {emp.fullName}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -180,36 +226,22 @@ const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
               {selectedEmp && (
                 <div className="mt-6 w-full bg-white rounded-xl border p-4 flex flex-col items-center">
                   {/* Tên nhân viên */}
-                  <div className="font-bold text-lg text-center mb-1">
+                  <div className="font-bold text-lg text-center mb-4">
                     {selectedEmp.fullName}
-                  </div>
-                  {/* Chức vụ */}
-                  <div className="text-gray-500 text-sm mb-2">
-                    Kỹ thuật viên
-                  </div>
-                  {/* Trạng thái */}
-                  <div className="mb-4">
-                    <span className="bg-green-100 text-green-600 px-3 py-1 rounded-full text-xs font-semibold">
-                      Đang trực
-                    </span>
                   </div>
                   {/* Box số lượng công việc */}
                   <div className="w-full flex flex-col gap-2">
                     <div className="bg-blue-50 rounded-lg py-2 flex flex-col items-center">
-                      <span className="text-blue-600 font-bold text-xl">0</span>
+                      <span className="text-blue-600 font-bold text-xl">
+                        {totalTasks}
+                      </span>
                       <span className="text-blue-500 text-sm">
                         Tổng công việc
                       </span>
                     </div>
-                    <div className="bg-green-50 rounded-lg py-2 flex flex-col items-center">
-                      <span className="text-green-600 font-bold text-xl">
-                        0
-                      </span>
-                      <span className="text-green-500 text-sm">Hoàn thành</span>
-                    </div>
                     <div className="bg-yellow-50 rounded-lg py-2 flex flex-col items-center">
                       <span className="text-yellow-700 font-bold text-xl">
-                        0
+                        {pendingTasks}
                       </span>
                       <span className="text-yellow-700 text-sm">Chờ xử lý</span>
                     </div>
