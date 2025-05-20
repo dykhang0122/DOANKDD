@@ -18,11 +18,18 @@ const availableTimeService = {
       status: "Đang trực",
       excludedDates: { $nin: [startOfDay] },
     })
-      .populate("employeeId")
+      .populate({
+        path: "employeeId",
+        match: { role: 2 },
+        select: "fullName role",
+      })
       .populate({
         path: "appointmentId",
         populate: { path: "serviceId" },
       });
+
+    // Lọc bỏ các ca làm việc không có employeeId (do không match với role == 2)
+    const validShifts = shifts.filter((shift) => shift.employeeId);
 
     // Khung giờ làm việc mặc định mỗi ngày
     const slotList = [];
@@ -32,9 +39,8 @@ const availableTimeService = {
 
     const busySlotMap = {};
 
-    for (const shift of shifts) {
+    for (const shift of validShifts) {
       const techName = shift.employeeId?.fullName || "Kỹ thuật viên";
-
       const shiftStart = new Date(
         `${dateStr}T${shift.startHour || "08:00"}:00`
       );
@@ -46,6 +52,10 @@ const availableTimeService = {
         if (slotTime < shiftStart || slotTime >= shiftEnd) continue;
 
         const isBusy = (shift.appointmentId || []).some((appt) => {
+          if (!appt.appointmentTime) return false;
+          const apptDate = dayjs(appt.appointmentTime).format("YYYY-MM-DD");
+          if (apptDate !== dateStr) return false;
+
           const bufferTime = 15;
           const apptStart = appt.appointmentTime;
           const duration =
@@ -64,12 +74,12 @@ const availableTimeService = {
     // Tìm các khung giờ còn ít nhất 1 người rảnh
     const availableTimes = slotList.filter((slot) => {
       const busyCount = busySlotMap[slot]?.length || 0;
-      return busyCount < shifts.length;
+      return busyCount < validShifts.length;
     });
 
     return {
       availableTimes,
-      shifts,
+      shifts: validShifts,
       fullSlots: busySlotMap,
     };
   },

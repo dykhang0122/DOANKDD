@@ -10,13 +10,15 @@ import { useState } from "react";
 import { signupUser } from "@/services/authService";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import NotificationDialog from "@/components/dialogs/NotificationDialog";
 
 const Register = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -33,61 +35,61 @@ const Register = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const { mutate, isLoading } = useMutation({
+  const { mutate } = useMutation({
     mutationFn: () => signupUser(formData),
     onSuccess: () => {
-      toast.success("Đăng ký thành công!");
-      navigate("/user/login");
+      setShowSuccessDialog(true);
     },
-    onError: (error) => {
-      toast.error(error.response.data.message);
+    onError: () => {
+      setShowSuccessDialog(true);
     },
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
+    setIsLoading(true);
     // Validate form
     if (!formData.firstName.trim()) {
-      toast.error("Vui lòng nhập họ của bạn");
+      setIsLoading(false);
       return;
     }
     if (!formData.lastName.trim()) {
-      toast.error("Vui lòng nhập tên của bạn");
+      setIsLoading(false);
       return;
     }
     if (!formData.email.trim()) {
-      toast.error("Vui lòng nhập email");
+      setIsLoading(false);
       return;
     }
     if (!formData.phoneNumber.trim()) {
-      toast.error("Vui lòng nhập số điện thoại");
+      setIsLoading(false);
       return;
     }
     if (!formData.address.trim()) {
-      toast.error("Vui lòng nhập địa chỉ");
+      setIsLoading(false);
       return;
     }
     if (!formData.password) {
-      toast.error("Vui lòng nhập mật khẩu");
+      setIsLoading(false);
       return;
     }
     if (formData.password.length < 6) {
-      toast.error("Mật khẩu phải có ít nhất 6 ký tự");
+      setIsLoading(false);
       return;
     }
     if (formData.password !== formData.confirmPassword) {
-      toast.error("Mật khẩu xác nhận không khớp");
+      setIsLoading(false);
       return;
     }
     if (!agreedToTerms) {
-      toast.error(
-        "Vui lòng đồng ý với điều khoản sử dụng và chính sách bảo mật"
-      );
+      setIsLoading(false);
       return;
     }
-
     mutate();
+  };
+
+  const handleSuccessAction = () => {
+    navigate("/user/login");
   };
 
   return (
@@ -95,7 +97,7 @@ const Register = () => {
       <Navbar />
 
       <div className="flex-1 flex items-center justify-center py-12 px-4">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-2xl">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-techmate-purple">Đăng ký</h1>
             <p className="text-gray-600 mt-2">
@@ -105,7 +107,7 @@ const Register = () => {
 
           <div className="bg-white rounded-lg shadow-lg p-8">
             <form onSubmit={handleSubmit}>
-              <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                   <Label htmlFor="firstName">Họ</Label>
                   <Input
@@ -128,106 +130,102 @@ const Register = () => {
                     className="mt-1"
                   />
                 </div>
-              </div>
-
-              <div className="mb-4">
-                <Label htmlFor="username">Tên người dùng</Label>
-                <Input
-                  id="userName"
-                  name="userName"
-                  value={formData.userName}
-                  onChange={handleChange}
-                  placeholder="Nhập tên người dùng của bạn"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="mb-4">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Nhập email của bạn"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="mb-4">
-                <Label htmlFor="phone">Số điện thoại</Label>
-                <Input
-                  id="phone"
-                  name="phoneNumber"
-                  value={formData.phoneNumber}
-                  onChange={handleChange}
-                  placeholder="Nhập số điện thoại của bạn"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="mb-4">
-                <Label htmlFor="address">Địa chỉ</Label>
-                <Input
-                  id="address"
-                  name="address"
-                  value={formData.address}
-                  onChange={handleChange}
-                  placeholder="Nhập địa chỉ của bạn"
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="mb-4">
-                <Label htmlFor="password">Mật khẩu</Label>
-                <div className="relative">
+                <div>
+                  <Label htmlFor="userName">Tên người dùng</Label>
                   <Input
-                    id="password"
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    value={formData.password}
+                    id="userName"
+                    name="userName"
+                    value={formData.userName}
                     onChange={handleChange}
-                    placeholder="Tạo mật khẩu"
+                    placeholder="Nhập tên người dùng của bạn"
                     className="mt-1"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
                 </div>
-              </div>
-
-              <div className="mb-6">
-                <Label htmlFor="confirmPassword">Xác nhận mật khẩu</Label>
-                <div className="relative">
+                <div>
+                  <Label htmlFor="email">Email</Label>
                   <Input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={formData.confirmPassword}
+                    id="email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
                     onChange={handleChange}
-                    placeholder="Xác nhận mật khẩu"
+                    placeholder="Nhập email của bạn"
                     className="mt-1"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
+                </div>
+                <div>
+                  <Label htmlFor="phoneNumber">Số điện thoại</Label>
+                  <Input
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    value={formData.phoneNumber}
+                    onChange={handleChange}
+                    placeholder="Nhập số điện thoại của bạn"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="address">Địa chỉ</Label>
+                  <Input
+                    id="address"
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    placeholder="Nhập địa chỉ của bạn"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="password">Mật khẩu</Label>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder="Tạo mật khẩu"
+                      className="mt-1"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="confirmPassword">Xác nhận mật khẩu</Label>
+                  <div className="relative">
+                    <Input
+                      id="confirmPassword"
+                      name="confirmPassword"
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      placeholder="Xác nhận mật khẩu"
+                      className="mt-1"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -257,13 +255,10 @@ const Register = () => {
 
               <Button
                 type="submit"
-                onClick={() => {
-                  console.log(formData);
-                }}
                 className="w-full bg-techmate-purple hover:bg-techmate-purpleLight"
                 disabled={isLoading}
               >
-                {isLoading ? "Đang đăng ký..." : "Đăng ký"}
+                {isLoading ? "Đang xử lý..." : "Đăng ký"}
               </Button>
 
               <div className="text-center mt-4">
@@ -279,6 +274,19 @@ const Register = () => {
           </div>
         </div>
       </div>
+
+      <NotificationDialog
+        open={showSuccessDialog}
+        onOpenChange={(open) => {
+          setShowSuccessDialog(open);
+          if (!open) setIsLoading(false);
+        }}
+        title="Đăng ký thành công!"
+        description="Tài khoản của bạn đã được tạo thành công. Vui lòng kiểm tra email để xác nhận tài khoản."
+        actionText="Đăng nhập ngay"
+        onAction={handleSuccessAction}
+        type="success"
+      />
 
       <Footer />
     </div>

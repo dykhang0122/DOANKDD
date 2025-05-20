@@ -6,6 +6,7 @@ import EmployeeWork from "../../models/repairScheduling/employeeWork.model.js";
 import availableTimeService from "./availableTimeService.js";
 import dayjs from "dayjs";
 import Employees from "../../models/humanResources/employees.model.js";
+import { sendMail } from "../emailService.js";
 
 const base = baseService(Appointment, {
   populateFields: ["userId", "deviceTemplateId", "serviceId", "employeeId"],
@@ -116,6 +117,35 @@ const appointmentsService = {
 
     const previousAppointment = await Appointment.findById(id);
     const update = await base.update(id, data);
+
+    // Gửi email khi đơn hàng được xác nhận hoặc hủy
+    try {
+      const populatedAppointment = await Appointment.findById(id)
+        .populate("userId")
+        .populate("deviceTemplateId")
+        .populate("serviceId");
+
+      if (populatedAppointment.userId?.email) {
+        if (data.status === "confirmed") {
+          await sendMail(
+            populatedAppointment.userId.email,
+            "orderCompleted",
+            populatedAppointment.userId.fullName,
+            populatedAppointment.orderCode
+          );
+        } else if (data.status === "cancelled") {
+          await sendMail(
+            populatedAppointment.userId.email,
+            "orderCancelled",
+            populatedAppointment.userId.fullName,
+            populatedAppointment.orderCode
+          );
+        }
+      }
+    } catch (error) {
+      console.error("Lỗi gửi email:", error);
+    }
+
     if (update && data.status === "confirmed") {
       const existed = await repairStatusService.getOne({
         appointmentId: update._id,
@@ -173,7 +203,30 @@ const appointmentsService = {
     }
 
     // If no employee is assigned yet or employee is available, proceed with creation
-    return await base.create(data);
+    const newAppointment = await base.create(data);
+
+    // Gửi email xác nhận tạo đơn hàng
+    try {
+      const populatedAppointment = await Appointment.findById(
+        newAppointment._id
+      )
+        .populate("userId")
+        .populate("deviceTemplateId")
+        .populate("serviceId");
+
+      if (populatedAppointment.userId?.email) {
+        await sendMail(
+          populatedAppointment.userId.email,
+          "scheduleRepair",
+          populatedAppointment.userId.fullName,
+          dayjs(populatedAppointment.appointmentTime).format("DD/MM/YYYY HH:mm")
+        );
+      }
+    } catch (error) {
+      console.error("Lỗi gửi email:", error);
+    }
+
+    return newAppointment;
   },
 
   async lookupAppointment({ phoneNumber, orderCode }) {

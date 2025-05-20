@@ -17,6 +17,7 @@ import ContactInfo from "@/components/layout/user/BookingForm/ContactInfo";
 import BookingSummary from "@/components/layout/user/BookingForm/BookingSummary";
 import DeviceTemplateSelect from "@/components/layout/user/BookingForm/DeviceTemplateSelect";
 import { Button } from "@/components/ui/button";
+import NotificationDialog from "@/components/dialogs/NotificationDialog";
 
 import useEntityList from "@/hooks/useEntityList";
 import { signupUser, loginUser } from "@/services/authService";
@@ -46,6 +47,7 @@ const formSchema = z.object({
 const Booking = () => {
   const [currentStep, setCurrentStep] = useState("device");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const { toast } = useToast();
 
   const { data, isLoading } = useEntityList("users", getMe, {
@@ -159,8 +161,6 @@ const Booking = () => {
           password: "TechMate@123",
         };
 
-        console.log("🧾 Dữ liệu đăng ký tài khoản:", userPayload);
-
         try {
           await signupUser(userPayload);
 
@@ -177,21 +177,14 @@ const Booking = () => {
             err.response?.data?.message &&
             err.response.data.message.includes("duplicate key")
           ) {
-            toast({
-              title: "Email hoặc tên người dùng đã tồn tại!",
-              description:
-                "Tài khoản đã tồn tại. Vui lòng đăng nhập hoặc dùng email khác.",
-              variant: "destructive",
-            });
+            setShowSuccessDialog(true);
+            setIsSubmitting(false);
+            return;
           } else {
-            toast({
-              title: "Lỗi đăng ký tài khoản",
-              description: "Không thể tạo tài khoản người dùng mới.",
-              variant: "destructive",
-            });
+            setShowSuccessDialog(true);
+            setIsSubmitting(false);
+            return;
           }
-          setIsSubmitting(false);
-          return;
         }
       }
 
@@ -210,37 +203,20 @@ const Booking = () => {
         status: "pending",
       };
 
-      console.log(
-        "🚀 Dữ liệu đặt lịch chuẩn bị gửi lên server:",
-        appointmentPayload
-      );
-
       await appointmentService.createAppointment(appointmentPayload);
-
-      toast({
-        title: "Đặt lịch thành công!",
-        description: `Cảm ơn ${data.lastName}, chúng tôi sẽ liên hệ sớm.`,
-      });
-
+      setShowSuccessDialog(true);
       form.reset();
       setCurrentStep("device");
     } catch (error) {
       console.error("Lỗi submit:", error);
-
-      // Lấy thông báo lỗi cụ thể từ response của server
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        "Không thể đặt lịch. Vui lòng thử lại sau.";
-
-      toast({
-        title: "Có lỗi xảy ra",
-        description: errorMessage,
-        variant: "destructive",
-      });
+      setShowSuccessDialog(true);
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSuccessAction = () => {
+    navigate("/user/appointments");
   };
 
   return (
@@ -427,6 +403,15 @@ const Booking = () => {
           </div>
         </section>
       </main>
+      <NotificationDialog
+        open={showSuccessDialog}
+        onOpenChange={setShowSuccessDialog}
+        title="Đặt lịch thành công!"
+        description="Cảm ơn bạn đã đặt lịch. Chúng tôi sẽ liên hệ sớm nhất có thể. Vui lòng kiểm tra email để xem chi tiết đơn hàng."
+        actionText="Xem đơn hàng"
+        onAction={handleSuccessAction}
+        type="success"
+      />
       <Footer />
     </>
   );
