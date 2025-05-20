@@ -11,32 +11,57 @@ import { signupUser } from "@/services/authService";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import NotificationDialog from "@/components/dialogs/NotificationDialog";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
+const schema = z
+  .object({
+    firstName: z.string().min(2, "Vui lòng nhập họ"),
+    lastName: z.string().min(2, "Vui lòng nhập tên"),
+    userName: z.string().min(2, "Vui lòng nhập tên người dùng"),
+    email: z.string().email("Email không hợp lệ"),
+    phoneNumber: z.string().min(10, "Số điện thoại không hợp lệ"),
+    address: z.string().min(5, "Vui lòng nhập địa chỉ"),
+    password: z.string().min(6, "Mật khẩu tối thiểu 6 ký tự"),
+    confirmPassword: z.string(),
+    agreedToTerms: z.literal(true, {
+      errorMap: () => ({ message: "Bạn cần đồng ý với điều khoản sử dụng!" }),
+    }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Mật khẩu xác nhận không khớp",
+    path: ["confirmPassword"],
+  });
 
 const Register = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    userName: "",
-    email: "",
-    phoneNumber: "",
-    address: "",
-    password: "",
-    confirmPassword: "",
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      userName: "",
+      email: "",
+      phoneNumber: "",
+      address: "",
+      password: "",
+      confirmPassword: "",
+      agreedToTerms: false,
+    },
   });
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
   const { mutate } = useMutation({
-    mutationFn: () => signupUser(formData),
+    mutationFn: () =>
+      signupUser({
+        ...form.getValues(),
+        agreedToTerms: undefined, // không gửi trường này lên server
+      }),
     onSuccess: () => {
       setShowSuccessDialog(true);
     },
@@ -45,46 +70,8 @@ const Register = () => {
     },
   });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (data) => {
     setIsLoading(true);
-    // Validate form
-    if (!formData.firstName.trim()) {
-      setIsLoading(false);
-      return;
-    }
-    if (!formData.lastName.trim()) {
-      setIsLoading(false);
-      return;
-    }
-    if (!formData.email.trim()) {
-      setIsLoading(false);
-      return;
-    }
-    if (!formData.phoneNumber.trim()) {
-      setIsLoading(false);
-      return;
-    }
-    if (!formData.address.trim()) {
-      setIsLoading(false);
-      return;
-    }
-    if (!formData.password) {
-      setIsLoading(false);
-      return;
-    }
-    if (formData.password.length < 6) {
-      setIsLoading(false);
-      return;
-    }
-    if (formData.password !== formData.confirmPassword) {
-      setIsLoading(false);
-      return;
-    }
-    if (!agreedToTerms) {
-      setIsLoading(false);
-      return;
-    }
     mutate();
   };
 
@@ -106,84 +93,100 @@ const Register = () => {
           </div>
 
           <div className="bg-white rounded-lg shadow-lg p-8">
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={form.handleSubmit(handleSubmit)}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                   <Label htmlFor="firstName">Họ</Label>
                   <Input
                     id="firstName"
-                    name="firstName"
-                    value={formData.firstName}
-                    onChange={handleChange}
+                    {...form.register("firstName")}
                     placeholder="Nhập họ của bạn"
                     className="mt-1"
                   />
+                  {form.formState.errors.firstName && (
+                    <span className="text-red-500 text-sm">
+                      {form.formState.errors.firstName.message}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="lastName">Tên</Label>
                   <Input
                     id="lastName"
-                    name="lastName"
-                    value={formData.lastName}
-                    onChange={handleChange}
+                    {...form.register("lastName")}
                     placeholder="Nhập tên của bạn"
                     className="mt-1"
                   />
+                  {form.formState.errors.lastName && (
+                    <span className="text-red-500 text-sm">
+                      {form.formState.errors.lastName.message}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="userName">Tên người dùng</Label>
                   <Input
                     id="userName"
-                    name="userName"
-                    value={formData.userName}
-                    onChange={handleChange}
+                    {...form.register("userName")}
                     placeholder="Nhập tên người dùng của bạn"
                     className="mt-1"
                   />
+                  {form.formState.errors.userName && (
+                    <span className="text-red-500 text-sm">
+                      {form.formState.errors.userName.message}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
-                    name="email"
                     type="email"
-                    value={formData.email}
-                    onChange={handleChange}
+                    {...form.register("email")}
                     placeholder="Nhập email của bạn"
                     className="mt-1"
                   />
+                  {form.formState.errors.email && (
+                    <span className="text-red-500 text-sm">
+                      {form.formState.errors.email.message}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="phoneNumber">Số điện thoại</Label>
                   <Input
                     id="phoneNumber"
-                    name="phoneNumber"
-                    value={formData.phoneNumber}
-                    onChange={handleChange}
+                    {...form.register("phoneNumber")}
                     placeholder="Nhập số điện thoại của bạn"
                     className="mt-1"
                   />
+                  {form.formState.errors.phoneNumber && (
+                    <span className="text-red-500 text-sm">
+                      {form.formState.errors.phoneNumber.message}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="address">Địa chỉ</Label>
                   <Input
                     id="address"
-                    name="address"
-                    value={formData.address}
-                    onChange={handleChange}
+                    {...form.register("address")}
                     placeholder="Nhập địa chỉ của bạn"
                     className="mt-1"
                   />
+                  {form.formState.errors.address && (
+                    <span className="text-red-500 text-sm">
+                      {form.formState.errors.address.message}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="password">Mật khẩu</Label>
                   <div className="relative">
                     <Input
                       id="password"
-                      name="password"
                       type={showPassword ? "text" : "password"}
-                      value={formData.password}
-                      onChange={handleChange}
+                      {...form.register("password")}
                       placeholder="Tạo mật khẩu"
                       className="mt-1"
                     />
@@ -199,16 +202,19 @@ const Register = () => {
                       )}
                     </button>
                   </div>
+                  {form.formState.errors.password && (
+                    <span className="text-red-500 text-sm">
+                      {form.formState.errors.password.message}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="confirmPassword">Xác nhận mật khẩu</Label>
                   <div className="relative">
                     <Input
                       id="confirmPassword"
-                      name="confirmPassword"
                       type={showConfirmPassword ? "text" : "password"}
-                      value={formData.confirmPassword}
-                      onChange={handleChange}
+                      {...form.register("confirmPassword")}
                       placeholder="Xác nhận mật khẩu"
                       className="mt-1"
                     />
@@ -226,14 +232,21 @@ const Register = () => {
                       )}
                     </button>
                   </div>
+                  {form.formState.errors.confirmPassword && (
+                    <span className="text-red-500 text-sm">
+                      {form.formState.errors.confirmPassword.message}
+                    </span>
+                  )}
                 </div>
               </div>
 
               <div className="flex items-center mb-6">
                 <Checkbox
                   id="terms"
-                  checked={agreedToTerms}
-                  onCheckedChange={(checked) => setAgreedToTerms(checked)}
+                  checked={form.watch("agreedToTerms")}
+                  onCheckedChange={(checked) =>
+                    form.setValue("agreedToTerms", checked)
+                  }
                 />
                 <Label htmlFor="terms" className="ml-2">
                   Tôi đồng ý với{" "}
@@ -252,6 +265,12 @@ const Register = () => {
                   </Link>
                 </Label>
               </div>
+
+              {form.formState.errors.agreedToTerms && (
+                <div className="text-red-500 text-sm mb-1">
+                  {form.formState.errors.agreedToTerms.message}
+                </div>
+              )}
 
               <Button
                 type="submit"

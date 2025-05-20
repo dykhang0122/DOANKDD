@@ -12,32 +12,43 @@ import { saveTokens } from "@/lib/authStorage";
 import { loginUser } from "@/services/authService";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
+const loginSchema = z.object({
+  email: z.string().email("Email không hợp lệ"),
+  password: z.string().min(1, "Vui lòng nhập mật khẩu"),
+});
 
 const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const navigate = useNavigate();
+
+  const form = useForm({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
 
   const { mutate, isLoading } = useMutation({
-    mutationFn: () => loginUser(email, password),
+    mutationFn: () =>
+      loginUser(form.getValues("email"), form.getValues("password")),
     onSuccess: (data) => {
-      setError(""); // Clear any previous errors
       saveTokens(data.accessToken, data.refreshToken, rememberMe);
       toast.success("Đăng nhập thành công!");
       navigate("/user");
     },
     onError: (error) => {
       const message = error?.response?.data?.message || "Đăng nhập thất bại";
-      setError(message);
-      toast.error(message);
+      form.setError("email", { message });
     },
   });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (data) => {
     mutate();
   };
 
@@ -57,17 +68,21 @@ const Login = () => {
           </div>
 
           <div className="bg-white rounded-lg shadow-lg p-8">
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={form.handleSubmit(handleSubmit)}>
               <div className="mb-4">
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  {...form.register("email")}
                   placeholder="Nhập email của bạn"
                   className="mt-1"
                 />
+                {form.formState.errors.email && (
+                  <span className="text-red-500 text-sm">
+                    {form.formState.errors.email.message}
+                  </span>
+                )}
               </div>
 
               <div className="mb-6">
@@ -84,8 +99,7 @@ const Login = () => {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    {...form.register("password")}
                     placeholder="Nhập mật khẩu"
                     className="mt-1"
                   />
@@ -101,6 +115,11 @@ const Login = () => {
                     )}
                   </button>
                 </div>
+                {form.formState.errors.password && (
+                  <span className="text-red-500 text-sm">
+                    {form.formState.errors.password.message}
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center mb-6">

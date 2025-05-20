@@ -129,7 +129,7 @@ const appointmentsService = {
         if (data.status === "confirmed") {
           await sendMail(
             populatedAppointment.userId.email,
-            "orderCompleted",
+            "orderConfirmed",
             populatedAppointment.userId.fullName,
             populatedAppointment.orderCode
           );

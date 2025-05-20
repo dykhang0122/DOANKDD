@@ -18,6 +18,7 @@ import BookingSummary from "@/components/layout/user/BookingForm/BookingSummary"
 import DeviceTemplateSelect from "@/components/layout/user/BookingForm/DeviceTemplateSelect";
 import { Button } from "@/components/ui/button";
 import NotificationDialog from "@/components/dialogs/NotificationDialog";
+import { useNavigate } from "react-router-dom";
 
 import useEntityList from "@/hooks/useEntityList";
 import { signupUser, loginUser } from "@/services/authService";
@@ -49,6 +50,8 @@ const Booking = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const { toast } = useToast();
+
+  const navigate = useNavigate();
 
   const { data, isLoading } = useEntityList("users", getMe, {
     enabled: !!getAccessToken(),
@@ -216,7 +219,7 @@ const Booking = () => {
   };
 
   const handleSuccessAction = () => {
-    navigate("/user/appointments");
+    navigate("/user/profile/orders");
   };
 
   return (
