@@ -108,7 +108,19 @@ const BookingHistory = () => {
                   : Smartphone;
 
               const isDone = isCompleted(booking);
-              const colorClass = isDone ? "green" : "red";
+              const status = isDone ? "Completed" : booking.status;
+              const headerClass =
+                status === "Completed"
+                  ? "bg-green-500"
+                  : status === "cancelled"
+                  ? "bg-red-500"
+                  : "bg-gray-200";
+              const badgeClass =
+                status === "Completed"
+                  ? "bg-green-700 text-white font-bold"
+                  : status === "cancelled"
+                  ? "bg-red-700 text-white font-bold"
+                  : "bg-gray-400 text-white font-bold";
 
               return (
                 <Card
@@ -116,7 +128,7 @@ const BookingHistory = () => {
                   className="overflow-hidden border rounded-xl shadow hover:shadow-md transition-shadow"
                 >
                   <div
-                    className={`text-white px-6 py-4 flex justify-between items-center bg-${colorClass}-500`}
+                    className={`text-white px-6 py-4 flex justify-between items-center ${headerClass}`}
                   >
                     <div>
                       <h2 className="text-xl font-bold">TECHMATE</h2>
@@ -124,9 +136,7 @@ const BookingHistory = () => {
                         Vé sửa chữa #{booking.orderCode}
                       </p>
                     </div>
-                    <Badge
-                      className={`bg-${colorClass}-700 text-white font-bold`}
-                    >
+                    <Badge className={badgeClass}>
                       {isDone ? "Hoàn thành" : "Đã hủy"}
                     </Badge>
                   </div>
@@ -139,7 +149,7 @@ const BookingHistory = () => {
                           <div className="flex justify-between items-center">
                             <div className="flex items-center gap-3">
                               <Icon
-                                className={`text-${colorClass}-500 bg-${colorClass}-50 h-5 w-5 rounded-full`}
+                                className={`text-${status}-500 bg-${status}-50 h-5 w-5 rounded-full`}
                               />
                               <div>
                                 <p className="text-xs text-gray-500">Dịch vụ</p>

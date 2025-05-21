@@ -59,10 +59,11 @@ const OrderDetail = () => {
   >("confirm");
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const {
     data: appointment,
-    isLoading,
+    isLoading: queryLoading,
     isError,
     refetch,
   } = useQuery({
@@ -95,6 +96,7 @@ const OrderDetail = () => {
 
   const handleConfirmWithEmployee = async (employeeId: string) => {
     if (!appointment) return;
+    setIsLoading(true);
     try {
       await updateAppointment(appointment._id, {
         status: "confirmed",
@@ -118,10 +120,12 @@ const OrderDetail = () => {
         description: errorMsg,
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  if (isLoading) return <div className="p-6">Đang tải đơn hàng...</div>;
+  if (queryLoading) return <div className="p-6">Đang tải đơn hàng...</div>;
 
   if (isError || !appointment) {
     return (
@@ -176,7 +180,7 @@ const OrderDetail = () => {
       {/* Navigation and Actions Bar */}
       <div className="flex items-center justify-between mb-6">
         <Button
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/unresolved-orders")}
           variant="outline"
           className="hover:bg-slate-100"
         >
@@ -356,6 +360,7 @@ const OrderDetail = () => {
         onClose={() => setConfirmDialogOpen(false)}
         onConfirm={handleConfirmWithEmployee}
         order={appointment}
+        isLoading={isLoading}
       />
     </div>
   );

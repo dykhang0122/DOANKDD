@@ -71,7 +71,7 @@ const RepairStatusFormDialog = ({
     } catch (error) {
       toast({
         title: "Lỗi",
-        description: "Có lỗi xảy ra khi cập nhật trạng thái",
+        description: error.message,
         variant: "destructive",
       });
     } finally {

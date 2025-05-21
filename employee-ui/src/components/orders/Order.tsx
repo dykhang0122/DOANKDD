@@ -63,14 +63,21 @@ const Orders = () => {
   });
 
   const mappedAppointments =
-    appointments?.map((a) => ({
-      ...a,
-      orderCode: a.orderCode || "",
-      customerName: a.userId?.fullName || "",
-      serviceName: a.serviceId?.serviceName || "",
-      totalCost: a.estimatedCost || 0,
-      appointmentDate: new Date(a.appointmentTime).toLocaleDateString(),
-    })) || [];
+    appointments
+      ?.map((a) => ({
+        ...a,
+        orderCode: a.orderCode || "",
+        customerName: a.userId?.fullName || "",
+        serviceName: a.serviceId?.serviceName || "",
+        totalCost: a.estimatedCost || 0,
+        appointmentDate: new Date(a.appointmentTime).toLocaleDateString(),
+      }))
+      // Sắp xếp mới nhất lên đầu
+      .sort(
+        (a, b) =>
+          new Date(b.appointmentTime).getTime() -
+          new Date(a.appointmentTime).getTime()
+      ) || [];
 
   const {
     paginatedData: filteredAppointments,

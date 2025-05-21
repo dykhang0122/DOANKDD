@@ -47,6 +47,7 @@ interface ConfirmOrderDialogProps {
   onClose: () => void;
   onConfirm: (employeeId: string) => void;
   order: Appointment;
+  isLoading?: boolean;
 }
 
 const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
@@ -54,6 +55,7 @@ const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
   onClose,
   onConfirm,
   order,
+  isLoading = false,
 }) => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmployee, setSelectedEmployee] = useState<string>("");
@@ -279,9 +281,9 @@ const ConfirmOrderDialog: React.FC<ConfirmOrderDialogProps> = ({
             onClick={() => {
               if (selectedEmployee) onConfirm(selectedEmployee);
             }}
-            disabled={!selectedEmployee}
+            disabled={!selectedEmployee || isLoading}
           >
-            Xác nhận
+            {isLoading ? "Đang xác nhận..." : "Xác nhận"}
           </Button>
         </DialogFooter>
       </DialogContent>
