@@ -58,7 +58,7 @@ const templates = {
         </div>
 
         <div style="margin:32px 0;text-align:center">
-          <a href="https://techmate.vn" style="${commonStyles.button}">
+          <a href="https://github.com/MT-KS-04" style="${commonStyles.button}">
             Khám phá ngay
           </a>
         </div>
@@ -115,7 +115,7 @@ const templates = {
         </div>
 
         <div style="margin:32px 0;text-align:center">
-          <a href="https://techmate.vn/orders" style="${commonStyles.button}">
+          <a href="https://github.com/MT-KS-04" style="${commonStyles.button}">
             Xem chi tiết đơn hàng
           </a>
         </div>
@@ -172,7 +172,7 @@ const templates = {
         </div>
 
         <div style="margin:32px 0;text-align:center">
-          <a href="https://techmate.vn/support" style="${commonStyles.button}">
+          <a href="https://github.com/MT-KS-04" style="${commonStyles.button}">
             Liên hệ hỗ trợ
           </a>
         </div>
@@ -229,7 +229,7 @@ const templates = {
         </div>
 
         <div style="margin:32px 0;text-align:center">
-          <a href="https://techmate.vn/orders/${orderId}" style="${commonStyles.button}">
+          <a href="https://github.com/MT-KS-04" style="${commonStyles.button}">
             Xem chi tiết đơn hàng
           </a>
         </div>
@@ -286,7 +286,7 @@ const templates = {
         </div>
 
         <div style="margin:32px 0;text-align:center">
-          <a href="https://techmate.vn/orders/${orderId}" style="${commonStyles.button}">
+          <a href="https://github.com/MT-KS-04" style="${commonStyles.button}">
             Theo dõi đơn hàng
           </a>
         </div>
@@ -343,7 +343,7 @@ const templates = {
         </div>
 
         <div style="margin:32px 0;text-align:center">
-          <a href="https://techmate.vn/orders/${orderId}" style="${commonStyles.button}">
+          <a href="https://github.com/MT-KS-04" style="${commonStyles.button}">
             Phản hồi ngay
           </a>
         </div>
@@ -411,7 +411,7 @@ const templates = {
         </div>
 
         <div style="margin:32px 0;text-align:center">
-          <a href="https://techmate.vn/orders/${orderId}" style="${commonStyles.button}">
+          <a href="https://github.com/MT-KS-04" style="${commonStyles.button}">
             Xem chi tiết đơn hàng
           </a>
         </div>
@@ -468,7 +468,7 @@ const templates = {
         </div>
 
         <div style="margin:32px 0;text-align:center">
-          <a href="https://techmate.vn/orders/${orderId}" style="${commonStyles.button}">
+          <a href="https://github.com/MT-KS-04" style="${commonStyles.button}">
             Theo dõi đơn hàng
           </a>
         </div>

@@ -16,14 +16,6 @@ const EmployeeRouter = () => {
       <Route path="calls" element={<Calls />} />
       <Route path="personal-calendar" element={<PersonalSchedule />} />
       <Route
-        path="emails"
-        element={
-          <div className="flex items-center justify-center h-64 text-muted-foreground">
-            Email management coming soon
-          </div>
-        }
-      />
-      <Route
         path="analytics"
         element={
           <div className="flex items-center justify-center h-64 text-muted-foreground">

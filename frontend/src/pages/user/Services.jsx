@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import Navbar from "@/components/layout/user/Navbar";
 import Footer from "@/components/layout/user/Footer";
 import ServiceCard from "@/components/layout/user/ServiceCard";
@@ -11,8 +12,38 @@ import {
 } from "@/components/ui/accordion";
 import RepairStep from "@/components/layout/user/RepairStep";
 import { Button } from "@/components/ui/button";
+import serviceService from "@/services/serviceService";
+import { Info, Wrench, Rocket, Star, HelpCircle } from "lucide-react";
 
 const Services = () => {
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const data = await serviceService.getAllServices();
+        setServices(data);
+      } catch (error) {
+        console.error("Error fetching services:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchServices();
+  }, []);
+
+  // Group services by device type
+  const groupedServices = services.reduce((acc, service) => {
+    const type = service.deviceTemplateId.type;
+    if (!acc[type]) {
+      acc[type] = [];
+    }
+    acc[type].push(service);
+    return acc;
+  }, {});
+
   const faqItems = [
     {
       question: "Thời gian sửa chữa thiết bị mất bao lâu?",
@@ -75,100 +106,68 @@ const Services = () => {
     },
   ];
 
+  if (loading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <p>Loading services...</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
       {/* Hero Section */}
-      <header className="w-full bg-techmate-purple rounded-bl-[80px] rounded-br-[80px] py-16 text-white">
-        <div className="container mx-auto text-center">
-          <h1 className="text-5xl font-bold mb-4">Dịch vụ của chúng tôi</h1>
+      <header className="w-full bg-gradient-to-br from-techmate-purple to-purple-400 rounded-bl-[80px] rounded-br-[80px] py-20 text-white mb-8 relative overflow-hidden">
+        <div className="container mx-auto text-center relative z-10">
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <Wrench className="w-10 h-10 text-white drop-shadow" />
+            <h1 className="text-5xl font-extrabold drop-shadow">
+              Dịch vụ của chúng tôi
+            </h1>
+          </div>
           <p className="text-xl max-w-3xl mx-auto">
             TechMate cung cấp các dịch vụ sửa chữa chất lượng cao với đội ngũ kỹ
             thuật viên chuyên nghiệp
           </p>
         </div>
-      </header>{" "}
+        <Rocket className="absolute right-10 bottom-0 w-32 h-32 text-white/10 rotate-12 hidden md:block" />
+        <Star className="absolute left-10 top-10 w-16 h-16 text-white/10 animate-spin-slow hidden md:block" />
+      </header>
       <div className="container mx-auto px-4 py-12">
-        {/* Phone Services */}
-        <ServiceCategory title="Sửa chữa điện thoại">
-          <ServiceCard
-            title="Thay màn hình điện thoại"
-            description="Dịch vụ thay màn hình chính hãng cho các dòng điện thoại iPhone, Samsung, Xiaomi, Oppo."
-            price="Từ 800.000 VND"
-            features={[
-              "Linh kiện chính hãng 100%",
-              "Bảo hành 12 tháng",
-              "Thời gian sửa chữa nhanh chóng",
-              "Kiểm tra miễn phí",
-            ]}
-          />
-          <ServiceCard
-            title="Thay pin điện thoại"
-            description="Dịch vụ thay pin chính hãng, giúp kéo dài thời lượng sử dụng và đảm bảo an toàn cho thiết bị."
-            price="Từ 350.000 VND"
-            features={[
-              "Pin chính hãng, dung lượng chuẩn",
-              "Bảo hành 12 tháng",
-              "Thay pin lấy ngay",
-              "Kiểm tra pin miễn phí",
-            ]}
-          />
-          <ServiceCard
-            title="Sửa lỗi phần mềm"
-            description="Dịch vụ khắc phục các lỗi phần mềm, cài đặt hệ điều hành, khôi phục dữ liệu và tối ưu hiệu suất."
-            price="Từ 200.000 VND"
-            features={[
-              "Sửa lỗi hệ điều hành",
-              "Khôi phục dữ liệu",
-              "Cài đặt ứng dụng",
-              "Tối ưu hiệu suất",
-            ]}
-          />
-        </ServiceCategory>
-
-        {/* Laptop Services */}
-        <ServiceCategory title="Sửa chữa laptop">
-          <ServiceCard
-            title="Sửa chữa mainboard"
-            description="Dịch vụ sửa chữa, thay thế mainboard laptop các loại với linh kiện chính hãng và kỹ thuật chuyên sâu."
-            price="Từ 500.000 VND"
-            features={[
-              "Sửa chữa mạch điện",
-              "Thay thế IC nguồn",
-              "Sửa lỗi không lên nguồn",
-              "Bảo hành 6 tháng",
-            ]}
-          />
-          <ServiceCard
-            title="Nâng cấp phần cứng"
-            description="Dịch vụ nâng cấp RAM, ổ cứng SSD, card đồ họa và các linh kiện khác để tăng hiệu suất laptop."
-            price="Từ 300.000 VND"
-            features={[
-              "Nâng cấp RAM",
-              "Thay ổ cứng SSD",
-              "Nâng cấp card đồ họa",
-              "Tư vấn cấu hình phù hợp",
-            ]}
-          />
-          <ServiceCard
-            title="Vệ sinh laptop"
-            description="Dịch vụ vệ sinh laptop chuyên nghiệp, giúp máy hoạt động mát mẻ, ổn định và kéo dài tuổi thọ."
-            price="Từ 250.000 VND"
-            features={[
-              "Vệ sinh bàn phím, màn hình",
-              "Vệ sinh quạt tản nhiệt",
-              "Thay keo tản nhiệt",
-              "Kiểm tra tổng thể",
-            ]}
-          />
-        </ServiceCategory>
+        {/* Services by Device Type */}
+        {Object.entries(groupedServices).map(([type, typeServices]) => (
+          <ServiceCategory key={type} title={`Sửa chữa ${type.toLowerCase()}`}>
+            {typeServices.map((service) => (
+              <ServiceCard
+                key={service._id}
+                title={service.serviceName}
+                description={service.description}
+                price={`Từ ${service.price.toLocaleString("vi-VN")} VND`}
+                features={[
+                  `Thời gian ước tính: ${service.estimatedDuration} phút`,
+                  `Loại dịch vụ: ${service.serviceType}`,
+                  `Thiết bị: ${service.deviceTemplateId.name}`,
+                  `Trạng thái: ${service.status}`,
+                ]}
+              />
+            ))}
+          </ServiceCategory>
+        ))}
 
         {/* Repair Process */}
         <section className="mb-16">
-          <h2 className="text-2xl font-semibold text-center mb-12">
-            Quy trình sửa chữa
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <Wrench className="w-7 h-7 text-techmate-purple" />
+            <h2 className="text-3xl font-extrabold text-techmate-purple text-center">
+              Quy trình sửa chữa
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {repairSteps.map((step) => (
               <RepairStep
                 key={step.number}
@@ -182,17 +181,56 @@ const Services = () => {
 
         {/* FAQ Section */}
         <section className="mb-16">
-          <h2 className="text-2xl font-semibold text-center mb-8">
-            Câu hỏi thường gặp
-          </h2>
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <HelpCircle className="w-7 h-7 text-techmate-purple" />
+            <h2 className="text-3xl font-extrabold text-techmate-purple text-center">
+              Câu hỏi thường gặp
+            </h2>
+          </div>
           <div className="max-w-3xl mx-auto">
             <Accordion type="single" collapsible>
-              {faqItems.map((item, index) => (
-                <AccordionItem key={index} value={`item-${index}`}>
-                  <AccordionTrigger>{item.question}</AccordionTrigger>
-                  <AccordionContent>{item.answer}</AccordionContent>
-                </AccordionItem>
-              ))}
+              {faqItems.map((item, index) => {
+                // Color palette for left border and hover
+                const borderColors = [
+                  "border-l-purple-400",
+                  "border-l-blue-400",
+                  "border-l-pink-400",
+                  "border-l-green-400",
+                  "border-l-yellow-400",
+                  "border-l-cyan-400",
+                ];
+                const bgHoverColors = [
+                  "hover:bg-purple-50",
+                  "hover:bg-blue-50",
+                  "hover:bg-pink-50",
+                  "hover:bg-green-50",
+                  "hover:bg-yellow-50",
+                  "hover:bg-cyan-50",
+                ];
+                const borderColor = borderColors[index % borderColors.length];
+                const bgHover = bgHoverColors[index % bgHoverColors.length];
+                return (
+                  <AccordionItem
+                    key={index}
+                    value={`item-${index}`}
+                    className={`bg-white rounded-xl shadow mb-4 border border-gray-100 overflow-hidden transition-transform duration-200 hover:scale-[1.025] hover:shadow-lg border-l-4 ${borderColor}`}
+                  >
+                    <AccordionTrigger
+                      className={`text-lg font-semibold px-6 py-4 transition-colors flex items-center group focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-${borderColor.replace(
+                        "border-l-",
+                        ""
+                      )} ${bgHover} no-underline`}
+                      style={{ textDecoration: "none" }}
+                    >
+                      <span>{item.question}</span>
+                    </AccordionTrigger>
+                    <AccordionContent className="bg-gray-50 px-6 pb-6 pt-5 text-gray-700 animate-fade-slide-down flex items-start gap-2">
+                      <Info className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                      <span>{item.answer}</span>
+                    </AccordionContent>
+                  </AccordionItem>
+                );
+              })}
             </Accordion>
           </div>
         </section>

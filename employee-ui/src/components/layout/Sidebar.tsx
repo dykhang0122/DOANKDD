@@ -94,7 +94,6 @@ const Sidebar = ({ collapsed }: SidebarProps) => {
       path: "/conversations",
     },
     { id: "calls", label: "Cuộc gọi", icon: Phone, path: "/calls" },
-    { id: "emails", label: "Email", icon: Mail, path: "/emails" },
     {
       id: "personal-calendar",
       label: "Lịch làm việc",
@@ -134,7 +133,7 @@ const Sidebar = ({ collapsed }: SidebarProps) => {
         ) : (
           <>
             <h1 className="text-xl font-bold text-primary">
-              Take<span className="text-blue-300">Mate</span>
+              Tech<span className="text-blue-300">Mate</span>
             </h1>
             <p className="text-sm text-muted-foreground">
               Cổng hỗ trợ khách hàng

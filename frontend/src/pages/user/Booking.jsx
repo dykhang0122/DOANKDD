@@ -5,7 +5,7 @@ import * as z from "zod";
 import { Form } from "@/components/ui/form";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Wrench } from "lucide-react";
+import { Wrench, Rocket, Star } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import Navbar from "@/components/layout/user/Navbar";
 import Footer from "@/components/layout/user/Footer";
@@ -225,13 +225,20 @@ const Booking = () => {
   return (
     <>
       <Navbar />
-      <header className="w-full bg-techmate-purple rounded-bl-[80px] rounded-br-[80px] py-16 text-white">
-        <div className="container mx-auto text-center">
-          <h1 className="text-5xl font-bold mb-4">Đặt lịch sửa chữa</h1>
+      <header className="w-full bg-gradient-to-br from-techmate-purple to-purple-400 rounded-bl-[80px] rounded-br-[80px] py-20 text-white mb-8 relative overflow-hidden">
+        <div className="container mx-auto text-center relative z-10">
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <Wrench className="w-10 h-10 text-white drop-shadow" />
+            <h1 className="text-5xl font-extrabold drop-shadow">
+              Đặt lịch sửa chữa
+            </h1>
+          </div>
           <p className="text-xl max-w-3xl mx-auto">
             Đặt lịch nhanh chóng và dễ dàng để được phục vụ tốt nhất
           </p>
         </div>
+        <Rocket className="absolute right-10 bottom-0 w-32 h-32 text-white/10 rotate-12 hidden md:block" />
+        <Star className="absolute left-10 top-10 w-16 h-16 text-white/10 animate-spin-slow hidden md:block" />
       </header>
       <main>
         <section className="bg-tech-gray-light py-12 md:py-20">

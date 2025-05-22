@@ -24,25 +24,25 @@ const Footer = () => {
             </p>
             <div className="flex space-x-4">
               <Link
-                to="#"
+                to="https://github.com/MT-KS-04"
                 className="bg-gray-700 p-2 rounded-full hover:bg-techmate-purple transition-colors"
               >
                 <Facebook size={18} />
               </Link>
               <Link
-                to="#"
+                to="https://github.com/MT-KS-04"
                 className="bg-gray-700 p-2 rounded-full hover:bg-techmate-purple transition-colors"
               >
                 <Twitter size={18} />
               </Link>
               <Link
-                to="#"
+                to="https://github.com/MT-KS-04"
                 className="bg-gray-700 p-2 rounded-full hover:bg-techmate-purple transition-colors"
               >
                 <Instagram size={18} />
               </Link>
               <Link
-                to="#"
+                to="https://github.com/MT-KS-04"
                 className="bg-gray-700 p-2 rounded-full hover:bg-techmate-purple transition-colors"
               >
                 <Youtube size={18} />

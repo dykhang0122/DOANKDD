@@ -42,14 +42,12 @@ export default function ZigzagProcessFlow() {
   return (
     <section className="py-20 bg-white">
       <div className="container mx-auto px-4">
-        <h2 className="text-3xl font-bold text-center mb-2">
-          Quy trình hoạt động
-        </h2>
-        <div className="w-32 h-1 bg-techmate-purple mx-auto"></div>
-        <div className="mx-auto">
-          <div className="h-[2px] rounded-lg bg-gray-200  mb-10"></div>
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <Wrench className="w-5 h-5 text-techmate-purple/60" />
+          <h2 className="text-2xl md:text-3xl font-semibold text-gray-800 text-center mb-4">
+            Quy trình hoạt động
+          </h2>
         </div>
-
         <div className="grid grid-cols-1 md:grid-cols-5 gap-6 relative mt-10 py-10">
           {steps.map((step, index) => (
             <div

@@ -13,6 +13,9 @@ import {
   Clock,
   Wrench,
   Package,
+  Users,
+  Star,
+  HelpCircle,
 } from "lucide-react";
 import ZigzagProcessFlow from "@/components/layout/user/ZigzagProcessFlow";
 import laptopRepair from "@/assets/images/laptop-repair.png";
@@ -64,30 +67,51 @@ const Index = () => {
       {/* Services Section */}
       <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-2">Dịch vụ của chúng tôi</h2>
-          <div>
-            <div className="w-32 h-1 bg-techmate-purple"></div>
-            <div className="h-[2px] rounded-lg bg-gray-200  mb-10"></div>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <Wrench className="w-5 h-5 text-techmate-purple/60" />
+            <h2 className="text-2xl md:text-3xl font-semibold text-gray-800 text-center mb-4">
+              Dịch vụ của chúng tôi
+            </h2>
           </div>
-
           <div className="grid md:grid-cols-3 gap-8">
             <ServiceCard
               icon={<Smartphone />}
-              title="Sửa chữa điện thoại"
-              description="Dịch vụ sửa chữa, thay thế linh kiện điện thoại các loại với chất lượng cao và bảo hành dài hạn."
+              title="Sửa chữa & thay thế linh kiện điện thoại"
+              description="Dịch vụ sửa chữa, thay màn hình, pin, camera, loa, cổng sạc... cho các dòng điện thoại iPhone, Samsung, Oppo, Xiaomi. Cam kết linh kiện chính hãng, bảo hành dài hạn, lấy ngay trong ngày."
+              features={[
+                "Kiểm tra & tư vấn miễn phí",
+                "Linh kiện chính hãng 100%",
+                "Bảo hành 6-12 tháng",
+                "Sửa chữa lấy ngay",
+                "Giá giao động: 300.000đ – 3.000.000đ",
+              ]}
               link="/services/phone"
             />
             <ServiceCard
               icon={<Laptop />}
-              title="Sửa chữa laptop"
-              description="Dịch vụ sửa chữa, nâng cấp laptop chuyên nghiệp với đội ngũ kỹ thuật viên giàu kinh nghiệm."
+              title="Sửa chữa & nâng cấp laptop chuyên sâu"
+              description="Sửa mainboard, thay màn hình, nâng cấp RAM, SSD, vệ sinh, cài lại Windows, khắc phục lỗi phần mềm, phần cứng. Đội ngũ kỹ thuật viên giàu kinh nghiệm, thiết bị hiện đại, bảo hành uy tín."
+              features={[
+                "Kiểm tra miễn phí, báo giá nhanh",
+                "Nâng cấp linh kiện theo yêu cầu",
+                "Vệ sinh, bảo dưỡng định kỳ",
+                "Bảo hành 3-12 tháng",
+                "Giá giao động: 400.000đ – 5.000.000đ",
+              ]}
               link="/services/laptop"
             />
             <ServiceCard
               icon={<Tv />}
-              title="Sửa chữa thiết bị điện tử"
-              description="Dịch vụ sửa chữa tivi, máy giặt, tủ lạnh và các thiết bị điện tử gia dụng khác."
-              link="/services/electronics"
+              title="Sửa chữa & nâng cấp PC - Máy tính để bàn"
+              description="Dịch vụ sửa chữa, nâng cấp PC: thay main, nguồn, RAM, SSD, card đồ họa, vệ sinh, cài đặt phần mềm, lắp ráp máy mới. Đội ngũ kỹ thuật viên chuyên sâu, linh kiện chính hãng, bảo hành uy tín."
+              features={[
+                "Kiểm tra miễn phí, tư vấn cấu hình",
+                "Nâng cấp, thay thế linh kiện theo yêu cầu",
+                "Vệ sinh, bảo dưỡng định kỳ",
+                "Bảo hành 3-12 tháng",
+                "Giá giao động: 300.000đ – 7.000.000đ",
+              ]}
+              link="/services/computer"
             />
           </div>
         </div>
@@ -99,12 +123,12 @@ const Index = () => {
       {/* About Us Section */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl  font-bold mb-2">Về chúng tôi</h2>
-          <div>
-            <div className="w-32 h-1 bg-techmate-purple"></div>
-            <div className="h-[2px] rounded-lg bg-gray-200  mb-10"></div>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <Users className="w-6 h-6 text-blue-400/70" />
+            <h2 className="text-2xl md:text-3xl font-semibold text-gray-800 text-center mb-4">
+              Về chúng tôi
+            </h2>
           </div>
-
           <div className="grid md:grid-cols-2 gap-10 items-center">
             <div className="bg-white rounded-lg shadow-lg hover:scale-[1.02] transition-all duration-300">
               <img
@@ -153,14 +177,12 @@ const Index = () => {
       {/* Testimonials Section */}
       <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-2">
-            Khách hàng nói gì về chúng tôi
-          </h2>
-          <div className="w-32 h-1 mx-auto bg-techmate-purple"></div>
-          <div>
-            <div className="h-[2px] rounded-lg bg-gray-200  mb-10"></div>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <Star className="w-6 h-6 text-yellow-400/80" />
+            <h2 className="text-2xl md:text-3xl font-semibold text-gray-800 text-center mb-4">
+              Khách hàng nói gì về chúng tôi
+            </h2>
           </div>
-
           <div className="grid md:grid-cols-3 gap-8">
             <TestimonialCard
               name="Nguyễn Văn A"
