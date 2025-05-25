@@ -62,6 +62,9 @@ const BookingHistory = () => {
           item.status === "cancelled" || item.repairStatus === "Completed"
       );
 
+      historyBookings.sort(
+        (a, b) => new Date(b.appointmentTime) - new Date(a.appointmentTime)
+      );
       setBookings(historyBookings || []);
     } catch (err) {
       toast({

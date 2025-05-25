@@ -191,9 +191,12 @@ const Booking = () => {
         }
       }
 
-      const appointmentTime = new Date(
-        `${data.date.toISOString().split("T")[0]}T${data.time}`
-      ).toISOString();
+      const year = data.date.getFullYear();
+      const month = data.date.getMonth(); // 0-based
+      const day = data.date.getDate();
+      const [hours, minutes] = data.time.split(":").map(Number);
+      const localDate = new Date(year, month, day, hours, minutes, 0, 0);
+      const appointmentTime = localDate.toISOString();
 
       const appointmentPayload = {
         userId: user?._id || null,

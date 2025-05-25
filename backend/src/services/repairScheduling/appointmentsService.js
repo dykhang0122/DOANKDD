@@ -173,18 +173,28 @@ const appointmentsService = {
     const oldEmployeeId = previousAppointment.employeeId?.toString();
     const newEmployeeId = update.employeeId?.toString();
 
+    console.log(
+      "oldEmployeeId:",
+      oldEmployeeId,
+      "newEmployeeId:",
+      newEmployeeId
+    );
+
     if (oldEmployeeId && newEmployeeId && oldEmployeeId !== newEmployeeId) {
       // ❌ Gỡ khỏi employeeWork của nhân viên cũ
-      await EmployeeWork.updateOne(
+      const removeResult = await EmployeeWork.updateOne(
         { employeeId: oldEmployeeId },
         { $pull: { appointmentId: update._id } }
       );
-
-      // ✅ Thêm vào employeeWork của nhân viên mới
-      await EmployeeWork.updateOne(
+      console.log("Remove from old employeeWork result:", removeResult);
+    }
+    // ✅ Luôn thêm vào employeeWork của nhân viên mới (kể cả khi phân công lần đầu)
+    if (newEmployeeId) {
+      const addResult = await EmployeeWork.updateOne(
         { employeeId: newEmployeeId },
         { $addToSet: { appointmentId: update._id } }
       );
+      console.log("Add to new employeeWork result:", addResult);
     }
     return update;
   },
@@ -261,6 +271,15 @@ const appointmentsService = {
       { path: "serviceId" },
       { path: "employeeId" },
     ]);
+  },
+
+  async delete(id) {
+    // Xóa appointment khỏi tất cả employeeworkschedules
+    await EmployeeWork.updateMany({}, { $pull: { appointmentId: id } });
+    // Xóa các bản ghi repairStatus liên quan
+    await repairStatusService.deleteMany({ appointmentId: id });
+    // Xóa appointment
+    return base.delete(id);
   },
 };
 

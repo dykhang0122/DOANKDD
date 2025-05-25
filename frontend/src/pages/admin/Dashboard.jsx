@@ -268,7 +268,7 @@ export default function Dashboard() {
       if (isMonth) {
         // label là 'T1', 'T2', ...
         const idx = parseInt(label.replace("T", "")) - 1;
-        labelText = `Tháng: ${MONTHS[idx] || label}`;
+        labelText = `${MONTHS[idx] || label}`;
       } else {
         // label là 'T2', 'T3', ..., 'CN'
         const map = {
@@ -280,7 +280,7 @@ export default function Dashboard() {
           T7: "Sat",
           CN: "Sun",
         };
-        labelText = `Thứ: ${map[label] || label}`;
+        labelText = `${map[label] || label}`;
       }
       return (
         <div className="custom-tooltip bg-white p-3 shadow-lg rounded-md border border-gray-200">

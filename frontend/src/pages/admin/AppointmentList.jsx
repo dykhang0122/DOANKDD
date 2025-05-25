@@ -32,8 +32,9 @@ const AppointmentList = () => {
   const sortedAppointments = [...appointments].sort((a, b) => {
     const aNoStaff = !a.employeeId;
     const bNoStaff = !b.employeeId;
-    if (aNoStaff === bNoStaff) return 0;
-    return aNoStaff ? -1 : 1;
+    if (aNoStaff !== bNoStaff) return aNoStaff ? -1 : 1;
+    // Nếu cùng nhóm, sắp xếp theo ngày đặt lịch mới nhất lên đầu
+    return new Date(b.appointmentTime) - new Date(a.appointmentTime);
   });
 
   const deleteAppointment = useDeleteEntity(

@@ -58,6 +58,9 @@ const BookingOrders = () => {
         (item) => item && item.status !== "cancelled"
       );
 
+      notCancelled.sort(
+        (a, b) => new Date(b.appointmentTime) - new Date(a.appointmentTime)
+      );
       setBookings(notCancelled || []);
     } catch (err) {
       toast({
