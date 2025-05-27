@@ -119,9 +119,11 @@ const DataTable = ({
         <h1 className="text-3xl font-bold mb-4 sm:mb-0 text-primary">
           {title}
         </h1>
-        <Button onClick={onAdd} className="bg-purple-600 hover:bg-purple-700">
-          <Plus className="mr-2 h-4 w-4" /> {addButtonText}
-        </Button>
+        {addButtonText && onAdd && (
+          <Button onClick={onAdd} className="bg-purple-600 hover:bg-purple-700">
+            <Plus className="mr-2 h-4 w-4" /> {addButtonText}
+          </Button>
+        )}
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 mb-6">

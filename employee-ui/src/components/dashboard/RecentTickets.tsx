@@ -3,6 +3,12 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { getAppointments } from "@/services/appontmentService";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+} from "@/components/ui/tooltip";
 
 const STATUS_LABELS = {
   new: "Mới",
@@ -107,7 +113,23 @@ const RecentTickets = () => {
                     <td className="px-4 py-3 font-medium text-sm">
                       {ticket.userId?.fullName}
                     </td>
-                    <td className="px-4 py-3 text-sm">{ticket.description}</td>
+                    <td className="px-4 py-3 text-sm max-w-xs">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="truncate block max-w-[400px] cursor-pointer">
+                              {ticket.description}
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            side="top"
+                            className="max-w-xs whitespace-pre-line break-words"
+                          >
+                            {ticket.description}
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={ticket.status} />
                     </td>

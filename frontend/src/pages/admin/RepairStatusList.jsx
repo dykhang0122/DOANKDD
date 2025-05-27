@@ -51,7 +51,6 @@ const RepairStatusList = () => {
     ["deviceName", "customerName", "problem", "serviceName", "technician"],
     perPage
   );
-  
 
   const handleSearch = (query) => {
     setSearchQuery(query);
@@ -219,21 +218,12 @@ const RepairStatusList = () => {
         currentPage={currentPage}
         onPageChange={handlePageChange}
         onSearch={handleSearch}
-        onAdd={handleAddEquipment}
         onEdit={handleEditEquipment}
         onDelete={handleDeleteClick}
         columns={columns}
         searchPlaceholder="Tìm kiếm theo tên thiết bị, khách hàng..."
-        addButtonText="Thêm Thiết Bị"
         formDialog={
           <>
-            {isAddDialogOpen && (
-              <RepairStatusFormDialog
-                open={isAddDialogOpen}
-                onOpenChange={setIsAddDialogOpen}
-                onSave={handleEquipmentSaved}
-              />
-            )}
             {isEditDialogOpen && selectedEquipment && (
               <RepairStatusFormDialog
                 open={isEditDialogOpen}
