@@ -40,6 +40,11 @@ const baseService = (Model, options = {}) => ({
     return await Model.findByIdAndDelete(id);
   },
 
+  // Xóa nhiều bản ghi theo điều kiện
+  deleteMany: async (condition) => {
+    return await Model.deleteMany(condition);
+  },
+
   // Lấy một bản ghi theo điều kiện
   getOne: async (condition) => {
     return await Model.findOne(condition);
