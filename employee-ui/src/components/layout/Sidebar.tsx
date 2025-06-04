@@ -87,20 +87,20 @@ const Sidebar = ({ collapsed }: SidebarProps) => {
       path: "/unresolved-orders",
     },
     { id: "customers", label: "Khách hàng", icon: Users, path: "/customers" },
-    {
-      id: "conversations",
-      label: "Hội thoại",
-      icon: MessageCircle,
-      path: "/conversations",
-    },
-    { id: "calls", label: "Cuộc gọi", icon: Phone, path: "/calls" },
+    // {
+    //   id: "conversations",
+    //   label: "Hội thoại",
+    //   icon: MessageCircle,
+    //   path: "/conversations",
+    // },
+    // { id: "calls", label: "Cuộc gọi", icon: Phone, path: "/calls" },
     {
       id: "personal-calendar",
       label: "Lịch làm việc",
       icon: Calendar,
       path: "/personal-calendar",
     },
-    { id: "analytics", label: "Thống kê", icon: BarChart3, path: "/analytics" },
+    // { id: "analytics", label: "Thống kê", icon: BarChart3, path: "/analytics" },
     { id: "settings", label: "Cài đặt", icon: Settings, path: "/settings" },
     { id: "help", label: "Trợ giúp", icon: HelpCircle, path: "/help" },
   ];
@@ -197,7 +197,7 @@ const Sidebar = ({ collapsed }: SidebarProps) => {
         >
           <button
             className="w-full flex items-center gap-2 text-left px-4 py-2 hover:bg-muted text-sm transition-colors font-medium"
-            onClick={() => alert("Edit Account clicked")}
+            onClick={() => navigate("/settings")}
           >
             <Settings2 size={16} />
             Edit Account

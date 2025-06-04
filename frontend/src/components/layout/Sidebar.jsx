@@ -40,11 +40,11 @@ const navigationGroups = [
         icon: UserRoundCog,
         href: "/admin/employee",
       },
-      {
-        title: "Quản lý quyền",
-        icon: UserRoundCog,
-        href: "/admin/role",
-      },
+      // {
+      //   title: "Quản lý quyền",
+      //   icon: UserRoundCog,
+      //   href: "/admin/role",
+      // },
     ],
   },
   {
@@ -80,28 +80,28 @@ const navigationGroups = [
         icon: Settings,
         href: "/admin/service",
       },
-      {
-        title: "Linh kiện",
-        icon: Cpu,
-        href: "/admin/equipment-list",
-      },
+      // {
+      //   title: "Linh kiện",
+      //   icon: Cpu,
+      //   href: "/admin/equipment-list",
+      // },
     ],
   },
-  {
-    title: "Hóa đơn – Thanh toán",
-    items: [
-      {
-        title: "Hóa đơn",
-        icon: Receipt,
-        href: "/admin/invoice",
-      },
-      {
-        title: "Thanh toán",
-        icon: CreditCard,
-        href: "/admin/payment",
-      },
-    ],
-  },
+  // {
+  //   title: "Hóa đơn – Thanh toán",
+  //   items: [
+  //     {
+  //       title: "Hóa đơn",
+  //       icon: Receipt,
+  //       href: "/admin/invoice",
+  //     },
+  //     {
+  //       title: "Thanh toán",
+  //       icon: CreditCard,
+  //       href: "/admin/payment",
+  //     },
+  //   ],
+  // },
 ];
 
 export function Sidebar({ collapsed }) {
