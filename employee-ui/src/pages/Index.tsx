@@ -6,12 +6,13 @@ import { useState } from "react";
 
 const TITLES: Record<string, string> = {
   dashboard: "Dashboard",
-  "unresolved-orders": "Unresolved Orders",
-  customers: "Customers",
+  "unresolved-orders": "Đơn hàng chưa giải quyết",
+  customers: "Khách hàng",
   conversations: "Conversations",
   calls: "Calls",
   emails: "Emails",
   analytics: "Analytics",
+  "personal-calendar": "Lịch làm việc",
   settings: "Settings",
   help: "Help & Support",
 };

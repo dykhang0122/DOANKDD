@@ -92,7 +92,7 @@ const CustomerList = () => {
   };
 
   const columns = [
-    { key: "userName", label: "Tên" },
+    { key: "fullName", label: "Tên" },
     { key: "email", label: "Email" },
     { key: "phoneNumber", label: "Điện thoại" },
     { key: "address", label: "Địa chỉ", hidden: true },
